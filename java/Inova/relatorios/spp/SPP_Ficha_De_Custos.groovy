@@ -53,12 +53,12 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         if(chkPrecoItem) campoPrecoItem = buscarCampoPrecoItem(nomeCampoPreco);
 
         if(impressao == 1) {
-            List<TableMap> listRegistrosGeral = montarRegistrosExcel(idsItens, formulaIni?.toString(), formulaFin?.toString(), quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
+            List<TableMap> listRegistrosGeral = montarRegistrosExcel(idsItens, formulaIni, formulaFin, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
 
             return gerarXLSX("SPP_Ficha_De_Custos_Excel",listRegistrosGeral)
         }
 
-        List<TableMap> listComposicoes = buscarComposicoes(idsItens, formulaIni?.toString(), formulaFin?.toString());
+        List<TableMap> listComposicoes = buscarComposicoes(idsItens, formulaIni, formulaFin);
 
         for(tmComposicao in listComposicoes ){
             BigDecimal totComponentes = BigDecimal.ZERO;
@@ -162,11 +162,13 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         return gerarPDF("SPP_Ficha_De_Custos_PDF",dsPrincipal)
     }
 
-    private List<TableMap> buscarComposicoes(List<Long>idsItens, String formulaIni, String formulaFin){
+    private List<TableMap> buscarComposicoes(List<Long>idsItens, Integer formulaIni, Integer formulaFin){
         String whereItens = idsItens != null && idsItens.size() > 0 ? " AND abp20item in (:idsItens) " : "";
-        String whereFormula = formulaIni != null && formulaFin != null ? " AND abp20bomCodigo BETWEEN :formulaIni AND :formulaFin " :
-                              formulaIni != null && formulaFin == null ? " AND abp20bomCodigo >= :formulaIni " :
-                              formulaIni == null && formulaFin != null ? " AND abp20bomCodigo <= :formulaFin " : "";
+        // abp20bomCodigo é texto: compara como número para o filtro de/até funcionar ("5" está entre 2 e 10); códigos não numéricos ficam de fora quando há filtro
+        String formulaNumerica = " CASE WHEN abp20bomCodigo ~ '^[0-9]+\$' THEN CAST(abp20bomCodigo AS INTEGER) END ";
+        String whereFormula = formulaIni != null && formulaFin != null ? " AND " + formulaNumerica + " BETWEEN :formulaIni AND :formulaFin " :
+                              formulaIni != null && formulaFin == null ? " AND " + formulaNumerica + " >= :formulaIni " :
+                              formulaIni == null && formulaFin != null ? " AND " + formulaNumerica + " <= :formulaFin " : "";
         String whereDI = " AND abp20di IS NULL";
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens",idsItens) : null;
         Parametro parametroFormulaIni = formulaIni != null ? Parametro.criar("formulaIni",formulaIni) : null;
@@ -276,7 +278,7 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
 
     // Excel: monta uma lista "plana" (sem sub-relatório) com os componentes da composição e, logo abaixo de cada produto (P),
     // os componentes da composição desse produto, seguindo a mesma lógica do PDF
-    private List<TableMap> montarRegistrosExcel(List<Long> idsItens, String formulaIni, String formulaFin, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
+    private List<TableMap> montarRegistrosExcel(List<Long> idsItens, Integer formulaIni, Integer formulaFin, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
         List<TableMap> registros = new ArrayList<>();
         Map<Long, List<TableMap>> mapAtividades = new HashMap<>();
         List<TableMap> listComposicoes = buscarComposicoes(idsItens, formulaIni, formulaFin);

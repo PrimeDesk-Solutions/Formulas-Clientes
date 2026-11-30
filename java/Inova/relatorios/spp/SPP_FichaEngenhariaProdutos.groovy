@@ -31,8 +31,8 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
         List<Long> idsItens = getListLong("itens");
         Integer quantidade = getBigDecimal("quantidade");
         Integer impressao = getInteger("impressao");
-        String formulaIni = getString("formulaIni")
-        String formulaFin = getString("formulaFin")
+        Integer formulaIni = getInteger("formulaIni")
+        Integer formulaFin = getInteger("formulaFin")
         List<TableMap> listAtividades = new ArrayList();
         List<TableMap> tmRecurso = new ArrayList();
         List<TableMap> processosComponentesGeral = new ArrayList<>();
@@ -133,11 +133,13 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
         return gerarPDF("SPP_FichaEngenhariaProdutos",dsPrincipal)
     }
 
-    private List<TableMap> buscarComposicoes(List<Long>idsItens, String formulaIni, String formulaFin){
-        String whereItens = idsItens != null && idsItens.size() > 0 ? " WHERE abp20item in (:idsItens) " : "";
-        String whereFormula = formulaIni != null && formulaFin != null ? "AND abp20bomCodigo BETWEEN :formulaIni AND :formulaFin " :
-                formulaIni != null && formulaFin == null ? " AND abp20bomCodigo >= :formulaIni " :
-                        formulaIni == null && formulaFin != null ? " AND abp20bomCodigo <= :formulaFin " : "";
+    private List<TableMap> buscarComposicoes(List<Long>idsItens, Integer formulaIni, Integer formulaFin){
+        String whereItens = idsItens != null && idsItens.size() > 0 ? " AND abp20item in (:idsItens) " : "";
+        // abp20bomCodigo é texto: compara como número para o filtro de/até funcionar ("5" está entre 2 e 10); códigos não numéricos ficam de fora quando há filtro
+        String formulaNumerica = " CASE WHEN abp20bomCodigo ~ '^[0-9]+\$' THEN CAST(abp20bomCodigo AS INTEGER) END ";
+        String whereFormula = formulaIni != null && formulaFin != null ? " AND " + formulaNumerica + " BETWEEN :formulaIni AND :formulaFin " :
+                formulaIni != null && formulaFin == null ? " AND " + formulaNumerica + " >= :formulaIni " :
+                        formulaIni == null && formulaFin != null ? " AND " + formulaNumerica + " <= :formulaFin " : "";
 
         String sql = " SELECT abm01id,abm01codigo AS codProd, abm01na AS descrProd,umu.aam06codigo AS umu, umv.aam06codigo AS umv, abp20id,abp20bomcodigo AS formula,abp20bomdtcria AS dtFormula, "+
                 " abp20bomnumrev AS numRevisao, abp20bomdtrev AS dtRevisao, abp20det "+
@@ -147,14 +149,15 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
                 " INNER JOIN abm0101 ON abm0101item = abm01id "+
                 " LEFT JOIN abm13 ON abm13id = abm0101comercial "+
                 " LEFT JOIN aam06 AS umv ON umv.aam06id = abm13umv "+
+                " WHERE TRUE " +
                 whereItens +
                 whereFormula +
                 " AND abp20di IS NULL "+
                 "ORDER BY abm01codigo, abp20bomcodigo";
 
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens",idsItens) : null;
-        Parametro parametroFormulaIni = Parametro.criar("formulaIni",formulaIni);
-        Parametro parametroFormulaFin = Parametro.criar("formulaFin",formulaFin);
+        Parametro parametroFormulaIni = formulaIni != null ? Parametro.criar("formulaIni",formulaIni) : null;
+        Parametro parametroFormulaFin = formulaFin != null ? Parametro.criar("formulaFin",formulaFin) : null;
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql,parametroItens, parametroFormulaIni, parametroFormulaFin);
     }
