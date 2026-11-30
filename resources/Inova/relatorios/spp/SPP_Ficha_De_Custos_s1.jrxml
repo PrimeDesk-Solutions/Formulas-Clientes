@@ -3,6 +3,12 @@
 	<property name="ireport.zoom" value="1.4641000000000013"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
+	<style name="componenteComposicao">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{tipoItem} == "P"]]></conditionExpression>
+			<style forecolor="#FF3333"/>
+		</conditionalStyle>
+	</style>
 	<field name="abm01codigo" class="java.lang.String"/>
 	<field name="abm01na" class="java.lang.String"/>
 	<field name="abp10codigo" class="java.lang.String"/>
@@ -12,10 +18,12 @@
 	<field name="perda" class="java.math.BigDecimal"/>
 	<field name="percentual" class="java.math.BigDecimal"/>
 	<field name="totalProcesso" class="java.math.BigDecimal"/>
+	<field name="nivel" class="java.lang.Integer"/>
+	<field name="tipoItem" class="java.lang.String"/>
 	<variable name="variable1" class="java.lang.String"/>
 	<variable name="variable2" class="java.lang.String"/>
 	<variable name="somaQuantidade" class="java.math.BigDecimal" resetType="Group" resetGroup="componentes" calculation="Sum">
-		<variableExpression><![CDATA[$F{qtdFinal}]]></variableExpression>
+		<variableExpression><![CDATA[$F{nivel} == 1 ? BigDecimal.ZERO : $F{qtdFinal}]]></variableExpression>
 	</variable>
 	<variable name="percentual" class="java.math.BigDecimal">
 		<variableExpression><![CDATA[$F{totalProcesso} != null && $F{totalProcesso} > 0 ? ($F{qtdFinal} / $F{totalProcesso}) * 100 : 0.00]]></variableExpression>
@@ -137,42 +145,42 @@
 	<detail>
 		<band height="20" splitType="Stretch">
 			<textField>
-				<reportElement x="77" y="0" width="65" height="20" uuid="06c11139-a880-4b44-a678-977091c1ffcb"/>
+				<reportElement style="componenteComposicao" x="77" y="0" width="65" height="20" uuid="06c11139-a880-4b44-a678-977091c1ffcb"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abm01codigo}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="142" y="0" width="165" height="20" uuid="cb79760a-9aa0-49c9-a763-34309f612583"/>
+				<reportElement style="componenteComposicao" x="142" y="0" width="165" height="20" uuid="cb79760a-9aa0-49c9-a763-34309f612583"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abm01na}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="395" y="0" width="37" height="20" uuid="80aabf66-4a52-433b-a55e-44f4b4ed926f"/>
+				<reportElement style="componenteComposicao" x="395" y="0" width="37" height="20" uuid="80aabf66-4a52-433b-a55e-44f4b4ed926f"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aam06codigo}]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="469" y="0" width="50" height="20" uuid="1e48acee-479b-4684-8ca8-90defcc564fb"/>
+				<reportElement style="componenteComposicao" x="469" y="0" width="50" height="20" uuid="1e48acee-479b-4684-8ca8-90defcc564fb"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{perda}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.00;-###0.00">
-				<reportElement x="682" y="0" width="120" height="20" uuid="5590b279-6057-4b7a-b761-6c4f9a9390c6"/>
+				<reportElement style="componenteComposicao" x="682" y="0" width="120" height="20" uuid="5590b279-6057-4b7a-b761-6c4f9a9390c6"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{qtdFinal}]]></textFieldExpression>
 			</textField>
 			<textField pattern="###0.00;-###0.00">
-				<reportElement x="619" y="0" width="63" height="20" uuid="0e7c00f1-aec2-42d0-b451-879f0d2de9b6"/>
+				<reportElement style="componenteComposicao" x="619" y="0" width="63" height="20" uuid="0e7c00f1-aec2-42d0-b451-879f0d2de9b6"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
