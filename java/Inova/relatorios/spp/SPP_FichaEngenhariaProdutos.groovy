@@ -264,7 +264,6 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
     // os componentes da composição desse produto, seguindo a mesma lógica do PDF
     private List<TableMap> montarRegistrosExcel(List<TableMap> listComposicoes, Integer quantidade){
         List<TableMap> registros = new ArrayList<>();
-        Map<Long, List<TableMap>> mapAtividades = new HashMap<>();
 
         for(tmComposicao in listComposicoes){
             Long idComposicao = tmComposicao.getLong("abp20id");
@@ -272,34 +271,30 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
             List<TableMap> processosComposicaoPrincipal = buscarProcessosComposicaoPrincipal(idComposicao);
 
             for(processoPrincipal in processosComposicaoPrincipal){
-                List<TableMap> atividadesPrincipal = buscarAtividadesProcessoExcel(processoPrincipal.getLong("abp10id"), mapAtividades);
                 List<TableMap> componentesPrincipais = buscarComponentesProcessoExcel(processoPrincipal.getLong("abp2001id"));
 
                 for(componentePrincipal in componentesPrincipais){
-                    adicionarRegistrosExcel(registros, tmComposicao, mpsComp, componentePrincipal, atividadesPrincipal, quantidade);
+                    adicionarRegistrosExcel(registros, tmComposicao, mpsComp, componentePrincipal, quantidade);
 
                     Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
                     if(tipoItem == null || !tipoItem.equals(1)) continue;
 
                     List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(componentePrincipal.getLong("abm01id"));
                     for(processoSecundario in processosComposicaoSecundario){
-                        List<TableMap> atividadesSecundario = buscarAtividadesProcessoExcel(processoSecundario.getLong("abp10id"), mapAtividades);
                         List<TableMap> componentesSecundarios = buscarComponentesProcessoExcel(processoSecundario.getLong("abp2001id"));
 
                         for(componenteSecundario in componentesSecundarios){
-                            adicionarRegistrosExcel(registros, tmComposicao, mpsComp, componenteSecundario, atividadesSecundario, quantidade);
+                            adicionarRegistrosExcel(registros, tmComposicao, mpsComp, componenteSecundario, quantidade);
                         }
                     }
                 }
             }
         }
 
-        mapAtividades.clear();
-
         return registros;
     }
 
-    private void adicionarRegistrosExcel(List<TableMap> registros, TableMap composicao, String mpsComp, TableMap componente, List<TableMap> atividades, Integer quantidade){
+    private void adicionarRegistrosExcel(List<TableMap> registros, TableMap composicao, String mpsComp, TableMap componente, Integer quantidade){
         BigDecimal qtdFinal = componente.getBigDecimal_Zero("qtd") * quantidade;
 
         TableMap registro = new TableMap();
@@ -324,24 +319,11 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
         registro.put("totalItem", BigDecimal.ZERO); // A ficha de engenharia não trabalha com preço dos componentes
         registro.put("percentual", (qtdFinal / quantidade) * 100);
 
-        // Assim como antes, o componente é repetido para cada atividade do processo; sem atividades, sai uma linha só
-        if(atividades == null || atividades.size() == 0){
-            registros.add(registro);
-            return;
-        }
+        registro.put("procProdutivo", componente.getString("abp10codigo"));
+        registro.put("descrProcProdutivo", componente.getString("abp10descr"));
 
-        for(atividade in atividades){
-            TableMap registroAtividade = new TableMap();
-            registroAtividade.putAll(registro);
-            registroAtividade.put("codAtiv", atividade.getString("abp01codigo"));
-            registroAtividade.put("descrAtiv", atividade.getString("abp01descr"));
-            registroAtividade.put("procProdutivo", atividade.getString("abp10codigo"));
-            registroAtividade.put("descrProcProdutivo", atividade.getString("abp10descr"));
-            registroAtividade.put("tempo", atividade.get("tempo"));
-            registroAtividade.put("tempoSetup", atividade.get("tempoSetup"));
-
-            registros.add(registroAtividade);
-        }
+        // Atividades não são impressas no Excel: uma linha por componente (antes o componente se repetia para cada atividade do processo)
+        registros.add(registro);
     }
 
     private List<TableMap> buscarComponentesProcessoExcel(Long idProcesso){
@@ -355,12 +337,6 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
                 " ORDER BY abp20011seq ";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idProcesso", idProcesso));
-    }
-
-    private List<TableMap> buscarAtividadesProcessoExcel(Long idProcesso, Map<Long, List<TableMap>> mapAtividades){
-        if(!mapAtividades.containsKey(idProcesso)) mapAtividades.put(idProcesso, buscarAtividadesPorProcesso(idProcesso));
-
-        return mapAtividades.get(idProcesso);
     }
 
     private Integer buscarTipoItem(Long idItem){

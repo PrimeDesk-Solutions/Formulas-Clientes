@@ -280,7 +280,6 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
     // os componentes da composição desse produto, seguindo a mesma lógica do PDF
     private List<TableMap> montarRegistrosExcel(List<Long> idsItens, Integer formulaIni, Integer formulaFin, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
         List<TableMap> registros = new ArrayList<>();
-        Map<Long, List<TableMap>> mapAtividades = new HashMap<>();
         List<TableMap> listComposicoes = buscarComposicoes(idsItens, formulaIni, formulaFin);
 
         for(tmComposicao in listComposicoes){
@@ -288,34 +287,30 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
             List<TableMap> processosComposicaoPrincipal = buscarProcessosComposicaoPrincipal(idComposicao);
 
             for(processoPrincipal in processosComposicaoPrincipal){
-                List<TableMap> atividadesPrincipal = buscarAtividadesProcesso(processoPrincipal.getLong("abp10id"), mapAtividades);
                 List<TableMap> componentesPrincipais = buscarComponentesProcesso(processoPrincipal.getLong("abp2001id"));
 
                 for(componentePrincipal in componentesPrincipais){
-                    adicionarRegistrosExcel(registros, tmComposicao, componentePrincipal, atividadesPrincipal, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
+                    adicionarRegistrosExcel(registros, tmComposicao, componentePrincipal, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
 
                     Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
                     if(tipoItem == null || !tipoItem.equals(1)) continue;
 
                     List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(componentePrincipal.getLong("abm01id"));
                     for(processoSecundario in processosComposicaoSecundario){
-                        List<TableMap> atividadesSecundario = buscarAtividadesProcesso(processoSecundario.getLong("abp10id"), mapAtividades);
                         List<TableMap> componentesSecundarios = buscarComponentesProcesso(processoSecundario.getLong("abp2001id"));
 
                         for(componenteSecundario in componentesSecundarios){
-                            adicionarRegistrosExcel(registros, tmComposicao, componenteSecundario, atividadesSecundario, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
+                            adicionarRegistrosExcel(registros, tmComposicao, componenteSecundario, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
                         }
                     }
                 }
             }
         }
 
-        mapAtividades.clear();
-
         return registros;
     }
 
-    private void adicionarRegistrosExcel(List<TableMap> registros, TableMap composicao, TableMap componente, List<TableMap> atividades, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
+    private void adicionarRegistrosExcel(List<TableMap> registros, TableMap composicao, TableMap componente, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
         Integer tipoComposicao = composicao.getInteger("abm01tipo");
         Integer tipoComponente = componente.getInteger("abm01tipo");
         BigDecimal valorItem = buscarValorItem(componente.getLong("abm01id"), optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
@@ -340,42 +335,13 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         registro.put("perda", componente.getBigDecimal("perda"));
         registro.put("valorItem", valorItem);
         registro.put("qtdFinal", qtdFinal);
-        registro.put("totalItem", valorItem * qtdFinal);
+        registro.put("totalItem", (valorItem ?: BigDecimal.ZERO) * qtdFinal); // item sem preço (ou "Nenhum" preço selecionado): preço em branco e total zero
 
-        // Assim como antes, o componente é repetido para cada atividade do processo; sem atividades, sai uma linha só
-        if(atividades == null || atividades.size() == 0){
-            registros.add(registro);
-            return;
-        }
+        registro.put("procProdutivo", componente.getString("abp10codigo"));
+        registro.put("descrProcProdutivo", componente.getString("abp10descr"));
 
-        for(atividade in atividades){
-            TableMap registroAtividade = new TableMap();
-            registroAtividade.putAll(registro);
-            registroAtividade.put("codAtiv", atividade.getString("abp01codigo"));
-            registroAtividade.put("descrAtiv", atividade.getString("abp01descr"));
-            registroAtividade.put("procProdutivo", atividade.getString("abp10codigo"));
-            registroAtividade.put("descrProcProdutivo", atividade.getString("abp10descr"));
-            registroAtividade.put("tempo", atividade.get("tempo"));
-            registroAtividade.put("tempoSetup", atividade.get("tempoSetup"));
-
-            registros.add(registroAtividade);
-        }
-    }
-
-    private List<TableMap> buscarAtividadesProcesso(Long idProcesso, Map<Long, List<TableMap>> mapAtividades){
-        if(mapAtividades.containsKey(idProcesso)) return mapAtividades.get(idProcesso);
-
-        String sql = " SELECT abp1001seq, abp01codigo, abp01descr, abp10codigo, abp10descr, abp1001minativ AS tempo, abp1001minsetup AS tempoSetup "+
-                " FROM abp10 "+
-                " INNER JOIN abp1001 ON abp1001proc = abp10id "+
-                " LEFT JOIN abp01 ON abp01id = abp1001ativ "+
-                " WHERE abp10id = :idProcesso "+
-                " ORDER BY abp1001seq ";
-
-        List<TableMap> atividades = getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idProcesso", idProcesso));
-        mapAtividades.put(idProcesso, atividades);
-
-        return atividades;
+        // Atividades não são impressas no Excel: uma linha por componente (antes o componente se repetia para cada atividade do processo)
+        registros.add(registro);
     }
 
     private String obterSiglaTipoItem(Integer tipoItem){
