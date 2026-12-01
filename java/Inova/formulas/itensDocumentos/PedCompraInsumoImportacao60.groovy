@@ -338,8 +338,6 @@ public class PedCompraInsumoImportacao60 extends FormulaBase {
 
             jsonEaa0103.put("outras_despesas", jsonEaa0103.getBigDecimal_Zero("pis") + jsonEaa0103.getBigDecimal_Zero("cofins") + jsonEaa0103.getBigDecimal_Zero("desp_aces_rat") )
 
-            jsonEaa0103.put("total_convertido", jsonEaa0103.getBigDecimal_Zero("total_convertido").round(2));
-
             eaa0103.eaa0103totDoc = (eaa0103.eaa0103total + jsonEaa0103.getBigDecimal_Zero("frete_dolar")).round(2);
 
             if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0){

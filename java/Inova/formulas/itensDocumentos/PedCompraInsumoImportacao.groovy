@@ -301,21 +301,31 @@ public class PedCompraInsumoImportacao extends FormulaBase {
             // Peso Líquido
             if(jsonEaa0103.getBigDecimal_Zero("peso_liquido") == 0) jsonEaa0103.put("peso_liquido", (eaa0103.eaa0103qtUso * abm01.abm01pesoLiq).round(3));
 
+            // Total do item
+            eaa0103.eaa0103total = (eaa0103.eaa0103qtComl * eaa0103.eaa0103unit).round(2);
 
             // Novo Unitário
             jsonEaa0103.put("unit_convertido", eaa0103.eaa0103unit * jsonEaa0103.getBigDecimal_Zero("cotacao_dolar"))
 
-            // Total do item
-            eaa0103.eaa0103total = (eaa0103.eaa0103qtComl * eaa0103.eaa0103unit).round(2);
-
             // Total do item em dolar
-            jsonEaa0103.put("total_convertido", (eaa0103.eaa0103qtComl_Zero * jsonEaa0103.getBigDecimal_Zero("unit_convertido")) + (jsonEaa0103.getBigDecimal_Zero("tx_financ")  * jsonEaa0103.getBigDecimal_Zero("cotacao_dolar")) );
+            jsonEaa0103.put("total_convertido", ((eaa0103.eaa0103qtComl_Zero * jsonEaa0103.getBigDecimal_Zero("unit_convertido")) + (jsonEaa0103.getBigDecimal_Zero("tx_financ"))  * jsonEaa0103.getBigDecimal_Zero("cotacao_dolar")) );
             jsonEaa0103.put("total_convertido", jsonEaa0103.getBigDecimal_Zero("total_convertido").round(2));
 
             // Frete Real
             jsonEaa0103.put("frete_dest", jsonEaa0103.getBigDecimal_Zero("frete_dolar") * jsonEaa0103.getBigDecimal_Zero("cotacao_dolar"))
 
             calcularImpostoImportacao();
+
+            jsonEaa0103.put("tot_doc_convertido",
+                    jsonEaa0103.getBigDecimal_Zero("total_convertido") +
+                            jsonEaa0103.getBigDecimal_Zero("ipi")  +
+                            jsonEaa0103.getBigDecimal_Zero("imposto_importacao") +
+                            jsonEaa0103.getBigDecimal_Zero("icms") +
+                            jsonEaa0103.getBigDecimal_Zero("desp_aces_rat") +
+                            jsonEaa0103.getBigDecimal_Zero("frete_dest") +
+                            (jsonEaa0103.getBigDecimal_Zero("tx_financ") * jsonEaa0103.getBigDecimal_Zero("cotacao_dolar")) -
+                            jsonEaa0103.getBigDecimal_Zero("desconto")
+            )
 
             calcularIPI();
 
@@ -328,9 +338,7 @@ public class PedCompraInsumoImportacao extends FormulaBase {
             calcularICMS(contribICMS);
 
             // Total doc = Tot item convertido
-            eaa0103.eaa0103totDoc = jsonEaa0103.getBigDecimal_Zero("bc_icms")
-
-            eaa0103.eaa0103totDoc = eaa0103.eaa0103totDoc.round(2);
+            eaa0103.eaa0103totDoc = eaa0103.eaa0103total;
 
             if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0){
                 jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc - jsonEaa0103.getBigDecimal_Zero("ipi"));
@@ -449,7 +457,7 @@ public class PedCompraInsumoImportacao extends FormulaBase {
         //(vProd + vServ + vFrete + vSeg + vOutro + vII) -
         // (vDesc - vPIS - vCOFINS - vICMS - vICMSUFDest - vFCP - vFCPUFDest - vICMSMono - vISSQN)
         /*VBCIS*/
-        jsonEaa0103.put("is_bc", (eaa0103.eaa0103total +
+        jsonEaa0103.put("is_bc", (jsonEaa0103.getBigDecimal("total_convertido") +
                 jsonEaa0103.getBigDecimal_Zero("total_servico") +
                 jsonEaa0103.getBigDecimal_Zero("frete_dest") +
                 jsonEaa0103.getBigDecimal_Zero("seguro") +
@@ -682,6 +690,7 @@ public class PedCompraInsumoImportacao extends FormulaBase {
         if(jsonEaa0103.getBigDecimal_Zero("aliq_importacao") > 0){
             // BC Importação
             jsonEaa0103.put("bc_importacao", jsonEaa0103.getBigDecimal("total_convertido") + jsonEaa0103.getBigDecimal_Zero("frete_dest"));
+            jsonEaa0103.put("bc_importacao", jsonEaa0103.getBigDecimal("bc_importacao").round(2));
 
             jsonEaa0103.put("imposto_importacao", jsonEaa0103.getBigDecimal_Zero("bc_importacao") * jsonEaa0103.getBigDecimal_Zero("aliq_importacao") / 100);
             jsonEaa0103.put("imposto_importacao", jsonEaa0103.getBigDecimal_Zero("imposto_importacao").round(2));
