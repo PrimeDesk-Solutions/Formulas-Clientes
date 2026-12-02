@@ -7,7 +7,6 @@ import sam.model.entities.ab.Aba20
 import sam.model.entities.ab.Aba2001;
 
 import java.nio.charset.Charset
-import javax.net.ssl.SSLHandshakeException
 import br.com.multitec.utils.collections.TableMap
 import br.com.multitec.utils.jackson.JSonMapperCreator
 import sam.dicdados.FormulaTipo
@@ -28,8 +27,28 @@ public class CAS_ConsultarCepOpenCep extends FormulaBase{
 
     @Override
     public void executar() {
-        def cep = get("cep");
+        String cep = get("cep");
 
+        // Qualquer falha na API (403, 404, 500, timeout, SSL, JSON inválido...) cai no repositório
+        if(!consultarOpenCep(cep)){
+            buscarCepRepositorio(cep);
+        }
+
+        CepDto cepDto = new CepDto();
+        cepDto.logradouro = logradouro;
+        cepDto.bairro = bairro;
+        cepDto.uf = uf;
+        cepDto.cidade = cidade;
+        cepDto.pais = pais;
+
+        put("cepDto", cepDto);
+    }
+
+    /**
+     * Consulta o CEP na API OpenCEP.
+     * Retorna true se encontrou e preencheu os campos, false em qualquer erro.
+     */
+    private boolean consultarOpenCep(String cep){
         HttpURLConnection connection = null;
         try {
             System.setProperty("https.protocols", "TLSv1,TLSv1.1,TLSv1.2");
@@ -37,70 +56,56 @@ public class CAS_ConsultarCepOpenCep extends FormulaBase{
             URL url = new URL("https://opencep.com/v1/" + cep + ".json");
             connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+            connection.setRequestProperty("Accept", "application/json");
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(5000);
 
-            String responseCode = connection.getResponseCode().toString();
-            CepDto cepDto = new CepDto();
+            int responseCode = connection.getResponseCode();
 
-            if(responseCode != "404"){
-                BufferedReader bufferedReader = new BufferedReader(
-                        new InputStreamReader(connection.getInputStream(), Charset.forName("UTF-8"))
-                );
+            // Somente 2xx é sucesso
+            if(responseCode < 200 || responseCode >= 300) return false;
 
-                String inputLine;
-                StringBuffer json = new StringBuffer();
+            BufferedReader bufferedReader = new BufferedReader(
+                    new InputStreamReader(connection.getInputStream(), Charset.forName("UTF-8"))
+            );
 
-                while ((inputLine = bufferedReader.readLine()) != null) {
-                    json.append(inputLine);
-                }
-                bufferedReader.close();
+            String inputLine;
+            StringBuffer json = new StringBuffer();
 
-                TableMap tmCep = JSonMapperCreator.create().read(json.toString(), TableMap.class);
-
-                if(tmCep == null || tmCep.size() == 0){
-                    buscarCepRepositorio(cep)
-                }else{
-                    logradouro = tmCep.getString("logradouro");
-                    bairro = tmCep.getString("bairro");
-                    uf = tmCep.getString("uf");
-                    cidade = tmCep.getString("localidade");
-                }
-
-            }else{
-                buscarCepRepositorio(cep)
+            while ((inputLine = bufferedReader.readLine()) != null) {
+                json.append(inputLine);
             }
+            bufferedReader.close();
 
-            cepDto.logradouro = logradouro;
-            cepDto.bairro = bairro;
-            cepDto.uf = uf;
-            cepDto.cidade = cidade;
-            cepDto.pais = pais;
-            
-            put("cepDto", cepDto);
+            TableMap tmCep = JSonMapperCreator.create().read(json.toString(), TableMap.class);
 
-        } catch (SSLHandshakeException err) {
-            throw new RuntimeException(
-                    "Não foi possível se conectar ao servidor OpenCEP.", err
-            );
-        } catch (IOException err) {
-            throw new RuntimeException(
-                    "Erro ao buscar CEP no OpenCEP.", err
-            );
+            if(tmCep == null || tmCep.size() == 0 || tmCep.get("erro") != null) return false;
+
+            logradouro = tmCep.getString("logradouro");
+            bairro = tmCep.getString("bairro");
+            uf = tmCep.getString("uf");
+            cidade = tmCep.getString("localidade");
+
+            return true;
+
+        } catch (Exception err) {
+            return false;
         } finally {
             if (connection != null) {
                 connection.disconnect();
             }
         }
     }
+
     private void buscarCepRepositorio(String cep){
         try{
-            // Repositorio de dados de frete
+            // Repositorio de dados de CEP
             Aba20 aba20 = getSession().createCriteria(Aba20.class).addWhere(Criterions.eq("aba20codigo", "001")).get(ColumnType.ENTITY);
 
             if(aba20 == null) interromper("Não foi encontrado repositório de dados de CEP com o código 001");
 
-            // Linha do repositorio com o frete
+            // Linha do repositorio com o CEP
             Aba2001 aba2001 = getSession().createCriteria(Aba2001.class).addWhere(Criterions.where("aba2001rd = " + aba20.aba20id + " AND CAST(aba2001json ->> 'cep' AS text) = '" + cep + "'")).get(ColumnType.ENTITY);
 
             if(aba2001 == null) interromper("CEP " + cep + " não cadastrado no repositório de dados.");
@@ -111,6 +116,9 @@ public class CAS_ConsultarCepOpenCep extends FormulaBase{
             bairro = jsonAba2001.getString("bairro");
             uf = jsonAba2001.getString("uf");
             cidade = jsonAba2001.getString("cidade");
+        }catch(ValidacaoException e){
+            // Mantém as mensagens do interromper() em vez de trocá-las pela genérica
+            throw e;
         }catch(Exception e){
             throw new ValidacaoException("Erro ao buscar CEP no repositório de dados.")
         }
