@@ -1,0 +1,643 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RelatorioSMTUsinagem" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="567" leftMargin="14" rightMargin="14" topMargin="14" bottomMargin="14" uuid="84da25ea-84c0-5422-9e53-62c8c326b57d">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="LOGO" class="java.awt.Image" isForPrompting="false">
+		<parameterDescription><![CDATA[Logotipo (padrão: imagem embutida no próprio relatório)]]></parameterDescription>
+		<defaultValueExpression><![CDATA[javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(java.util.Arrays.copyOfRange(new java.math.BigInteger("189504E470D0A1A0A0000000D494844520000007A000000800806000000C4507D9B000000017352474200AECE1CE90000000467414D410000B18F0BFC61050000000970485973000021D5000021D501049CB49D00000E7249444154785EED9D0B7054D519C703E19D90040944208024128CA51814F06D40AA88A680C2A4D6A1913A0EF8A83AA994DA996A1C2A308A54A39156870E3E6A1FE0D4D6D64A4D360F242140208146D0688C56045106151FECBDBBB9B7E73BF9EE7273F7BBFBB87797DCBB7B7E337FF69EF33DEE77CEB7BB6CF69922100804028103F0378CBAD5E749532D6BF7159B54B56E00A6133805DF7B158BC886C548FEFA51FFC45309FA02AA297157FBF247F1F4827822B72EFA85B6E99267E467381D84549379AA5783E2203C952096789B66ADB2B2C9FA987848AACDFA064F25B083A234671837174D11638C8F87A4FADC7FE1E904D12279D2FDC60D4553D418F3C44B783A4124281D9541B76290A21C1E892E51A31CBA7B2595331E929B8A5EC5D30ACC901BCF7F89DA3C10BA5886CA194FE1690546A49AE13E6AC334A19B65A89CF1169E5AA02155A729D44669523E7EE17A74B58CBC3DEF632A77BC85A717509B63945A97928EEE96F11DBCE3492AF79990D2B4642896919C509B42C9DFF1E0431862192AEF991496917C509B114A1866192AE7991696923C84FB3F9912865A86CAD917C272121FDF819B6FA03620ACF6FFE8614C1135725D4E2799B38F84652536D4C22315A6881A2A575F4A6A9A5E89A52526D4A2A315A68A182A871384E5251EF2DE1FBE4C2DD88AD4AE8A2198D614E5D06D63A95827094B4D2CA885DA56E3F74A307D0079F7D5F791BE4ED4DE92D5587662402E52880BB72831A016182BC96F15BCA7D4A44D53F65C96EF3B505645F9385A3B26B5E336B91B72713110A63745AA1BF53F2ACE89C292DD0DB5303B921B8BFE8AA9C3026FDBA572384E8D17B460C9EE44AACDF4920BB328B961C26B983A2AA85C4E1396EA4EA805D911A68D9AEEFD4B3750F99C24E548E5282CD75D9CAA9B781DB520ABC2B496A1723A4D58AABBA016624798D63272FDE82FA8BC4E1296EA2EA885D811A6B58CF2F9A3C3A9BC4E92F2E1238BB15C77A0B65C34905A885579775FB21353DB82CAED24C1CBB758AA3BA0166147DEDDB3B7636A5B50B99D262CD51D500BB023D16887422DC08E92A9D1BECE8A1F60B9CE875C800D2555A37714EEC7729D8DF2F99B33C805D85052359A09CB7536BEEA61CD54F176D4FDCEAFD6627A5B50B99D282CD7D948F5D9C7A9E2ED4834DA815085DB9568B403A10AB7AB58345AEDAA1B42E576A2B0646743156E57A2D10E842ADCAE94237F9C8FE92D231A1D63A8C2ED4A34DA815085DB9568B40391EAB2BFA28AB7A3D834BA228BCAED4461C9CE46AE3BAB8D2ADE8E44A31D88F251552955BC1D29475EBC0ED35B46343A0E50C5DB512CBEDAC22D8D96EA738E63C9CE875A801D2553A3E5E66B5660C9CE875A801D2553A3B15C77402DC08E62D2E85DC56753B99D262CD71D289FFDE5426A1156251AED60A8455895D27489EDEFE97243A3BDBB2E7B16CB750FD442AC2A591A8DA5BA0BDFBEC54F538BB122D16887432DC68A62D2E8BAC1E750B99D22FFC19F5560A9EE835A90152543A3B14C77D2D5551193578CD4BAE2B0DF42140ED1E838432D2A5AA9ED1583309D659CDC682CD1DDA8273A33A9C545A3446EB4D793EEC712DD0FB5C068148B462BED775C4DE5EE6B61798903B5C848159346BF5F713395BB2F25D78EFA00CB4B1CA4DA0CCB5F5C93A88DC6D2120F6AB1914855B7A4620ACB38ADD1EC4F09DBCFDF3B16E5F0D323A9458753A235FA544DE6292C2B71F1358C39482D3E9412ADD15852E213ED4F2DC4A2D17DF92B397A6139C903B509664A9446336C3FA87425D4665042775BF475A3D543B75F84A52427D4A61885AEB6E8D31F38DB5762FB7DE90901B5397AA19B2DFAAAD1FE3D736FC1120400B5499AD0C516DEDD97EEA472C753EAD157CFC1D30BF4509B0542B32DCE74A3F1B40233A4D66B83EE62D1648B33D9683CA5201262BD7167A2D1F2BE79F7E2E904D120379EC77F211E87B68877A3F13482BE265E8D563F5A37024F2170025493EC08D30A9C06D5AC6825D56648984EE054A8C6452AE5BF3F0DFA69448143A11A6826B975D18BB1782145D007A85FEC2AF2BFBFE6D79A94130D57A1492010080402C7A33D18617F467C8B5349C1F8F1E3FC4CAA555555559D8DA99C8FFE51A72634253C54F3A215A672365FEF9C9A231A6D4F98CAD928A2D164F3A211A6723EA2D1D6356142AE1753B903C993EEE74D6E18DF8553490BD550D0E2C537FE065D048900D564109ADD8DE419D1217932BFF3B5DEF2244EA54875238F19EFD2A5EAF4AFC1E66DBEF429A38DAB36EB7D1E4CA01CAF2F246350EA279BCF43D714B979E63F8C76A936F31B34F7C2E887D3018C76BD644F165F8F1EAAC920331B0F6294952D2DD7E6A64C997C02A739AAAAF6D7C718555676CB06740DB064C98225942FD8D6AD5B3782B24D9A34F13B1E6C445553FA511B0036A936FB33E33C345AAE1B1734AF9754335CE6C975507E66027FA573ED4C339B11331FE37C28A9ED77053EE1486D20C8CC06F30B162CB8433FA76F7441C1E42FF5B650C2108E59A39F7862FD6C6A5E2F4C711AEFEE2B9AA885838D6A74A4E2C9116F4DE629CAC74C526D16BFE552369E508754937E82F231CE45229E90416D1CC8CC46CD6B8D9E3F7FFEB3465B38411C60D6E848545959598A697A8857A37DDBC7041EB8907626FFAEE2D7A97990599CF183F1948FF2CEBD73A979A9A9689BD2B9669AB736F35BCAEEDB75F1D39093DA3850289B515AA3291BE8CA2BAF68A5E641AC49D742AC9D46B3BF067ABF51C24AA3D9FC573C98A11EAB4AA77CE41DF99D60A76C201E8C507690D430AA36687E7B61AFC70046BBDABA90FCCA66EF5B79CD18C2A17C4060A3360E14CA6614347AF6ECABB65236C8A341D941600BD5681E8C5076109A7BB0D2681EA883F20199D924CFF06A1E88741F28ADA2FCC06636AF41D98C73DABC1ECA0704366AD340A16C9AB66EDD7A19F801941D84E600663E668DBEFFFEFBD3782042F980D0DC435F349A07E9508E6E1C6DE667360FF8EB73DE30B385C318A7096CD4A68142D94060D743F9949595053DBAA6FCDE7DF7DD71668DC6B000EC91F6C9B07E4E683440F9496DF74E953C693D4FE4E884214131F29ED97F4653588CB19AC0466D1A2894ADA3A36330D8F5507E8B16DD10F4115ACA6FFCF8DC56D734DADFF9C86DD43C86F582F2F3B7CCBE4BFDF2409E71DEBBEFDADF53313C9101F6F76B3ABBB2741B7DCD0431D4A681C2D9F46CD9B22595F2637FFFE6A14B00CA6FCA94824F5DD36869DF35E4932A18D60BCACFD7B6903F0AA66C6AD77D410FBA7822443974F758A33D12412CB569A070363DADADAD5994DFFAF5EB27A24B00CA2F3F7FD2C9A4697477DBC2C7CC6C94782286F783D55328BB267FD3F9AF52F32088A7360D14CEA6C7ACD155555589D768DB77DD8D936F069BBC63720765D74B69FFC9AD3C1183B283D0CCA1EC20B0519B060A6733D08FF28BFCAE7BF2D1A47930E63DF84001D8E07DD6945D2F9E84E13BF6C24DA1EC1A940F086CD4A681C2D98C507EA5A5375E88E600945F6EEED8BD09D768E5C3DF8E09E747D9F542B714C9932185B26B503E20B0519B060A673342F92D5BB6EC77680E40F91D3E7C78A4EB1B2DD58F7F830722DD6D373E47F9A19943D935C9F5677D8A6E216BD143F980C0466D1A289CCD08E5074233C7ECFF72B0B9BED1201E885076109A39BE3DC54B281F10BA70283B08CD1C7FFB9DF7503E20B0539B060A67333263C68C4DE17CD9B8DB680781CD558D06281B887A32441386F682F203A199237B4604BD9AA54939DA9626D56685FC8D6BC8416D1A289C8D82F24599BECDB8B2B23217625DD768D9248F99A05918DA0BCA1784E600944FA482786AD340E16C140B172E7C90F20F250C8D6DA395B66BD2CC161CAB4603B227FB24E54309438290EB27B407F91F28DD8CE600E15EFF963C238E801F6583796AD340E16C66CC9D7BF5EB540C250CE1C4B4D180DAF9CB5EBF7D81D3316D34A074AE21DF5AAC49D97F3BBFCB0A853106A783905B4A1E30FA82E43DD75F8C2EA68D2E2FBF678ED9C651F34C617F1BC3EC29514DA5A5A5D7A36B8098375A2010082242CDCDCD3D84C78208183870207C20A05FCF284EBCFDF6DBF084BBBA69D3A6E9309E3367CEC330866324709C9797D780877ABB3264C8902FF11850D3D2D2DE818379F3E6FD18C6A8147605D8A11DEB08D8FBF7EFFF73ED587709284C6ABF7EFDBA7B86A76310B5A8A8487B711FBE27BB3F5CC240511478CD58DDBC79F35C186767677F0C971A9073E8D0A18147FC6CD3E1ADB381DCBA7302FA7302BC8E8A8A0A789C91BA66CD1AFD9BF3B8ADE7F0F471414101BCDCAAB273F23D42D4A953A7FE090EA64F9FFE6FA6A503060CE09F70657B72E7EAD5AB27C331431D3C78F0493C06B4FC11A12E5FBE7C201E03FAE2F49729E79E7B6E131EF239B6098F151717C3FBB2F9B8B0B0F0CDE6E6E60C6DCC6CCB66CD9A75011C23815C3AF4732B99D4B6B6B64970C9674EA31F53C7FA4B4D40AF4BD6E84FF8883176ECD812760559A25D5157AD5A55C836FCC9575E7945FF35183C6EEDDAB57769C73AF4E354D6F0323C06485FB647CF6DDBB6ED2C6D6CBC64F56C8363D668EDBDDA77B3BCE76FD8B061C5F3CF3FBF60E6CC99AFE17CCAA041834E6666663E85C3F0B06B17BCF18F3CB1EE32A8D16CEC79FCF1C7B3F90C63CC98311FE221B743A3D92DA471DAB4694FC0B8A5A56518D8D8A6055E756280EFDF7B0E53569694943CC02E612E705E443FD6C704F9B17342E3B4F95E97FA465F7EF9E50F9697975FC2D67F0CC6A9A9A98BD89AE06B98F53903F16C1D376DDCB8712A8E01B06975508DD66C00CF038D66F77827D82DBB9DCFEAF2C33FD0E8A54B972ED3C60CDE68B6977FC331A7ABAB6B487575F54876A8F98505EE129F6277113E6DCC36E325D6B43A6DCCEEB277C2417E7EFECA9C9C1CF8FF972787B7D2B06B1EBCC5948FD92DE2FB2C167EC48B8FA1D1CCBF438B67A8EC56B4975D39F45FEF14C8CF805B3400F1C605E8C7811856672D3BE7CB300763E3253BFFBE8C8C8C3FB0437E170C8D66B1CDCF3CF34C31DCC5B3E6C2070F7AE5666BD2FFAA0DB7B13DF2D5D4D48CD3C608AF033E41C18E53870D1B765CBF56DD31C0E38CB768D6F087468F1EFD1F6D8CB768403B0F6F341C608FF83CAB5B22EA891F2B56AC28C74381402010080402814020480A5252FE0F5F8A5998E825B4930000000049454E44AE426082", 16).toByteArray(), 1, 3806)))]]></defaultValueExpression>
+	</parameter>
+	<field name="bab01id" class="java.lang.Long"/>
+	<field name="bab01num" class="java.lang.String"/>
+	<field name="abm01codigo" class="java.lang.String"/>
+	<field name="abm01descr" class="java.lang.String"/>
+	<field name="nomeClienteOrdem" class="java.lang.String"/>
+	<field name="bab01prevDtI" class="java.util.Date"/>
+	<field name="bab01qt" class="java.math.BigDecimal"/>
+	<field name="numPedido" class="java.lang.String"/>
+	<field name="abe01nome" class="java.lang.String"/>
+	<group name="ordem" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{bab01id}]]></groupExpression>
+		<groupHeader>
+			<band height="814" splitType="Prevent">
+					<staticText>
+						<reportElement x="1" y="0" width="397" height="37" forecolor="#000000" key="A1"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="16.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[RELATÓRIO DE USINAGEM / SMT]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="0" width="167" height="37" forecolor="#000000" key="D1"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Top"><font fontName="Arial" size="20" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="37" width="105" height="17" forecolor="#000000" mode="Opaque" backcolor="#CCCCCC" key="A2"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Código Produto: ]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="false" isBlankWhenNull="true">
+						<reportElement x="106" y="37" width="122" height="17" forecolor="#000000" key="B2"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<textFieldExpression><![CDATA[$F{abm01codigo}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement x="228" y="37" width="170" height="17" forecolor="#000000" mode="Opaque" backcolor="#CCCCCC" key="C2"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[ Cliente: ]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="false" isBlankWhenNull="true">
+						<reportElement x="398" y="37" width="167" height="17" forecolor="#000000" key="D2"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<textFieldExpression><![CDATA[$F{nomeClienteOrdem}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement x="1" y="54" width="105" height="16" forecolor="#000000" mode="Opaque" backcolor="#CCCCCC" key="A3"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[O.P : ]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="false" isBlankWhenNull="true">
+						<reportElement x="106" y="54" width="122" height="16" forecolor="#000000" key="B3"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<textFieldExpression><![CDATA[$F{bab01num}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement x="228" y="54" width="170" height="16" forecolor="#000000" mode="Opaque" backcolor="#CCCCCC" key="C3"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Quantidade Total : ]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="false" pattern="#,##0.###" isBlankWhenNull="true">
+						<reportElement x="398" y="54" width="167" height="16" forecolor="#000000" key="D3"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<textFieldExpression><![CDATA[$F{bab01qt}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement x="1" y="70" width="105" height="21" forecolor="#000000" mode="Opaque" backcolor="#CCCCCC" key="A4"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Produto: ]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="false" isBlankWhenNull="true">
+						<reportElement x="106" y="70" width="122" height="21" forecolor="#000000" key="B4"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="8.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<textFieldExpression><![CDATA[$F{abm01descr}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement x="228" y="70" width="170" height="21" forecolor="#000000" mode="Opaque" backcolor="#CCCCCC" key="C4"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Data da entrega do pedido]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="false" pattern="dd-MM-yyyy" isBlankWhenNull="true">
+						<reportElement x="398" y="70" width="167" height="21" forecolor="#000000" key="D4"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<textFieldExpression><![CDATA[$F{bab01prevDtI}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement x="1" y="91" width="564" height="16" forecolor="#000000" mode="Opaque" backcolor="#D9D9D9" key="A6"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.0"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[ SETUP]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="107" width="564" height="26" forecolor="#000000" key="A7"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Quantidade de Placas (        ), Processador(         ) , CAIXA (         )        Responsável :                               Data :_____/_____/_____]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="133" width="564" height="17" forecolor="#000000" mode="Opaque" backcolor="#D9D9D9" key="A8"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="12" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[PRODUÇÃO]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="150" width="227" height="20" forecolor="#000000" key="A9"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Data/hora do setup:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="228" y="150" width="170" height="20" forecolor="#000000" key="C9"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Data/hora de Inícío:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="150" width="167" height="20" forecolor="#000000" key="D9"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Data/hora do Fim:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="170" width="564" height="14" forecolor="#000000" key="A10"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Responsável pela Montagem/Usinagem : ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="184" width="564" height="14" forecolor="#000000" key="A11"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Houve montagem parcial ?                                                    ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="198" width="564" height="13" forecolor="#000000" key="A12"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Quantidade de peças produzidas:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="211" width="564" height="14" forecolor="#000000" key="A13"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Componentes rejeitados pela máquina ?                              Se sim, identifica-los e armazena-los em saquinhos, anexar junto ao relatório]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="225" width="564" height="14" forecolor="#000000" key="A14"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Máquina revisada e Limpa ?                                ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="239" width="564" height="12" forecolor="#000000" key="A15"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Houve falta de componente ? ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="251" width="227" height="13" forecolor="#000000" key="A16"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.0"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[A primeira peça foi validada?]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="228" y="251" width="170" height="13" forecolor="#000000" key="C16"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.0"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.0"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="251" width="167" height="13" forecolor="#000000" key="D16"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.0"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[RESP:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="264" width="564" height="12" forecolor="#000000" mode="Opaque" backcolor="#D9D9D9" key="A17"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[INFORMAÇÃO SOBRE COMPONENTES FALTANTES:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="276" width="105" height="24" forecolor="#000000" key="A18"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Código ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="276" width="292" height="24" forecolor="#000000" key="B18"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Descrição ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="276" width="167" height="24" forecolor="#000000" key="D18"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Quantidade por peça e Quantas placas faltando]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="300" width="105" height="12" forecolor="#FF0000" key="A19"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="300" width="292" height="12" forecolor="#FF0000" key="B19"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="300" width="167" height="12" forecolor="#FF0000" key="D19"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="312" width="105" height="12" forecolor="#FF0000" key="A20"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="312" width="292" height="12" forecolor="#FF0000" key="B20"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="312" width="167" height="12" forecolor="#FF0000" key="D20"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="324" width="105" height="12" forecolor="#FF0000" key="A21"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="324" width="292" height="12" forecolor="#FF0000" key="B21"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="324" width="167" height="12" forecolor="#FF0000" key="D21"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="336" width="105" height="12" forecolor="#FF0000" key="A22"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="336" width="292" height="12" forecolor="#FF0000" key="B22"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="336" width="167" height="12" forecolor="#FF0000" key="D22"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="348" width="105" height="12" forecolor="#FF0000" key="A23"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="348" width="292" height="12" forecolor="#FF0000" key="B23"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="348" width="167" height="12" forecolor="#FF0000" key="D23"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="360" width="105" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="A24"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="360" width="122" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="B24"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="228" y="360" width="170" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="C24"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="360" width="167" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="D24"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="366" width="564" height="15" forecolor="#000000" mode="Opaque" backcolor="#D9D9D9" key="A25"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="11.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[PRODUÇÃO]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="381" width="227" height="14" forecolor="#000000" key="A26"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Data/hora do setup:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="228" y="381" width="170" height="14" forecolor="#000000" key="C26"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Data/hora de Inícío:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="381" width="167" height="14" forecolor="#000000" key="D26"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Data/hora do Fim:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="395" width="564" height="14" forecolor="#000000" key="A27"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Houve montagem parcial ?                                                    ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="409" width="564" height="13" forecolor="#000000" key="A28"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Quantidade de peças produzidas: ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="422" width="564" height="14" forecolor="#000000" key="A29"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Componentes rejeitados pela máquina ?                             Se sim, identifica-los e armazenalos em saquinhos, anexar junto ao relatório]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="436" width="564" height="14" forecolor="#000000" key="A30"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Máquina revisada e Limpa ?                                 ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="450" width="564" height="14" forecolor="#000000" key="A31"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[Houve falta de componente ? ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="464" width="564" height="12" forecolor="#000000" mode="Opaque" backcolor="#D9D9D9" key="A32"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[INFORMAÇÃO SOBRE COMPONENTES FALTANTES:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="476" width="105" height="24" forecolor="#000000" key="A33"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[  ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="476" width="292" height="24" forecolor="#000000" key="B33"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Descrição ]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="476" width="167" height="24" forecolor="#000000" key="D33"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[Quantidade por peça e Quantas placas faltando]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="500" width="105" height="12" forecolor="#FF0000" key="A34"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="500" width="292" height="12" forecolor="#FF0000" key="B34"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="500" width="167" height="12" forecolor="#FF0000" key="D34"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="512" width="105" height="12" forecolor="#FF0000" key="A35"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="512" width="292" height="12" forecolor="#FF0000" key="B35"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="512" width="167" height="12" forecolor="#FF0000" key="D35"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="524" width="105" height="12" forecolor="#FF0000" key="A36"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="524" width="292" height="12" forecolor="#FF0000" key="B36"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="524" width="167" height="12" forecolor="#FF0000" key="D36"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="536" width="105" height="12" forecolor="#FF0000" key="A37"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="536" width="292" height="12" forecolor="#FF0000" key="B37"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="536" width="167" height="12" forecolor="#FF0000" key="D37"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="548" width="105" height="12" forecolor="#FF0000" key="A38"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="548" width="292" height="12" forecolor="#FF0000" key="B38"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="548" width="167" height="12" forecolor="#FF0000" key="D38"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="560" width="105" height="13" forecolor="#FF0000" key="A39"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="560" width="292" height="13" forecolor="#FF0000" key="B39"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="560" width="167" height="13" forecolor="#FF0000" key="D39"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="573" width="105" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="A40"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="573" width="122" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="B40"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="228" y="573" width="170" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="C40"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="573" width="167" height="6" forecolor="#000000" mode="Opaque" backcolor="#000000" key="D40"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="579" width="564" height="12" forecolor="#000000" mode="Opaque" backcolor="#D9D9D9" key="A41"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.0"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Bottom"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[INFORMAÇÕES ADICIONAIS e OCORRÊNCIAS]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="false" isBlankWhenNull="true">
+						<reportElement x="1" y="591" width="564" height="55" forecolor="#000000" key="A42"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="7.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<textFieldExpression><![CDATA[($F{numPedido} == null ? "" : $F{numPedido}) + (($F{numPedido} != null && $F{abe01nome} != null) ? " - " : "") + ($F{abe01nome} == null ? "" : $F{abe01nome})]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement x="1" y="646" width="564" height="18" forecolor="#000000" key="A45"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="7.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="664" width="564" height="18" forecolor="#000000" key="A46"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="7.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="682" width="564" height="18" forecolor="#000000" key="A47"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="7.5" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="700" width="564" height="19" forecolor="#000000" key="A48"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="9" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="719" width="564" height="18" forecolor="#000000" key="A49"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="9" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="737" width="105" height="14" forecolor="#000000" mode="Opaque" backcolor="#A6A6A6" key="A50_box"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.0"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="106" y="737" width="122" height="14" forecolor="#000000" mode="Opaque" backcolor="#A6A6A6" key="B50"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.0"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.0"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="9" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="228" y="737" width="170" height="14" forecolor="#000000" mode="Opaque" backcolor="#A6A6A6" key="C50"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.0"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="0.0"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[STATUS CONTROLE:      (     ) OK]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="398" y="737" width="167" height="14" forecolor="#000000" mode="Opaque" backcolor="#A6A6A6" key="D50"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="0.0"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[DATA:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="751" width="564" height="18" forecolor="#000000" key="A51"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="9" isBold="false" pdfFontName="Helvetica"/></textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="769" width="564" height="45" forecolor="#FFFFFF" mode="Opaque" backcolor="#000000" key="A52"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/><leftPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><bottomPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/><rightPen lineWidth="1.0" lineStyle="Solid" lineColor="#000000"/></box>
+						<textElement textAlignment="Center" verticalAlignment="Middle"><font fontName="Arial" size="9.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[DOCUMENTO ORIGINAL E OBRIGATÓRIO PARA QUALQUER PRODUÇÃO. NÃO SÃO ACEITOS RAZURAS.
+	OBRIGATÓRIO O PREENCHIMENTO DE TODOS OS CAMPOS QUE CONTEMPLAM O PROCESSO PRODUTIVO COM SEUS DEVIDOS RESPONSÁVEIS E DATAS DE CONCLUSÃO]]></text>
+					</staticText>
+					<staticText>
+						<reportElement x="1" y="737" width="227" height="14" forecolor="#000000" key="A50"/>
+						<box leftPadding="2" rightPadding="2"><topPen lineWidth="0.0"/><leftPen lineWidth="0.0"/><bottomPen lineWidth="0.0"/><rightPen lineWidth="0.0"/></box>
+						<textElement textAlignment="Left" verticalAlignment="Bottom"><font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+						<text><![CDATA[VISTO COORDENAÇÃO:]]></text>
+					</staticText>
+					<image scaleImage="RetainShape" hAlign="Center" vAlign="Middle">
+						<reportElement x="13" y="4" width="30" height="32" key="logo"/>
+						<imageExpression><![CDATA[$P{LOGO}]]></imageExpression>
+					</image>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<detail>
+		<band height="0" splitType="Stretch"/>
+	</detail>
+</jasperReport>
