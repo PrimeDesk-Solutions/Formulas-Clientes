@@ -3,12 +3,15 @@ package Inova.servlet
 import br.com.multiorm.ColumnType
 import br.com.multiorm.criteria.criterion.Criterion
 import br.com.multiorm.criteria.criterion.Criterions
+import br.com.multiorm.criteria.join.Joins
 import br.com.multitec.utils.ValidacaoException;
 import sam.dto.samdev.DashboardMetadata
 import sam.dto.samdev.DashboardMetadata.TipoDashboard
 import sam.model.entities.aa.Aab10
 import sam.model.entities.ab.Abb01
+import sam.model.entities.ab.Abb0102
 import sam.model.entities.ab.Abb0103
+import sam.model.entities.da.Daa01
 import sam.server.samdev.relatorio.ServletBase
 import org.springframework.http.ResponseEntity
 import org.springframework.http.MediaType
@@ -74,6 +77,9 @@ public class Aprovar_Documentos extends ServletBase {
             Abb01 abb01 = getSession().get(Abb01.class, Criterions.eq("abb01id", eaa01.eaa01central.abb01id));
             Aab10 aab10 = obterUsuarioLogado();
 
+            abb01.setAbb01aprovado(1);
+            alterarFinanceiroDocumento(abb01, eaa01);
+
             if(abb01.abb0103s != null && abb01.abb0103s.size() > 0){
                 for(Abb0103 abb0103 in abb01.abb0103s){
                     abb0103.abb0103user = aab10;
@@ -95,8 +101,18 @@ public class Aprovar_Documentos extends ServletBase {
         } catch (Exception e){
             throw new ValidacaoException("Não foi possível criar as informações de aprovação: " + e.getMessage())
         }
+    }
+    private void alterarFinanceiroDocumento(Abb01 abb01, Eaa01 eaa01){
+        if(eaa01.eaa01clasDoc != 0) return;
+        List<Daa01> daa01s = getSession().createCriteria(Daa01.class)
+                                .addJoin(Joins.join("abb0102", "abb0102doc = daa01central"))
+                                .addJoin(Joins.join("abb01", "abb0102doc = abb01id"))
+                                .addWhere(Criterions.eq("abb0102central", abb01.abb01id)).getList(ColumnType.ENTITY);
 
-
+        for(daa01 in daa01s){
+            daa01.daa01previsao = 1;
+            getSession().persist(daa01)
+        }
     }
 }
 //meta-sis-eyJkZXNjciI6IkJ1c2NhciBUaXR1bG9zIFZlbmNpZG9zIEVudGlkYWRlIiwidGlwbyI6InNlcnZsZXQifQ==
