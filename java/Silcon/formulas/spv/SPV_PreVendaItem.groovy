@@ -88,6 +88,7 @@ class SPV_PreVendaItem extends FormulaBase {
         jsonAbm1001_UF_Item = abm1001 != null && abm1001.abm1001json != null ? abm1001.abm1001json : new TableMap();
         jsonCcb0101 = ccb0101.ccb0101json != null ? ccb0101.ccb0101json : new TableMap();
 
+        if(campoDigitado == 0 || campoDigitado == 1) definirRepresentanteItem()
         preencherCamposLivres();
 
         //Calcula somente o % Desconto e TotalDoc caso tenha sido digitado o Valor Desconto
@@ -145,29 +146,22 @@ class SPV_PreVendaItem extends FormulaBase {
             //Calculando o TotalDoc
             ccb0101.ccb0101totDoc = ccb0101.ccb0101total_Zero - ccb0101.ccb0101desc_Zero;
         }
-
     }
-    private void verificarLimMaxDesconto(){
-        if(abe40 == null) return;
+    private void definirRepresentanteItem(){
+        Long idUser = obterUsuarioLogado().getAab10id();
+        Integer setorUser = buscarSetorUser(idUser);
+        if(setorUser == null || setorUser != 2) return;
+        Abe01 abe01rep = buscarIdEntidadeRepresentante(idUser);
 
-        // Usuário Ativo
-        Aab10 aab10 = obterUsuarioLogado();
-
-        // Nome Usuário Ativo
-        String nomeUser = aab10.aab10user;
-
-        // Taxa Maxima Desconto Venda
-        BigDecimal txMaxDescVenda = getAcessoAoBanco().obterBigDecimal("SELECT aab1001conteudo FROM aab1001 WHERE aab1001user = :idUser AND aab1001param = 'TXMAXDESCVDA'", Parametro.criar("idUser", aab10.aab10id));
-
-        // Taxa Máxima Desconto Item
-        BigDecimal txMaxDescItem = getAcessoAoBanco().obterBigDecimal("SELECT aab1001conteudo FROM aab1001 WHERE aab1001user = :idUser AND aab1001param = 'TXMAXDESCITEM'", Parametro.criar("idUser", aab10.aab10id));
-
-        // Usuários Permitidos
-        String usuarios = "NATALIA;DARCI;MARCELO;RICARDO;SILVANA;THAIS;FRANCICO;RONY;FERNANDO;FAISSAL";
-
-        if((ccb0101.ccb0101percDesc > txMaxDescVenda || ccb0101.ccb0101percDesc > txMaxDescItem) && !usuarios.contains(nomeUser)) interromper("O % de desconto aplicado para o item" + ccb0101.ccb0101item.abm01codigo + " - " + ccb0101.ccb0101item.abm01na + " é maior que o permitido para o usuário.")
+        jsonCcb0101.put("cod_representante", abe01rep != null ? abe01rep.abe01codigo : null);
+        jsonCcb0101.put("nome_representante", abe01rep != null ? abe01rep.abe01nome : null);
+        jsonCcb0101.put("id_representante", abe01rep != null ? abe01rep.abe01id : null);
     }
-
+    private Integer buscarSetorUser(Long idUser){
+        return getSession().createQuery("SELECT CAST(aab10camposCustom ->> 'setor' AS INTEGER) AS setor FROM aab10 WHERE aab10id = :idUser")
+        .setParameter("idUser", idUser)
+        .getUniqueResult(ColumnType.INTEGER);
+    }
     private void setarObterPrecoUnitario() {
         if(abe40 == null) return;
 
@@ -208,12 +202,7 @@ class SPV_PreVendaItem extends FormulaBase {
     }
 
     private void preencherCamposLivres(){
-        Long idUser = obterUsuarioLogado().getAab10id();
-        Abe01 abe01rep = buscarIdEntidadeRepresentante(idUser);
         jsonCcb0101.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
-        jsonCcb0101.put("cod_representante", abe01rep != null ? abe01rep.abe01codigo : null);
-        jsonCcb0101.put("nome_representante", abe01rep != null ? abe01rep.abe01nome : null);
-        jsonCcb0101.put("id_representante", abe01rep != null ? abe01rep.abe01id : null);
 
         ccb0101.ccb0101json = jsonCcb0101;
     }

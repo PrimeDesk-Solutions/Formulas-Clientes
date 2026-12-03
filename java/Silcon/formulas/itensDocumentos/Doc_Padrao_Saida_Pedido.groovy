@@ -401,13 +401,19 @@ public class Doc_Padrao_Saida_Pedido extends FormulaBase {
     private void definirRepresentanteItens(){
         def user = obterUsuarioLogado();
         String nomeUser = user.getAab10user();
-        if(nomeUser != "RICARDO" && nomeUser != "JOAO") return;
         Long idUser = user.getAab10id();
+        Integer setorUser = buscarSetorUser(idUser);
+        if(setorUser == null || setorUser != 2) return;
         Abe01 abe01rep = buscarIdEntidadeRepresentante(idUser);
 
         jsonEaa0103.put("cod_representante", abe01rep != null ? abe01rep.abe01codigo : null);
         jsonEaa0103.put("nome_representante", abe01rep != null ? abe01rep.abe01nome : null);
         jsonEaa0103.put("id_representante", abe01rep != null ? abe01rep.abe01id : null);
+    }
+    private Integer buscarSetorUser(Long idUser){
+        return getSession().createQuery("SELECT CAST(aab10camposCustom ->> 'setor' AS INTEGER) AS setor FROM aab10 WHERE aab10id = :idUser")
+                .setParameter("idUser", idUser)
+                .getUniqueResult(ColumnType.INTEGER);
     }
     private Abe01 buscarIdEntidadeRepresentante(Long userLogado){
         return getSession().createCriteria(Abe01.class)
