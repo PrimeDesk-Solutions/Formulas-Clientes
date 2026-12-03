@@ -29,9 +29,12 @@ public class CAS_ConsultarCepOpenCep extends FormulaBase{
     public void executar() {
         String cep = get("cep");
 
-        // Qualquer falha na API (403, 404, 500, timeout, SSL, JSON inválido...) cai no repositório
-        if(!consultarOpenCep(cep)){
-            buscarCepRepositorio(cep);
+        // Ordem de consulta: OpenCEP -> ViaCEP -> repositório de dados
+        // Qualquer falha na API (403, 404, 500, timeout, SSL, JSON inválido, CEP não encontrado...) passa para a próxima
+        if(!consultarApiCep("https://opencep.com/v1/" + cep + ".json")){
+            if(!consultarApiCep("https://viacep.com.br/ws/" + cep + "/json/")){
+                buscarCepRepositorio(cep);
+            }
         }
 
         CepDto cepDto = new CepDto();
@@ -45,15 +48,15 @@ public class CAS_ConsultarCepOpenCep extends FormulaBase{
     }
 
     /**
-     * Consulta o CEP na API OpenCEP.
+     * Consulta o CEP em uma API (OpenCEP ou ViaCEP, ambas retornam o mesmo formato de JSON).
      * Retorna true se encontrou e preencheu os campos, false em qualquer erro.
      */
-    private boolean consultarOpenCep(String cep){
+    private boolean consultarApiCep(String urlCep){
         HttpURLConnection connection = null;
         try {
             System.setProperty("https.protocols", "TLSv1,TLSv1.1,TLSv1.2");
 
-            URL url = new URL("https://opencep.com/v1/" + cep + ".json");
+            URL url = new URL(urlCep);
             connection = (HttpURLConnection) url.openConnection();
             connection.setRequestMethod("GET");
             connection.setRequestProperty("User-Agent", "Mozilla/5.0");
