@@ -903,7 +903,7 @@ public class FormulaGeral extends FormulaBase {
     }
 
     private void definirPrecoUnitarioItem() {
-        if (procInvoc != "SCV2002" && procInvoc != "SAMPALM4001" && procInvoc != "SCV3002") return;
+        if (procInvoc != "SCV2002" && procInvoc != "SAMPALM4001" && procInvoc != "SCV3002" && procInvoc != "SRF1002") return;
         if (eaa01.eaa01tp == null) return;
 
         BigDecimal precoUnitario = abe4001.abe4001preco;
@@ -1435,38 +1435,34 @@ public class FormulaGeral extends FormulaBase {
         }
     }
     private calcularPis(){
-        if(jsonAbm0101.getBigDecimal_Zero("_pis") > 0){
-            if(jsonEaa0103.getBigDecimal_Zero("pis") == 0){
-                jsonEaa0103.put("bc_pis", eaa0103.eaa0103totDoc - jsonEaa0103.getBigDecimal_Zero("ipi") - jsonEaa0103.getBigDecimal_Zero("icms_st") - jsonEaa0103.getBigDecimal_Zero("icms"));
-                if(jsonEaa0103.getBigDecimal_Zero("_pis") != -1){
-                    jsonEaa0103.put("_pis", jsonAbm0101.getBigDecimal_Zero("_pis"));
-                    jsonEaa0103.put("pis", (jsonEaa0103.getBigDecimal_Zero("bc_pis") * jsonEaa0103.getBigDecimal_Zero("_pis")) / 100 );
-                    jsonEaa0103.put("pis", jsonEaa0103.getBigDecimal_Zero("pis").round(2));
-                    //Obtendo CST de Pis e Cofins
-                    eaa0103.eaa0103cstPis = getSession().get(Aaj12.class, Criterions.eq("aaj12codigo", "01"));
-                    eaa0103.eaa0103cstCofins = getSession().get(Aaj13.class, Criterions.eq("aaj13codigo", "01"));
-                }else{
-                    jsonEaa0103.put("_pis", new BigDecimal(0));
-                    jsonEaa0103.put("bc_pis", new BigDecimal(0));
-                }
-            }
+        if(jsonEaa0103.getBigDecimal_Zero("_pis") == 0 )jsonEaa0103.put("_pis", jsonAbm0101.getBigDecimal_Zero("_pis"));
+        if(jsonEaa0103.getBigDecimal_Zero("_pis") > 0){
+            jsonEaa0103.put("bc_pis", eaa0103.eaa0103totDoc - jsonEaa0103.getBigDecimal_Zero("ipi") - jsonEaa0103.getBigDecimal_Zero("icms_st") - jsonEaa0103.getBigDecimal_Zero("icms"));
+            jsonEaa0103.put("_pis", jsonAbm0101.getBigDecimal_Zero("_pis"));
+            jsonEaa0103.put("pis", (jsonEaa0103.getBigDecimal_Zero("bc_pis") * jsonEaa0103.getBigDecimal_Zero("_pis")) / 100 );
+            jsonEaa0103.put("pis", jsonEaa0103.getBigDecimal_Zero("pis").round(2));
+
+            eaa0103.eaa0103cstPis = getSession().get(Aaj12.class, Criterions.eq("aaj12codigo", "01"));
+        } else {
+            jsonEaa0103.put("_pis", BigDecimal.ZERO);
+            jsonEaa0103.put("pis", BigDecimal.ZERO);
+            jsonEaa0103.put("bc_pis", BigDecimal.ZERO);
         }
     }
 
     private calcularCofins(){
-        if(jsonAbm0101.getBigDecimal_Zero("_cofins") > 0){
-            if(jsonEaa0103.getBigDecimal_Zero("cofins") == 0){
-                jsonEaa0103.put("bc_cofins", eaa0103.eaa0103totDoc - jsonEaa0103.getBigDecimal_Zero("cofins") - jsonEaa0103.getBigDecimal_Zero("icms_st") - jsonEaa0103.getBigDecimal_Zero("icms"));
-                if(jsonEaa0103.getBigDecimal_Zero("_cofins") > -1){
-                    jsonEaa0103.put("_cofins", jsonAbm0101.getBigDecimal_Zero("_cofins"));
-                    jsonEaa0103.put("cofins", (jsonEaa0103.getBigDecimal_Zero("bc_cofins") * jsonEaa0103.getBigDecimal_Zero("_cofins")) / 100 );
-                    jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("cofins").round(2));
-                }else{
-                    jsonEaa0103.put("cofins", 0.000000);
-                    jsonEaa0103.put("bc_cofins", 0.000000 );
-                }
-            }
+        if(jsonEaa0103.getBigDecimal_Zero("_cofins") == 0 )jsonEaa0103.put("_cofins", jsonAbm0101.getBigDecimal_Zero("_cofins"));
+        if(jsonEaa0103.getBigDecimal_Zero("_cofins") > 0){
+            jsonEaa0103.put("bc_cofins", eaa0103.eaa0103totDoc - jsonEaa0103.getBigDecimal_Zero("ipi") - jsonEaa0103.getBigDecimal_Zero("icms_st") - jsonEaa0103.getBigDecimal_Zero("icms"));
+            jsonEaa0103.put("_cofins", jsonAbm0101.getBigDecimal_Zero("_cofins"));
+            jsonEaa0103.put("cofins", (jsonEaa0103.getBigDecimal_Zero("bc_cofins") * jsonEaa0103.getBigDecimal_Zero("_cofins")) / 100 );
+            jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("cofins").round(2));
 
+            eaa0103.eaa0103cstCofins = getSession().get(Aaj13.class, Criterions.eq("aaj13codigo", "01"));
+        } else {
+            jsonEaa0103.put("_cofins", BigDecimal.ZERO);
+            jsonEaa0103.put("cofins", BigDecimal.ZERO);
+            jsonEaa0103.put("bc_cofins", BigDecimal.ZERO);
         }
     }
 

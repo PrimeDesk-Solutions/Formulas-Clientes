@@ -2132,7 +2132,7 @@ public class PedidoDeBonificacaoGeral extends FormulaBase {
 
     }
     private void definirPrecoUnitarioItem() {
-        if (procInvoc != "SCV2002" && procInvoc != "SAMPALM4001" && procInvoc != "SCV3002") return;
+        if (procInvoc != "SCV2002" && procInvoc != "SAMPALM4001" && procInvoc != "SCV3002" && procInvoc != "SRF1002") return;
         if (eaa01.eaa01tp == null) return;
 
         BigDecimal precoUnitario = abe4001.abe4001preco;

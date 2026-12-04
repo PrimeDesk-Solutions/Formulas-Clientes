@@ -343,9 +343,13 @@ public class SRF_DocPadraoEntradaFreteBcIcmsBcIpiPedidodolar extends FormulaBase
                 eaa0103.eaa0103totFinanc = BigDecimal.ZERO
             }
 
-            // Total do item em dolar
-            jsonEaa0103.put("total_convertido", (eaa0103.eaa0103qtComl_Zero * jsonEaa0103.getBigDecimal_Zero("unit_convertido")) + jsonEaa0103.getBigDecimal_Zero("frete_dest") + jsonEaa0103.getBigDecimal_Zero("seguro") + jsonEaa0103.getBigDecimal_Zero("outras_despesas") + jsonEaa0103.getBigDecimal_Zero("ipi"));
+            // Total Item Reais
+            jsonEaa0103.put("total_convertido", eaa0103.eaa0103qtComl * jsonEaa0103.getBigDecimal_Zero("unit_convertido"))
             jsonEaa0103.put("total_convertido", jsonEaa0103.getBigDecimal_Zero("total_convertido").round(2));
+
+            // Total documento em reais
+            jsonEaa0103.put("tot_doc_convertido", (eaa0103.eaa0103qtComl_Zero * jsonEaa0103.getBigDecimal_Zero("unit_convertido")) + jsonEaa0103.getBigDecimal_Zero("frete_dest") + jsonEaa0103.getBigDecimal_Zero("seguro") + jsonEaa0103.getBigDecimal_Zero("outras_despesas") + jsonEaa0103.getBigDecimal_Zero("ipi"));
+            jsonEaa0103.put("tot_doc_convertido", jsonEaa0103.getBigDecimal_Zero("tot_doc_convertido").round(2));
 
             preencherCamposEstoque();
 

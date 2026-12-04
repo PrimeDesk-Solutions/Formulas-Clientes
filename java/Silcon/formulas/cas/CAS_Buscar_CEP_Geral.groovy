@@ -13,7 +13,7 @@ import sam.dicdados.FormulaTipo
 import sam.dto.cadastro.CepDto
 import sam.server.samdev.formula.FormulaBase
 
-public class CAS_ConsultarCepOpenCep extends FormulaBase{
+public class CAS_Buscar_CEP_Geral extends FormulaBase{
     String logradouro = "";
     String bairro = "";
     String uf = "";

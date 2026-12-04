@@ -732,6 +732,7 @@ public class DocPadraoSaidaFunRuralNOVO extends FormulaBase {
         return grupo;
     }
     private definirCbenefItem(String categoria){
+
         if(categoria == "LEITE CRU" && aaj10_cstIcms.getAaj10codigo() == "041"){
             eaa0103.eaa0103codBenef = "SP052600";
         }else if(categoria == "GADO" && aaj10_cstIcms.getAaj10codigo() == "040"){
@@ -741,7 +742,7 @@ public class DocPadraoSaidaFunRuralNOVO extends FormulaBase {
         }else if(categoria == "CARNE E AVES" && aaj10_cstIcms.getAaj10codigo() == "051"){
             eaa0103.eaa0103codBenef = "SP053630";
         }else if(categoria == "MADEIRA"){
-            eaa0103.eaa0103codBenef = "SP020560";
+            eaa0103.eaa0103codBenef = "SP052600";
         }
     }
 

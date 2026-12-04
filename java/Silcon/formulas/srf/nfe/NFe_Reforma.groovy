@@ -746,25 +746,34 @@ class NFe_Reforma extends FormulaBase {
 
             /** enderDest - Endereço do destinatário (E05) */
             enderDest = dest.addNode("enderDest");
-            enderDest.addNode("xLgr", endPrincipal.eaa0101endereco, true, 60);
-            enderDest.addNode("nro", endPrincipal.eaa0101numero, true);
-            enderDest.addNode("xCpl", endPrincipal.eaa0101complem, false, 60);
-            enderDest.addNode("xBairro", endPrincipal.eaa0101bairro, true, 60);
+            enderDest.addNode("xLgr", !aag02.aag02uf.equalsIgnoreCase("EX") ? endPrincipal.eaa0101endereco : endEntrega.eaa0101endereco, true, 60);
+            enderDest.addNode("nro", !aag02.aag02uf.equalsIgnoreCase("EX") ? endPrincipal.eaa0101numero : endEntrega.eaa0101numero, true);
+            enderDest.addNode("xCpl", !aag02.aag02uf.equalsIgnoreCase("EX") ? endPrincipal.eaa0101complem : endEntrega.eaa0101complem, false, 60);
+            enderDest.addNode("xBairro", !aag02.aag02uf.equalsIgnoreCase("EX") ? endPrincipal.eaa0101bairro : endEntrega.eaa0101bairro, true, 60);
 
-            if(aag02.aag02uf.equalsIgnoreCase("EX")) {
-                enderDest.addNode("cMun", 9999999, true);
-                enderDest.addNode("xMun", "EXTERIOR", true);
-                enderDest.addNode("UF", "EX", true);
-            }else {
-                enderDest.addNode("cMun", endPrincipal.eaa0101municipio.aag0201ibge, true);
-                enderDest.addNode("xMun", endPrincipal.eaa0101municipio.aag0201nome, true, 60);
-                enderDest.addNode("UF", aag02.aag02uf, true);
-            }
+            enderDest.addNode("cMun", !aag02.aag02uf.equalsIgnoreCase("EX") ? endPrincipal.eaa0101municipio.aag0201ibge : endEntrega.eaa0101municipio.aag0201ibge, true);
+            enderDest.addNode("xMun", !aag02.aag02uf.equalsIgnoreCase("EX") ? endPrincipal.eaa0101municipio.aag0201nome : endEntrega.eaa0101municipio.aag0201nome, true, 60);
+            Aag02 entregaUF = getAcessoAoBanco().buscarRegistroUnicoById("Aag02", endEntrega.eaa0101municipio.aag0201uf.aag02id)
+            enderDest.addNode("UF", !aag02.aag02uf.equalsIgnoreCase("EX") ? aag02.aag02uf : entregaUF.aag02uf , true);
 
-            enderDest.addNode("CEP", endPrincipal.eaa0101cep, false);
-            enderDest.addNode("cPais", endPrincipal.eaa0101pais == null ? null : endPrincipal.eaa0101pais.aag01bacen, false);
-            enderDest.addNode("xPais", endPrincipal.eaa0101pais == null ? null : endPrincipal.eaa0101pais.aag01nome, false, 60);
-            enderDest.addNode("fone", NFeUtils.ajustarFone(endPrincipal.eaa0101ddd, endPrincipal.eaa0101fone), false);
+//            if(aag02.aag02uf.equalsIgnoreCase("EX")) {
+//                enderDest.addNode("cMun", 9999999, true);
+//                enderDest.addNode("xMun", "EXTERIOR", true);
+//                enderDest.addNode("UF", "EX", true);
+//            }else {
+//                enderDest.addNode("cMun", endPrincipal.eaa0101municipio.aag0201ibge, true);
+//                enderDest.addNode("xMun", endPrincipal.eaa0101municipio.aag0201nome, true, 60);
+//                enderDest.addNode("UF", aag02.aag02uf, true);
+//            }
+
+            enderDest.addNode("CEP", !aag02.aag02uf.equalsIgnoreCase("EX") ? endPrincipal.eaa0101cep : endEntrega.eaa0101cep , false);
+            enderDest.addNode("cPais", !aag02.aag02uf.equalsIgnoreCase("EX") ?
+                                                endPrincipal.eaa0101pais == null ? null : endPrincipal.eaa0101pais.aag01bacen :
+                                                endEntrega.eaa0101pais == null ? null : endEntrega.eaa0101pais.aag01bacen, false);
+            enderDest.addNode("xPais", !aag02.aag02uf.equalsIgnoreCase("EX") ?
+                                                endPrincipal.eaa0101pais == null ? null : endPrincipal.eaa0101pais.aag01nome :
+                                                endEntrega.eaa0101pais == null ? null : endEntrega.eaa0101pais.aag01nome, false, 60);
+            enderDest.addNode("fone", !aag02.aag02uf.equalsIgnoreCase("EX") ? NFeUtils.ajustarFone(endPrincipal.eaa0101ddd, endPrincipal.eaa0101fone) : NFeUtils.ajustarFone(endEntrega.eaa0101ddd, endEntrega.eaa0101fone) , false);
 
             String IE = NFeUtils.formatarIE(eaa0102.eaa0102ie);
 

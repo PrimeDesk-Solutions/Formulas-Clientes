@@ -95,8 +95,7 @@ public class Aprovar_Documentos extends ServletBase {
                 abb0103.abb0103ps = "4413144"
 
                 abb01.addToAbb0103s(abb0103);
-                getSession().persist(abb01)
-
+                getSession().persist(abb01);
             }
         } catch (Exception e){
             throw new ValidacaoException("Não foi possível criar as informações de aprovação: " + e.getMessage())
