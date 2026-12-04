@@ -13,6 +13,7 @@ import sam.model.entities.ab.Abe01
 import sam.model.entities.ab.Abe0101
 import sam.model.entities.ab.Abe02
 import sam.model.entities.ab.Abd01
+import sam.model.entities.ab.Abe30
 import sam.model.entities.ab.Abm01
 import sam.model.entities.ab.Abm0101
 import sam.model.entities.ea.Eaa01
@@ -80,6 +81,8 @@ public class Altera_Representante_Documento extends FormulaBase{
         }
     }
     private void verificarDataVctoLimiteCredito(Eaa01 eaa01){
+        Abe30 abe30 = getSession().createCriteria(Abe30.class).addWhere(Criterions.eq("abe30id", eaa01.eaa01cp.abe30id)).get(ColumnType.ENTITY)
+        if(abe30.abe30codigo == "001") return;
 
         Abb01 abb01 = eaa01.eaa01central;
 
