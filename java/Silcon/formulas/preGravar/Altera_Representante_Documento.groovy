@@ -81,8 +81,10 @@ public class Altera_Representante_Documento extends FormulaBase{
         }
     }
     private void verificarDataVctoLimiteCredito(Eaa01 eaa01){
-        Abe30 abe30 = getSession().createCriteria(Abe30.class).addWhere(Criterions.eq("abe30id", eaa01.eaa01cp.abe30id)).get(ColumnType.ENTITY)
-        if(abe30.abe30codigo == "001") return;
+        if(eaa01.eaa01cp?.abe30id != null){
+            Abe30 abe30 = getSession().createCriteria(Abe30.class).addWhere(Criterions.eq("abe30id", eaa01.eaa01cp.abe30id)).get(ColumnType.ENTITY)
+            if(abe30?.abe30codigo == "001") return;
+        }
 
         Abb01 abb01 = eaa01.eaa01central;
 
