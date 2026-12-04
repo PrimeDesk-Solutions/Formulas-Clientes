@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="freteAgregadoMensal" language="groovy" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e6fefead-ff02-4ebc-acc1-6c8b4371a730">
 	<property name="ireport.zoom" value="1.8150000000000004"/>
-	<property name="ireport.x" value="275"/>
+	<property name="ireport.x" value="702"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="periodo" class="java.lang.String"/>
 	<field name="semanaDia" class="java.lang.String"/>
@@ -28,250 +28,240 @@
 	<field name="qtdCarga" class="java.lang.Integer"/>
 	<field name="valePedagio" class="java.math.BigDecimal"/>
 	<field name="vlrFreteBruto" class="java.math.BigDecimal"/>
-	<variable name="somaTotDocMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{totDoc}]]></variableExpression>
+	<variable name="totalValorNfSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{totDoc} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPesoBrutoMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{totBruto}]]></variableExpression>
+	<variable name="totalPesoBrutoSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{totBruto} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaTotFreteMot" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{totFrete}]]></variableExpression>
+	<variable name="totalFreteSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFrete} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPercentNotaMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{percentNota}]]></variableExpression>
+	<variable name="totalPedagioSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrPedagio} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaFreteKgMot" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{freteKG}]]></variableExpression>
+	<variable name="totalDescargaSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrDescarga} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPercentCapMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{percentCapacidade}]]></variableExpression>
+	<variable name="totalColetaSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrColeta} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaTotDocGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{totDoc}]]></variableExpression>
+	<variable name="totalFreteLiquidoSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFreteLiquido} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPesoBrutoGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{totBruto}]]></variableExpression>
+	<variable name="totalValePedagioSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{valePedagio} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaTotFreteGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{totFrete}]]></variableExpression>
+	<variable name="totalFreteComValePedagioSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFreteBruto} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPercentNotaGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{percentNota}]]></variableExpression>
+	<variable name="mediaCapacidadeSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Average">
+		<variableExpression><![CDATA[$F{percentCapacidade} ?: 0.00]]></variableExpression>
 	</variable>
-	<variable name="somaFreteKgGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{freteKG}]]></variableExpression>
+	<variable name="percentValorNotaSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana">
+		<variableExpression><![CDATA[$V{totalValorNfSemana} ? $V{totalFreteComValePedagioSemana} / $V{totalValorNfSemana} : 0.00]]></variableExpression>
 	</variable>
-	<variable name="somaPercentCapGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{percentCapacidade}]]></variableExpression>
+	<variable name="freteKgSemana" class="java.math.BigDecimal" resetType="Group" resetGroup="semana">
+		<variableExpression><![CDATA[$V{totalPesoBrutoSemana} ? $V{totalFreteComValePedagioSemana} / $V{totalPesoBrutoSemana} : 0.00]]></variableExpression>
 	</variable>
-	<variable name="valorTotFreteMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFrete}]]></variableExpression>
+	<variable name="totalValorNfMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{totDoc} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotPedagioMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrPedagio}]]></variableExpression>
+	<variable name="totalPesoBrutoMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{totBruto} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotDescargaMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrDescarga}]]></variableExpression>
+	<variable name="totalFreteMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFrete} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotColetaMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrColeta}]]></variableExpression>
+	<variable name="totalPedagioMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrPedagio} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotDescontoMot" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrDesconto}]]></variableExpression>
+	<variable name="totalDescargaMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrDescarga} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotFreteGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFrete}]]></variableExpression>
+	<variable name="totalColetaMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrColeta} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotPedagioGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrPedagio}]]></variableExpression>
+	<variable name="totalFreteLiquidoMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFreteLiquido} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotDescargaGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrDescarga}]]></variableExpression>
+	<variable name="totalValePedagioMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{valePedagio} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotColetaGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrColeta}]]></variableExpression>
+	<variable name="totalFreteComValePedagioMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFreteBruto} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="valorTotDescontoGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrDesconto}]]></variableExpression>
+	<variable name="mediaCapacidadeMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Average">
+		<variableExpression><![CDATA[$F{percentCapacidade} ?: 0.00]]></variableExpression>
 	</variable>
-	<variable name="vlrFreteTotal" class="java.lang.String"/>
-	<variable name="vlrFreteTotalMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFreteLiquido}]]></variableExpression>
+	<variable name="percentValorNotaMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas">
+		<variableExpression><![CDATA[$V{totalValorNfMotorista} ? $V{totalFreteComValePedagioMotorista} / $V{totalValorNfMotorista} : 0.00]]></variableExpression>
 	</variable>
-	<variable name="vlrFreteTotalGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFreteLiquido}]]></variableExpression>
+	<variable name="freteKgMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas">
+		<variableExpression><![CDATA[$V{totalPesoBrutoMotorista} ? $V{totalFreteComValePedagioMotorista} / $V{totalPesoBrutoMotorista} : 0.00]]></variableExpression>
 	</variable>
-	<variable name="somaTotDocSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{totDoc}]]></variableExpression>
+	<variable name="totalValorNfGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{totDoc} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPesoBrutoSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{totBruto}]]></variableExpression>
+	<variable name="totalPesoBrutoGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{totBruto} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaTotFreteSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFrete}]]></variableExpression>
+	<variable name="totalFreteGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFrete} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPedagioSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrPedagio}]]></variableExpression>
+	<variable name="totalPedagioGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrPedagio} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaDescargaSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrDescarga}]]></variableExpression>
+	<variable name="totalDescargaGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrDescarga} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaColetaSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrColeta}]]></variableExpression>
+	<variable name="totalColetaGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrColeta} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="vlrFreteTotalSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFreteLiquido}]]></variableExpression>
+	<variable name="totalFreteLiquidoGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFreteLiquido} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPercentCapSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{percentCapacidade}]]></variableExpression>
+	<variable name="totalValePedagioGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{valePedagio} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaFreteKgSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{freteKG}]]></variableExpression>
+	<variable name="totalFreteComValePedagioGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
+		<variableExpression><![CDATA[$F{vlrFreteBruto} ?: 0.00]]></variableExpression>
+		<initialValueExpression><![CDATA[0.00]]></initialValueExpression>
 	</variable>
-	<variable name="somaPercentNotaSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{percentNota}]]></variableExpression>
+	<variable name="mediaCapacidadeGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Average">
+		<variableExpression><![CDATA[$F{percentCapacidade} ?: 0.00]]></variableExpression>
 	</variable>
-	<variable name="somaPercentNotaMotAjustado" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas">
-		<variableExpression><![CDATA[$V{vlrFreteTotalMotorista}/$V{somaTotDocMot}]]></variableExpression>
+	<variable name="percentValorNotaGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral">
+		<variableExpression><![CDATA[$V{totalValorNfGeral} ? $V{totalFreteComValePedagioGeral} / $V{totalValorNfGeral} : 0.00]]></variableExpression>
 	</variable>
-	<variable name="somaPercentNotaGeralAjustado" class="java.math.BigDecimal" resetType="Group" resetGroup="geral">
-		<variableExpression><![CDATA[$V{vlrFreteTotalGeral}/$V{somaTotDocGeral}]]></variableExpression>
-	</variable>
-	<variable name="somaFreteKgMotAjustado" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas">
-		<variableExpression><![CDATA[$V{vlrFreteTotalMotorista}/$V{somaPesoBrutoMot}]]></variableExpression>
-	</variable>
-	<variable name="somaFreteKgGeralAjustado" class="java.math.BigDecimal" resetType="Group" resetGroup="geral">
-		<variableExpression><![CDATA[$V{vlrFreteTotalGeral}/$V{somaPesoBrutoGeral}]]></variableExpression>
-	</variable>
-	<variable name="somaPercentNotaSemAjustado" class="java.math.BigDecimal" resetType="Group" resetGroup="semana">
-		<variableExpression><![CDATA[$V{vlrFreteTotalSem}/$V{somaTotDocSem}]]></variableExpression>
-	</variable>
-	<variable name="somaFreteKgSemAjustado" class="java.math.BigDecimal" resetType="Group" resetGroup="semana">
-		<variableExpression><![CDATA[$V{vlrFreteTotalSem}/$V{somaPesoBrutoSem}]]></variableExpression>
-	</variable>
-	<variable name="somaPercentCapSemAjustado" class="java.math.BigDecimal" resetType="Group" resetGroup="semana">
-		<variableExpression><![CDATA[$V{somaPercentCapSem}/$F{qtdCarga}]]></variableExpression>
-	</variable>
-	<variable name="countNotas" class="java.lang.Integer" resetType="Group" resetGroup="semana">
-		<variableExpression><![CDATA[$F{qtdCarga}]]></variableExpression>
-	</variable>
-	<variable name="somaValePedagioSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{valePedagio}]]></variableExpression>
-	</variable>
-	<variable name="somaValePedagioMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{valePedagio}]]></variableExpression>
-	</variable>
-	<variable name="somaValePedagioGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{valePedagio}]]></variableExpression>
-	</variable>
-	<variable name="somaTotDocValePedagioSem" class="java.math.BigDecimal" resetType="Group" resetGroup="semana" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFreteBruto}]]></variableExpression>
-	</variable>
-	<variable name="somaTotDocValePedagioMotorista" class="java.math.BigDecimal" resetType="Group" resetGroup="motoristas" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFreteBruto}]]></variableExpression>
-	</variable>
-	<variable name="somaTotDocValePedagioGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{vlrFreteBruto}]]></variableExpression>
+	<variable name="freteKgGeral" class="java.math.BigDecimal" resetType="Group" resetGroup="geral">
+		<variableExpression><![CDATA[$V{totalPesoBrutoGeral} ? $V{totalFreteComValePedagioGeral} / $V{totalPesoBrutoGeral} : 0.00]]></variableExpression>
 	</variable>
 	<group name="geral">
 		<groupHeader>
 			<band/>
 		</groupHeader>
 		<groupFooter>
-			<band height="29">
+			<band height="24">
+				<line>
+					<reportElement x="0" y="4" width="802" height="1" uuid="c5ecde83-70ce-4eec-9293-cffe0f80d881"/>
+				</line>
 				<staticText>
-					<reportElement x="1" y="15" width="74" height="13" uuid="f84c343d-b216-43d8-b515-2abb03f20f68"/>
+					<reportElement x="2" y="6" width="150" height="13" uuid="f767bbf4-6347-4931-b04e-a74adb32feb3"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<text><![CDATA[Total Geral]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="157" y="16" width="57" height="13" uuid="97e19b01-1c62-408e-8111-610e6c988247"/>
+					<reportElement x="157" y="6" width="63" height="13" uuid="551ed89b-2a37-46dd-a377-bb1bf4732a86"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaTotDocGeral}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalValorNfGeral}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="214" y="16" width="63" height="13" uuid="74fb021e-96ee-4cf3-9519-07d3a4118b43"/>
+					<reportElement x="220" y="6" width="57" height="13" uuid="e71d69d3-d5f2-4a92-b12d-163dfb4f961a"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPesoBrutoGeral}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalPesoBrutoGeral}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="277" y="6" width="44" height="13" uuid="3055abcc-4554-422b-85b2-c6a7c21ca228"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteGeral}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="321" y="6" width="55" height="13" uuid="84c81d89-55d8-4789-834e-2a2959cfe86f"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalPedagioGeral}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="376" y="6" width="60" height="13" uuid="6e27c911-67fe-4fdc-9a57-9bf6b939dacf"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalDescargaGeral}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="436" y="6" width="62" height="13" uuid="35d15a5c-5602-4cb0-884d-d0b6196e38b7"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalColetaGeral}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="498" y="6" width="47" height="13" uuid="53a3a812-c317-441b-87e4-340d53e520b2"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteLiquidoGeral}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="545" y="6" width="42" height="13" uuid="5f60ff48-af94-47cd-950f-9bf22c5bbdc8"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalValePedagioGeral}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="587" y="6" width="64" height="13" uuid="40f2b94e-1499-41e7-9909-fd7846adbc41"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteComValePedagioGeral}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00 %">
-					<reportElement x="651" y="15" width="44" height="13" uuid="fe33d75c-c5bd-41de-9933-3729d202325d"/>
+					<reportElement x="651" y="6" width="44" height="13" uuid="597a2906-55d9-46af-bd31-1ad61b460453"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPercentNotaGeralAjustado}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{percentValorNotaGeral}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="695" y="16" width="55" height="13" uuid="c4ece11d-07d1-4fc2-9b13-786c79d17ae9"/>
+					<reportElement x="695" y="6" width="55" height="13" uuid="1cd705cc-404c-43da-9c4e-ab7b835adc77"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaFreteKgGeralAjustado}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{freteKgGeral}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00 %">
-					<reportElement x="750" y="15" width="52" height="13" uuid="4effeb3c-f799-46cc-90ad-c1ae81a358d5"/>
+					<reportElement x="750" y="6" width="52" height="13" uuid="c53b0404-13f1-47c7-aef5-dda057f64657"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPercentCapGeral}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="277" y="15" width="44" height="13" uuid="6a2a8a7e-6977-41e3-9840-8f7833f8d973"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotFreteGeral}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="321" y="15" width="55" height="13" uuid="aa0bff32-c4bf-47c2-b944-e29b3d83c87e"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotPedagioGeral}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="376" y="15" width="60" height="13" uuid="be0f9d3a-309b-41da-b476-4aaa610fd925"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotDescargaGeral}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="437" y="16" width="61" height="13" uuid="922efd4f-6597-46ec-8061-cc153723727c"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotColetaGeral}]]></textFieldExpression>
-				</textField>
-				<line>
-					<reportElement x="2" y="15" width="800" height="1" uuid="9a001112-cfd2-45a1-8110-3478adb2ab31"/>
-				</line>
-				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="false">
-					<reportElement x="498" y="16" width="47" height="13" uuid="659eed17-af25-479a-b4e2-cc06cbddcfd1"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{vlrFreteTotalGeral}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="546" y="16" width="41" height="13" uuid="f9c56276-3b52-425d-816a-8727cca1456c"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaValePedagioGeral}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="587" y="16" width="64" height="13" uuid="df9c4669-781f-42cf-9859-17515c5e784f"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaTotDocValePedagioGeral}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{mediaCapacidadeGeral}]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -325,100 +315,100 @@
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="18">
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="157" y="5" width="63" height="12" uuid="7d174419-8e72-4345-bcf3-46d053df4a3a"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaTotDocMot}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="220" y="5" width="57" height="12" uuid="6a8aeeaf-3794-49d2-9373-7af15a4fb8e3"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPesoBrutoMot}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00 %">
-					<reportElement x="651" y="5" width="44" height="12" uuid="eb0c3bd8-b27d-496f-91e1-08f0918c624a"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPercentNotaMotAjustado}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00 %">
-					<reportElement x="750" y="5" width="52" height="12" uuid="66357ea6-c04b-472f-939c-8613ed309c13"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPercentCapMot}]]></textFieldExpression>
-				</textField>
-				<textField pattern="">
-					<reportElement x="498" y="5" width="47" height="13" uuid="547bc49c-8057-4395-a646-a19ff5fb2262"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{vlrFreteTotalMotorista}]]></textFieldExpression>
-				</textField>
+			<band height="24">
+				<line>
+					<reportElement x="0" y="4" width="802" height="1" uuid="f875be95-2420-458e-a69a-3ebada31ce4c"/>
+				</line>
 				<staticText>
-					<reportElement x="2" y="4" width="66" height="13" uuid="562e20ab-f47d-4946-a072-583024aa3f23"/>
+					<reportElement x="2" y="6" width="150" height="13" uuid="9111be71-0970-47a7-8994-0776fc256260"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<text><![CDATA[Total Motorista]]></text>
 				</staticText>
-				<line>
-					<reportElement x="2" y="4" width="800" height="1" uuid="e82be6d2-d56e-4c0b-8c14-d4e013ffc32d"/>
-				</line>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="695" y="5" width="55" height="12" uuid="0cbaf34e-8510-48cb-9866-a9d201236e4e"/>
+					<reportElement x="157" y="6" width="63" height="13" uuid="d62c9d46-33ad-47b3-b643-55845d531210"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaFreteKgMotAjustado}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalValorNfMotorista}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="277" y="4" width="44" height="13" uuid="004fed82-5991-43aa-b6cf-e02770a48e1d"/>
+					<reportElement x="220" y="6" width="57" height="13" uuid="b7f3273e-0ad0-45c1-b62f-51194d8f705d"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotFreteMot}]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement x="376" y="4" width="60" height="13" uuid="1e673c2c-3186-4cf0-9844-c4ce87c5d1e8"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotDescargaMot}]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement x="436" y="4" width="62" height="13" uuid="3edefb92-d51c-4a4b-b0f0-05fe1872b197"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotColetaMot}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalPesoBrutoMotorista}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="321" y="4" width="55" height="13" uuid="ba523b6b-12cd-47e2-8503-88239324fca2"/>
+					<reportElement x="277" y="6" width="44" height="13" uuid="c3505387-6219-43fa-bd58-23ce0510ba5b"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{valorTotPedagioMot}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalFreteMotorista}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="546" y="5" width="41" height="13" uuid="5ec76b1d-c17c-41a6-93a4-08814eaf6698"/>
+					<reportElement x="321" y="6" width="55" height="13" uuid="fdea1555-d2a4-46e6-809b-efccb7db43dd"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaValePedagioMotorista}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalPedagioMotorista}]]></textFieldExpression>
 				</textField>
 				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="587" y="5" width="64" height="13" uuid="9ed557e0-e02b-4fb2-8b0c-f9f5a39bb576"/>
+					<reportElement x="376" y="6" width="60" height="13" uuid="cd5d08e6-458e-4fc7-8559-b078b2e82498"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaTotDocValePedagioMotorista}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalDescargaMotorista}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="436" y="6" width="62" height="13" uuid="88a1a4b2-a32e-4efe-b049-1a9f5b45c45e"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalColetaMotorista}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="498" y="6" width="47" height="13" uuid="884b8eea-ab34-4d65-97a4-89e069492d06"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteLiquidoMotorista}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="545" y="6" width="42" height="13" uuid="5753edaa-385f-424c-b726-9dfcefc7c990"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalValePedagioMotorista}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="587" y="6" width="64" height="13" uuid="ceb693b4-ba69-40f6-89c9-68b94c95d5df"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteComValePedagioMotorista}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00 %">
+					<reportElement x="651" y="6" width="44" height="13" uuid="57555816-1ede-4f4e-ae65-bc857d4b4e2b"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{percentValorNotaMotorista}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="695" y="6" width="55" height="13" uuid="6c965642-1e6d-41ba-83a1-360905b93ca4"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{freteKgMotorista}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00 %">
+					<reportElement x="750" y="6" width="52" height="13" uuid="f8c73a19-bedf-4678-b9a4-4e451b06c0e7"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{mediaCapacidadeMotorista}]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -444,116 +434,118 @@
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="41">
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="157" y="4" width="63" height="13" uuid="9024f73f-2d0f-424d-b6a0-71d0d180d762"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaTotDocSem}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="220" y="4" width="57" height="13" uuid="5a1d75fc-9e0d-4d42-afbb-ddfb826f624f"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPesoBrutoSem}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="277" y="4" width="44" height="13" uuid="82bb7cc8-8a45-4361-8f48-d375517f2c23"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaTotFreteSem}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="321" y="4" width="55" height="13" uuid="1df67ed1-1399-482d-8593-d9809fc8d6b6"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPedagioSem}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="376" y="4" width="60" height="13" uuid="9ff0834d-7f28-4350-974b-a4b9ccbd16ec"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaDescargaSem}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="695" y="4" width="55" height="13" uuid="c780436a-4212-4835-ba71-6ce54efb05a9"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaFreteKgSemAjustado}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="436" y="4" width="62" height="13" uuid="a1499d73-d615-417f-b067-639b623298e1"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaColetaSem}]]></textFieldExpression>
-				</textField>
+			<band height="38">
 				<line>
-					<reportElement x="0" y="3" width="800" height="1" uuid="e44d34c8-a93d-4125-a88a-2ebf2fb5ad53"/>
+					<reportElement x="0" y="0" width="802" height="1" uuid="31320088-9f19-4820-aa78-9d352b458fee"/>
 				</line>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="498" y="4" width="47" height="13" uuid="e48c6372-8ecf-4748-ba1b-57a42ddbce9e"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{vlrFreteTotalSem}]]></textFieldExpression>
-				</textField>
 				<staticText>
-					<reportElement x="2" y="4" width="66" height="13" uuid="7f79c23a-5a3d-40cb-b186-44a9bb347aca"/>
+					<reportElement x="2" y="2" width="150" height="13" uuid="49214fe9-ee94-4c6f-803b-ca0371cc4fe5"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<text><![CDATA[Total Semana]]></text>
+					<text><![CDATA[Total Dia da Semana]]></text>
 				</staticText>
-				<textField pattern="#,##0.00 %">
-					<reportElement x="651" y="4" width="44" height="13" uuid="145c51a7-5a6d-42ff-8ecc-2498ae620f65"/>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="157" y="2" width="63" height="13" uuid="c255c8dc-a1b1-4f6f-b637-7a724e777167"/>
 					<textElement textAlignment="Right">
-						<font size="8"/>
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPercentNotaSemAjustado}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalValorNfSemana}]]></textFieldExpression>
 				</textField>
-				<textField isBlankWhenNull="true">
-					<reportElement x="54" y="17" width="383" height="24" uuid="ea1c5e41-5285-4416-8a2f-f01fc3de0a10"/>
-					<textElement>
-						<font size="8"/>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="220" y="2" width="57" height="13" uuid="dbaf83a6-cd86-4fdd-ad90-7779b7580e10"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{orientacao}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{totalPesoBrutoSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="277" y="2" width="44" height="13" uuid="ec6261ab-2a13-4f05-86b6-ff263453bc5d"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="321" y="2" width="55" height="13" uuid="f06b2607-5770-445f-9cef-0f4b2f06e6c6"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalPedagioSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="376" y="2" width="60" height="13" uuid="f3a6eb23-0533-4237-8b2d-be628f198417"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalDescargaSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="436" y="2" width="62" height="13" uuid="a4cb3d28-c401-4ea5-aed9-e81a6b2ffa3d"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalColetaSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="498" y="2" width="47" height="13" uuid="7d34de16-42c6-4f67-b8f1-1ceed78f6bc4"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteLiquidoSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="545" y="2" width="42" height="13" uuid="733dfc9a-eac1-477e-91c6-8f9a6965bcf6"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalValePedagioSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="587" y="2" width="64" height="13" uuid="c0004d8f-e524-4e9a-b5ed-964de47dec6f"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totalFreteComValePedagioSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00 %">
+					<reportElement x="651" y="2" width="44" height="13" uuid="4c601b44-abda-479e-b982-4c4507eaa593"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{percentValorNotaSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement x="695" y="2" width="55" height="13" uuid="d31b5da8-499e-4ed9-864a-e14a85424e98"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{freteKgSemana}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00 %">
+					<reportElement x="750" y="2" width="52" height="13" uuid="60d75992-1bbb-4c46-ad41-8f63ddfa72fc"/>
+					<textElement textAlignment="Right">
+						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{mediaCapacidadeSemana}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="0" y="17" width="55" height="13" uuid="1a83ad7f-3563-4240-a161-0d7c119bfb8b">
+					<reportElement x="2" y="18" width="52" height="13" isRemoveLineWhenBlank="true" uuid="65647028-5e34-4793-a164-c45ef8720940">
 						<printWhenExpression><![CDATA[$F{orientacao} != null]]></printWhenExpression>
 					</reportElement>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<text><![CDATA[Orientação]]></text>
+					<text><![CDATA[Orientação:]]></text>
 				</staticText>
-				<textField pattern="#,##0.00 %">
-					<reportElement x="750" y="3" width="50" height="14" uuid="8d74b730-d90d-4d58-8a92-201eeed7894a"/>
-					<textElement textAlignment="Right">
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement x="54" y="18" width="440" height="13" isRemoveLineWhenBlank="true" uuid="dcbbfeff-774a-4b14-98bf-12f137b2dce4">
+						<printWhenExpression><![CDATA[$F{orientacao} != null]]></printWhenExpression>
+					</reportElement>
+					<textElement>
 						<font size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{somaPercentCapSemAjustado}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="546" y="4" width="41" height="13" uuid="4c47233e-08c0-47ee-9c75-054a5808a3fa"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaValePedagioSem}]]></textFieldExpression>
-				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
-					<reportElement x="587" y="4" width="64" height="13" uuid="0e2674d9-637e-4127-a083-3808277f1308"/>
-					<textElement textAlignment="Right">
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaTotDocValePedagioSem}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{orientacao}]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -606,7 +598,7 @@
 				<reportElement x="0" y="23" width="802" height="1" uuid="c7b1504b-ae7d-436b-9239-7e2b524b6ba7"/>
 			</line>
 			<staticText>
-				<reportElement x="68" y="0" width="89" height="13" uuid="07dc1f4b-0255-4b60-801a-902db3029cf4"/>
+				<reportElement x="81" y="0" width="76" height="13" uuid="07dc1f4b-0255-4b60-801a-902db3029cf4"/>
 				<textElement>
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 				</textElement>
@@ -641,7 +633,7 @@
 				<text><![CDATA[ Descarga]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="436" y="0" width="52" height="13" uuid="5bb59ca2-6051-4d84-9dab-85e1a22654ed"/>
+				<reportElement x="436" y="0" width="62" height="13" uuid="5bb59ca2-6051-4d84-9dab-85e1a22654ed"/>
 				<textElement textAlignment="Right">
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 				</textElement>
@@ -662,14 +654,14 @@
 				<text><![CDATA[Pedagio]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="488" y="0" width="57" height="13" uuid="69af673c-bad3-4f8a-aa9c-8b472d7af176"/>
+				<reportElement x="498" y="0" width="47" height="13" uuid="69af673c-bad3-4f8a-aa9c-8b472d7af176"/>
 				<textElement textAlignment="Right">
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 				</textElement>
 				<text><![CDATA[Total]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="546" y="0" width="41" height="23" uuid="00ae207e-ab3c-47d8-ac3e-75eb7f90dcc4"/>
+				<reportElement x="545" y="0" width="42" height="23" uuid="00ae207e-ab3c-47d8-ac3e-75eb7f90dcc4"/>
 				<textElement textAlignment="Right">
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 				</textElement>
@@ -774,7 +766,7 @@
 				<textFieldExpression><![CDATA[$F{vlrFreteLiquido}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00;-#,##0.00">
-				<reportElement x="546" y="0" width="41" height="13" uuid="6c86846a-4c17-457e-b630-a630d31d2ac4"/>
+				<reportElement x="545" y="0" width="42" height="13" uuid="6c86846a-4c17-457e-b630-a630d31d2ac4"/>
 				<textElement textAlignment="Right">
 					<font size="8"/>
 				</textElement>

@@ -39,30 +39,30 @@
 		<groupHeader>
 			<band height="152">
 				<image onErrorType="Blank">
-					<reportElement x="0" y="0" width="110" height="45"/>
-					<imageExpression><![CDATA["C:\\SAM-Servidor\\samdev\\resources\\Profer\\relatorios\\scv\\PROFER.PNG"]]></imageExpression>
+					<reportElement x="0" y="0" width="110" height="45" uuid="9c72acf8-f7cc-4d42-8890-bfc3faa68865"/>
+					<imageExpression><![CDATA["C:\\SAM-Servidor\\samdev\\resources\\Profer\\relatorios\\srf\\Logo Profer.JPG"]]></imageExpression>
 				</image>
 				<staticText>
-					<reportElement style="rotulo" x="115" y="2" width="320" height="22" forecolor="#1F4E79"/>
+					<reportElement style="rotulo" x="115" y="2" width="320" height="22" forecolor="#1F4E79" uuid="219495e5-ca91-4dc9-b4c7-c0383272b347"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font size="15"/>
 					</textElement>
 					<text><![CDATA[SOLICITAÇÃO DE COTAÇÃO]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement x="115" y="25" width="320" height="15"/>
+					<reportElement x="115" y="25" width="320" height="15" uuid="aeeed26e-390b-43c2-b691-0282f64a0a94"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font size="9"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{empresa}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="440" y="0" width="115" height="16"/>
+					<reportElement style="cabecalhoColuna" x="440" y="0" width="115" height="16" uuid="3ca72d48-fe90-4599-afb8-535703ed3447"/>
 					<textElement textAlignment="Center"/>
 					<text><![CDATA[COTAÇÃO Nº]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement style="rotulo" x="440" y="16" width="115" height="29" forecolor="#1F4E79"/>
+					<reportElement style="rotulo" x="440" y="16" width="115" height="29" forecolor="#1F4E79" uuid="be3fe64d-7c83-4a54-a8c6-ed6e74e5629c"/>
 					<box>
 						<pen lineWidth="0.5" lineColor="#1F4E79"/>
 					</box>
@@ -72,109 +72,109 @@
 					<textFieldExpression><![CDATA[$F{numCotacaoStr}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement x="0" y="51" width="555" height="1" forecolor="#1F4E79"/>
+					<reportElement x="0" y="51" width="555" height="1" forecolor="#1F4E79" uuid="4eef20b2-14bd-48ea-9f86-f1512e4add87"/>
 					<graphicElement>
 						<pen lineWidth="1.5"/>
 					</graphicElement>
 				</line>
 				<rectangle>
-					<reportElement x="0" y="58" width="555" height="52" forecolor="#A6B4C2" backcolor="#F4F6F8"/>
+					<reportElement x="0" y="58" width="555" height="52" forecolor="#A6B4C2" backcolor="#F4F6F8" uuid="7919419a-ef4d-4ac0-9bf8-b7eda0853248"/>
 					<graphicElement>
 						<pen lineWidth="0.5"/>
 					</graphicElement>
 				</rectangle>
 				<staticText>
-					<reportElement style="rotulo" x="6" y="62" width="60" height="14"/>
+					<reportElement style="rotulo" x="6" y="62" width="60" height="14" uuid="59235f0c-4b2d-43d6-b142-0caf93f93038"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[Fornecedor:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement x="66" y="62" width="320" height="14"/>
+					<reportElement x="66" y="62" width="320" height="14" uuid="5ce2c09b-b4d9-40d4-8203-f053bc3f884b"/>
 					<textElement verticalAlignment="Middle"/>
 					<textFieldExpression><![CDATA[$F{fornecedor}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement style="rotulo" x="6" y="77" width="60" height="14"/>
+					<reportElement style="rotulo" x="6" y="77" width="60" height="14" uuid="46cc9216-87b3-4726-995b-a232771cca47"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[Contato:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement x="66" y="77" width="320" height="14"/>
+					<reportElement x="66" y="77" width="320" height="14" uuid="1e42fe4f-f49a-4184-8ddd-30d31e26598c"/>
 					<textElement verticalAlignment="Middle"/>
 					<textFieldExpression><![CDATA[$F{contato}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement style="rotulo" x="6" y="92" width="60" height="14"/>
+					<reportElement style="rotulo" x="6" y="92" width="60" height="14" uuid="1086e43f-f669-4434-93d5-d571b4351bbd"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[Descrição:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement x="66" y="92" width="483" height="14"/>
+					<reportElement x="66" y="92" width="483" height="14" uuid="8e3851cb-2d2a-4d79-8992-1a7fde134e3d"/>
 					<textElement verticalAlignment="Middle"/>
 					<textFieldExpression><![CDATA[$F{descrCotacao}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement style="rotulo" x="395" y="62" width="75" height="14"/>
+					<reportElement style="rotulo" x="395" y="62" width="75" height="14" uuid="c0a0433d-9a8c-4812-99e9-b867ecffdafc"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[Data:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement x="470" y="62" width="79" height="14"/>
+					<reportElement x="470" y="62" width="79" height="14" uuid="739617fe-6840-4af6-bfad-17c8e8a2de73"/>
 					<textElement verticalAlignment="Middle"/>
 					<textFieldExpression><![CDATA[$F{dataCotacaoStr}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement style="rotulo" x="395" y="77" width="75" height="14"/>
+					<reportElement style="rotulo" x="395" y="77" width="75" height="14" uuid="3d7890cd-1dd8-4694-ae40-41bbaee9b568"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[Responder até:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement style="rotulo" x="470" y="77" width="79" height="14" forecolor="#C0392B"/>
+					<reportElement style="rotulo" x="470" y="77" width="79" height="14" forecolor="#C0392B" uuid="358ff0e9-7d61-480e-a7dd-5c710277f3b8"/>
 					<textElement verticalAlignment="Middle"/>
 					<textFieldExpression><![CDATA[$F{vctoCotacaoStr}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="0" y="114" width="555" height="16"/>
+					<reportElement x="0" y="114" width="555" height="16" uuid="dddb344b-ff40-408a-be4f-c1783d16731a"/>
 					<textElement verticalAlignment="Middle">
 						<font isItalic="true"/>
 					</textElement>
 					<text><![CDATA[Solicitamos, por gentileza, o preenchimento dos valores e condições abaixo e o retorno desta cotação.]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="0" y="134" width="28" height="18"/>
+					<reportElement style="cabecalhoColuna" x="0" y="134" width="28" height="18" uuid="d48aefd5-4057-4c01-a9fb-d4539e0666bb"/>
 					<textElement textAlignment="Center"/>
 					<text><![CDATA[Item]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="28" y="134" width="67" height="18"/>
+					<reportElement style="cabecalhoColuna" x="28" y="134" width="67" height="18" uuid="ac0c5e45-fac9-43af-bbd8-9e2645629478"/>
 					<text><![CDATA[Código]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="95" y="134" width="205" height="18"/>
+					<reportElement style="cabecalhoColuna" x="95" y="134" width="205" height="18" uuid="e110c984-136f-4388-949f-e5e068bda3cf"/>
 					<text><![CDATA[Descrição]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="300" y="134" width="30" height="18"/>
+					<reportElement style="cabecalhoColuna" x="300" y="134" width="30" height="18" uuid="8d774e8c-3f75-49f9-af5c-26da2b37170d"/>
 					<textElement textAlignment="Center"/>
 					<text><![CDATA[UN]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="330" y="134" width="60" height="18"/>
+					<reportElement style="cabecalhoColuna" x="330" y="134" width="60" height="18" uuid="f84dbfad-a5f7-4e3b-b423-eeda3cb3922b"/>
 					<textElement textAlignment="Right"/>
 					<text><![CDATA[Quantidade]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="390" y="134" width="55" height="18"/>
+					<reportElement style="cabecalhoColuna" x="390" y="134" width="55" height="18" uuid="cdd90a7a-d8e2-4a31-b144-b72c0bce71f0"/>
 					<textElement textAlignment="Center"/>
 					<text><![CDATA[Entrega]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="445" y="134" width="55" height="18"/>
+					<reportElement style="cabecalhoColuna" x="445" y="134" width="55" height="18" uuid="b5d3a8ff-64ae-48af-a45e-99e3c6777c89"/>
 					<textElement textAlignment="Right"/>
 					<text><![CDATA[Vlr. Unit.]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="cabecalhoColuna" x="500" y="134" width="55" height="18"/>
+					<reportElement style="cabecalhoColuna" x="500" y="134" width="55" height="18" uuid="15637715-52be-4e5b-875d-78b4e0ad8caa"/>
 					<textElement textAlignment="Right"/>
 					<text><![CDATA[Vlr. Total]]></text>
 				</staticText>
@@ -183,49 +183,49 @@
 		<groupFooter>
 			<band height="92">
 				<staticText>
-					<reportElement style="rotulo" x="0" y="12" width="555" height="14" forecolor="#1F4E79"/>
+					<reportElement style="rotulo" x="0" y="12" width="555" height="14" forecolor="#1F4E79" uuid="e987ef56-ea69-469a-9f9b-c02f804f4dc6"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[A SER PREENCHIDO PELO FORNECEDOR]]></text>
 				</staticText>
 				<staticText>
-					<reportElement style="rotulo" x="0" y="32" width="110" height="14"/>
+					<reportElement style="rotulo" x="0" y="32" width="110" height="14" uuid="488e6052-441e-41e1-8ca6-8c1ba915884f"/>
 					<textElement verticalAlignment="Bottom"/>
 					<text><![CDATA[Condição de pagamento:]]></text>
 				</staticText>
 				<line>
-					<reportElement x="110" y="45" width="165" height="1" forecolor="#A6B4C2"/>
+					<reportElement x="110" y="45" width="165" height="1" forecolor="#A6B4C2" uuid="c918dd0d-3c85-464b-b9b2-093101541002"/>
 				</line>
 				<staticText>
-					<reportElement style="rotulo" x="290" y="32" width="100" height="14"/>
+					<reportElement style="rotulo" x="290" y="32" width="100" height="14" uuid="ee7e5990-5831-4a82-938c-f10cfe7263b3"/>
 					<textElement verticalAlignment="Bottom"/>
 					<text><![CDATA[Prazo de entrega:]]></text>
 				</staticText>
 				<line>
-					<reportElement x="390" y="45" width="165" height="1" forecolor="#A6B4C2"/>
+					<reportElement x="390" y="45" width="165" height="1" forecolor="#A6B4C2" uuid="b0aa562d-5f93-45a4-aa8d-7d102c15f111"/>
 				</line>
 				<staticText>
-					<reportElement style="rotulo" x="0" y="54" width="110" height="14"/>
+					<reportElement style="rotulo" x="0" y="54" width="110" height="14" uuid="45b386ed-59d8-47d8-b39f-4fe5211675d6"/>
 					<textElement verticalAlignment="Bottom"/>
 					<text><![CDATA[Validade da proposta:]]></text>
 				</staticText>
 				<line>
-					<reportElement x="110" y="67" width="165" height="1" forecolor="#A6B4C2"/>
+					<reportElement x="110" y="67" width="165" height="1" forecolor="#A6B4C2" uuid="caa9a309-90c3-4fd0-98fc-2331dcf8810d"/>
 				</line>
 				<staticText>
-					<reportElement style="rotulo" x="290" y="54" width="100" height="14"/>
+					<reportElement style="rotulo" x="290" y="54" width="100" height="14" uuid="f3750187-e0e3-4cbe-85ca-fbf475549cd6"/>
 					<textElement verticalAlignment="Bottom"/>
 					<text><![CDATA[Frete (CIF/FOB):]]></text>
 				</staticText>
 				<line>
-					<reportElement x="390" y="67" width="165" height="1" forecolor="#A6B4C2"/>
+					<reportElement x="390" y="67" width="165" height="1" forecolor="#A6B4C2" uuid="dc2c7efc-3f37-418a-ab96-033a77def2d0"/>
 				</line>
 				<staticText>
-					<reportElement style="rotulo" x="0" y="76" width="110" height="14"/>
+					<reportElement style="rotulo" x="0" y="76" width="110" height="14" uuid="b63c4618-d647-46bc-8918-0d3877ae0d2a"/>
 					<textElement verticalAlignment="Bottom"/>
 					<text><![CDATA[Observações:]]></text>
 				</staticText>
 				<line>
-					<reportElement x="110" y="89" width="445" height="1" forecolor="#A6B4C2"/>
+					<reportElement x="110" y="89" width="445" height="1" forecolor="#A6B4C2" uuid="60239569-b48d-4319-bf18-5b556eab61b7"/>
 				</line>
 			</band>
 		</groupFooter>
@@ -236,43 +236,39 @@
 	<detail>
 		<band height="16" splitType="Prevent">
 			<textField isBlankWhenNull="true">
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="0" y="0" width="28" height="16"/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="0" y="0" width="28" height="16" uuid="b14206c8-dc57-48f8-8d26-3cd803c74493"/>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{seq}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="28" y="0" width="67" height="16"/>
-				<textElement/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="28" y="0" width="67" height="16" uuid="377b1803-b0a5-4b97-b412-0156f4bffbe8"/>
 				<textFieldExpression><![CDATA[$F{codItem}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="95" y="0" width="205" height="16"/>
-				<textElement/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="95" y="0" width="205" height="16" uuid="cb227428-a92b-4edb-9b3d-8df405a0f0d5"/>
 				<textFieldExpression><![CDATA[$F{obsItem} != null && !$F{obsItem}.trim().isEmpty() ? $F{descrItem} + "\nObs.: " + $F{obsItem}.trim() : $F{descrItem}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="300" y="0" width="30" height="16"/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="300" y="0" width="30" height="16" uuid="696bff46-1fca-45a9-92e3-22096bbc17e8"/>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{unidade}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="330" y="0" width="60" height="16"/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="330" y="0" width="60" height="16" uuid="b29c31e7-53e6-4128-8a01-656eaf20315a"/>
 				<textElement textAlignment="Right"/>
 				<textFieldExpression><![CDATA[$F{quantidadeStr}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="390" y="0" width="55" height="16"/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="390" y="0" width="55" height="16" uuid="73d2d586-791a-4748-83ae-9223772e6c10"/>
 				<textElement textAlignment="Center"/>
 				<textFieldExpression><![CDATA[$F{dtEntregaStr} != null ? $F{dtEntregaStr} : "-"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="445" y="0" width="55" height="16"/>
-				<textElement/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="445" y="0" width="55" height="16" uuid="6c3bfb13-81d9-4bca-b59b-8cc15a887be4"/>
 				<text><![CDATA[]]></text>
 			</staticText>
 			<staticText>
-				<reportElement style="celula" stretchType="RelativeToTallestObject" x="500" y="0" width="55" height="16"/>
-				<textElement/>
+				<reportElement style="celula" stretchType="RelativeToTallestObject" x="500" y="0" width="55" height="16" uuid="f7234c07-2afd-4122-a41f-9e9ff2843b64"/>
 				<text><![CDATA[]]></text>
 			</staticText>
 		</band>
@@ -280,17 +276,17 @@
 	<pageFooter>
 		<band height="20" splitType="Stretch">
 			<line>
-				<reportElement x="0" y="3" width="555" height="1" forecolor="#A6B4C2"/>
+				<reportElement x="0" y="3" width="555" height="1" forecolor="#A6B4C2" uuid="8e1d0e11-808b-4a29-bbeb-3369307dae73"/>
 			</line>
 			<textField>
-				<reportElement x="0" y="6" width="250" height="12" forecolor="#888888"/>
+				<reportElement x="0" y="6" width="250" height="12" forecolor="#888888" uuid="43490e1a-4146-47ad-bf4c-826062b729aa"/>
 				<textElement verticalAlignment="Middle">
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Emitido em " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
 			</textField>
 			<textField>
-				<reportElement x="355" y="6" width="200" height="12" forecolor="#888888"/>
+				<reportElement x="355" y="6" width="200" height="12" forecolor="#888888" uuid="c97b51b7-ba3e-4a05-8846-9f207228bdf7"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font size="7"/>
 				</textElement>
