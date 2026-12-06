@@ -26,6 +26,7 @@ class SPP1001 extends FormulaBase {
         List<ColunaF8> colunas = new ArrayList<ColunaF8>();
 
         colunas.add(new ColunaF8("numplano",  "Número Plano"));
+        colunas.add(new ColunaF8("baa01descr",  "Descr. Plano"));
         colunas.add(new ColunaF8("bab01lote",  "Lote"));
         colunas.add(new ColunaF8("abe01codigo",  "Código Entidade"));
         colunas.add(new ColunaF8("abe01na",  "Nome Entidade"));
@@ -84,7 +85,7 @@ class SPP1001 extends FormulaBase {
 
         String sqlDados =
                         "SELECT bab01id AS id, aah01codigo, abb01ordem.abb01num AS numordem, abb01ordem.abb01data AS dataordem, bab01opp, bab01status, abp10codigo, abp10descr, abm01codigo, abm01na, abp20bomcodigo, " +
-                        "abb01plano.abb01num AS numplano, bab01lote, abe01codigo, abe01na "+
+                        "abb01plano.abb01num AS numplano, bab01lote, abe01codigo, abe01na, baa01descr "+
                         baseDaSql;
 
         Long qtdTotalDeRegistros = getAcessoAoBanco().obterLong(sqlCount, parametrosArray);
