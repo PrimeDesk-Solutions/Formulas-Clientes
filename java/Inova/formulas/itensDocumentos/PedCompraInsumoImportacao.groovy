@@ -780,7 +780,7 @@ public class PedCompraInsumoImportacao extends FormulaBase {
 
     private void calcularICMS(Integer contribICMS) {
         Integer vlrReducao = 0;
-        if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0) jsonEaa0103.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
+        if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0) jsonEaa0103.put("aliq_icms", jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") > 0 ? jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") : jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
 
         if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1 && jsonEaa0103.getBigDecimal_Zero("aliq_icms") > 0) {
 
