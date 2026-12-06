@@ -457,31 +457,25 @@ public class SRF_DocPadraoSaidaST extends FormulaBase {
         }
     }
     private void calcularCargaTributaria() {
-        if (abm0101.abm0101ncm == null || eaa0103.eaa0103ncm == null) throw new ValidacaoException("Não foi informado NCM no cadastro do item " + abm01.abm01codigo + " ou na linha do item do documento, para calculo da carga tributária.  ");
+        if (abm12 == null) return;
 
-        if(abm12 != null){
-            Integer origemItem = abm12.abm12cstA;
-            BigDecimal aliqCargaTrib
+        Integer origemItem = abm12.abm12cstA;
+        boolean origemNacional = origemItem == 0 || origemItem == 3 || origemItem == 4 || origemItem == 5 || origemItem == 8;
 
-            if(origemItem == 0 || origemItem == 3 || origemItem == 4 || origemItem == 5 || origemItem == 8){
-                aliqCargaTrib = abg01.abg01vatFedNac_Zero;
-            }else{
-                aliqCargaTrib = abg01.abg01vatFedImp_Zero;
-            }
+        // Prioriza a alíquota do cadastro do item (abm0101); se zerada, usa a do NCM (abg01)
+        BigDecimal aliqCargaTrib = jsonAbm0101.getBigDecimal_Zero(origemNacional ? "aliq_carga_trib_nac" : "aliq_carga_trib_imp");
+        if (aliqCargaTrib == 0 && abg01 != null) aliqCargaTrib = origemNacional ? abg01.abg01vatFedNac_Zero : abg01.abg01vatFedImp_Zero;
 
-            if(aliqCargaTrib == 0) throw new ValidacaoException("Aliquota para calculo da carga tributária no NCM "+abg01.abg01codigo + " - " + abg01.abg01descr +" não é válida.");
+        // Sem alíquota no item nem no NCM: não calcula a carga tributária
+        if (aliqCargaTrib == 0) return;
 
-            jsonEaa0103.put("aliq_carga_trib", aliqCargaTrib);
+        jsonEaa0103.put("aliq_carga_trib", aliqCargaTrib);
 
-            //BC Carga Tributaria
-            jsonEaa0103.put("bc_carga_trib", eaa0103.eaa0103total);
+        //BC Carga Tributaria
+        jsonEaa0103.put("bc_carga_trib", eaa0103.eaa0103total);
 
-            // Carga Tributaria
-            if (jsonEaa0103.getBigDecimal_Zero("aliq_carga_trib") > 0) {
-                jsonEaa0103.put("vlr_carga_trib", jsonEaa0103.getBigDecimal_Zero("bc_carga_trib") * jsonEaa0103.getBigDecimal_Zero("aliq_carga_trib") / 100);
-                jsonEaa0103.put("vlr_carga_trib", jsonEaa0103.getBigDecimal_Zero("vlr_carga_trib").round(2));
-            }
-        }
+        // Carga Tributaria
+        jsonEaa0103.put("vlr_carga_trib", (jsonEaa0103.getBigDecimal_Zero("bc_carga_trib") * aliqCargaTrib / 100).round(2));
     }
 
     private void calcularIcmsST() {
