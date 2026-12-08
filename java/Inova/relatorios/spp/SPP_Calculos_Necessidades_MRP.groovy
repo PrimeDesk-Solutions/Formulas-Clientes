@@ -118,7 +118,7 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
                                  numInicial != null && numFinal == null ? "WHERE abb01ordem.abb01num >= :numInicial " :
                                  numInicial == null && numFinal != null ? "WHERE abb01ordem.abb01num <= :numInicial " : "";
         
-        String sql = "SELECT abb01plano.abb01num AS numPlano, bab01ultProc AS ultimoProc, bab01id, abb01ordem.abb01num AS numOrdem, abp10codigo AS codProcesso, abp10descr AS descrProcesso, abm01prod.abm01codigo AS codItem, abm01prod.abm01descr AS descrItem, " +
+        String sql = "SELECT bab01ultProc AS ultimoProc, bab01id, abb01ordem.abb01num AS numOrdem, abp10codigo AS codProcesso, abp10descr AS descrProcesso, abm01prod.abm01codigo AS codItem, abm01prod.abm01descr AS descrItem, " +
                         "aam06codigo AS umu, bab01qt, abb01plano.abb01num AS numPlano, baa01descr AS nomePlano, CAST(bab01json ->> 'data_inicio' AS DATE) AS dtInicio, 'ORDEM_PRODUCAO' AS tipo, '1' AS key " +
                         "FROM bab01 " +
                         "INNER JOIN abb01 AS abb01ordem ON abb01ordem.abb01id = bab01central " +
