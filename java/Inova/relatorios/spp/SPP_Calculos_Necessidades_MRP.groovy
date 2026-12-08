@@ -118,7 +118,7 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
                                  numInicial != null && numFinal == null ? "WHERE abb01ordem.abb01num >= :numInicial " :
                                  numInicial == null && numFinal != null ? "WHERE abb01ordem.abb01num <= :numInicial " : "";
         
-        String sql = "SELECT bab01ultProc AS ultimoProc, bab01id, abb01ordem.abb01num AS numOrdem, abp10codigo AS codProcesso, abp10descr AS descrProcesso, abm01prod.abm01codigo AS codItem, abm01prod.abm01descr AS descrItem, " +
+        String sql = "SELECT abb01plano.abb01num AS numPlano, bab01ultProc AS ultimoProc, bab01id, abb01ordem.abb01num AS numOrdem, abp10codigo AS codProcesso, abp10descr AS descrProcesso, abm01prod.abm01codigo AS codItem, abm01prod.abm01descr AS descrItem, " +
                         "aam06codigo AS umu, bab01qt, abb01plano.abb01num AS numPlano, baa01descr AS nomePlano, CAST(bab01json ->> 'data_inicio' AS DATE) AS dtInicio, 'ORDEM_PRODUCAO' AS tipo, '1' AS key " +
                         "FROM bab01 " +
                         "INNER JOIN abb01 AS abb01ordem ON abb01ordem.abb01id = bab01central " +
@@ -188,7 +188,7 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
         String field2 = optionQtdNecessidades == 0 ? " bab0101qtP AS qtd, " : "bab0101qtA AS qtd, ";
         String whereMovEst = "AND abm11movEst = 1";
 
-        String sql = "SELECT " + field1 + field2 + "abm01id AS idItem, abb01ordem.abb01num AS numOrdem, bab0101qtP AS qtdOrdem " +
+        String sql = "SELECT " + field1 + field2 + "abm01id AS idItem, abb01ordem.abb01num AS numOrdem, bab0101qtP AS qtdOrdem, abb01plano.abb01num AS numPlano " +
                     " FROM bab01  " +
                     " INNER JOIN abb01 AS abb01ordem ON abb01ordem.abb01id = bab01central  " +
                     " INNER JOIN abp10 ON abp10id = bab01proc  " +
@@ -198,6 +198,10 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
                     " INNER JOIN abm0101 ON abm0101item = abm01id "+
                     " LEFT JOIN abm13 ON abm13id = abm0101comercial " +
                     " LEFT JOIN abm11 ON abm11id = abm0101estoque "+
+                    " LEFT JOIN bab0103 ON bab0103op = bab01id " +
+                    " LEFT JOIN baa0101 ON baa0101id = bab0103itemPP " +
+                    " LEFT JOIN baa01 ON baa01id = baa0101plano " +
+                    " LEFT JOIN abb01 AS abb01plano ON abb01plano.abb01id = baa01central " +
                     "WHERE bab01id IN (:idsOrdens) "+
                     "AND abm01tipo = 0 "+
                     whereMovEst +
