@@ -20,6 +20,7 @@
 	<field name="numSerie" class="java.lang.String"/>
 	<field name="bab01obs" class="java.lang.String"/>
 	<field name="aab10user" class="java.lang.String"/>
+	<field name="numPlano" class="java.lang.Integer"/>
 	<group name="ordem" isStartNewPage="true">
 		<groupExpression><![CDATA[$F{bab01id}]]></groupExpression>
 		<groupHeader>
@@ -74,7 +75,7 @@
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="14.5" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{bab01num}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{numPlano}]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement key="C2" mode="Opaque" x="96" y="16" width="43" height="23" forecolor="#000000" backcolor="#D9D9D9" uuid="448ad550-5553-4ba6-9489-0a80fbe330fc"/>
@@ -5406,6 +5407,6 @@
 		<band splitType="Stretch"/>
 	</background>
 	<detail>
-		<band height="0" splitType="Stretch"/>
+		<band splitType="Stretch"/>
 	</detail>
 </jasperReport>
