@@ -25,15 +25,14 @@ class SPP1001 extends FormulaBase {
 
         List<ColunaF8> colunas = new ArrayList<ColunaF8>();
 
-        colunas.add(new ColunaF8("numplano",  "Número Plano"));
         colunas.add(new ColunaF8("baa01descr",  "Descr. Plano"));
         colunas.add(new ColunaF8("bab01lote",  "Lote"));
         colunas.add(new ColunaF8("abe01codigo",  "Código Entidade"));
         colunas.add(new ColunaF8("abe01na",  "Nome Entidade"));
 
         colunas.add(new ColunaF8("aah01codigo",  "Tipo Doc O.P"));
-        colunas.add(new ColunaF8("numOrdem",  "Número O.P"));
-        colunas.add(new ColunaF8("dataordem",  "Data O.P"));
+        colunas.add(new ColunaF8("abb01num",  "Número O.P"));
+        colunas.add(ColunaF8.criarAPartirDaColunaDoSAM("abb01data"))
         colunas.add(new ColunaF8("bab01opp", "O.P Principal"));
         colunas.add(new ColunaF8("bab01status", "Status O.P"));
         colunas.add(new ColunaF8("abp10codigo",  "Processo"));
@@ -67,7 +66,7 @@ class SPP1001 extends FormulaBase {
         Parametro[] parametrosArray = parametros.toArray();
 
         String baseDaSql = " FROM Bab01 " +
-                            " INNER JOIN abb01 AS abb01ordem ON abb01ordem.abb01id = bab01central " +
+                            " INNER JOIN abb01 ON abb01id = bab01central " +
                             " INNER JOIN aah01 ON aah01id = abb01tipo " +
                             " INNER  JOIN abp20 ON abp20id = bab01comp " +
                             " INNER JOIN abm01 ON abm01id = abp20item " +
@@ -76,16 +75,15 @@ class SPP1001 extends FormulaBase {
                             " LEFT JOIN baa0101 on baa0101id = bab0103itempp " +
                             " LEFT JOIN baa01 on baa01id = baa0101plano " +
                             " LEFT JOIN abe01 ON abe01id = abb01ent " +
-                            " LEFT JOIN abb01 AS abb01plano ON abb01plano.abb01id = baa01central "+
                             "WHERE TRUE " +
                             obterWherePadrao("Bab01") + " " +
-                            whereFiltros + whereBusca;
+                            whereFiltros + whereBusca
 
         String sqlCount = " SELECT count(*) as qtdTotal " + baseDaSql;
 
         String sqlDados =
-                        "SELECT bab01id AS id, aah01codigo, abb01ordem.abb01num AS numordem, abb01ordem.abb01data AS dataordem, bab01opp, bab01status, abp10codigo, abp10descr, abm01codigo, abm01na, abp20bomcodigo, " +
-                        "abb01plano.abb01num AS numplano, bab01lote, abe01codigo, abe01na, baa01descr "+
+                        "SELECT bab01id AS id, aah01codigo, abb01num, abb01data, bab01opp, bab01status, abp10codigo, abp10descr, abm01codigo, abm01na, abp20bomcodigo, " +
+                        "bab01lote, abe01codigo, abe01na, baa01descr "+
                         baseDaSql;
 
         Long qtdTotalDeRegistros = getAcessoAoBanco().obterLong(sqlCount, parametrosArray);
