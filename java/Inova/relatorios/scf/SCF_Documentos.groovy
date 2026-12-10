@@ -187,7 +187,11 @@ public class SCF_Documentos extends RelatorioBase{
     private List<TableMap> obterDadosRelatorio(List<Long> Emprs, Integer classe, Integer tp,  List<Long> documento, Integer numeroInicial, Integer numeroFinal, List<Long> entidade, List<Long> rep, List<Long> departamento,
                                                List<Long> naturezas, LocalDate[] dataVenc, Integer opcVcto, LocalDate[] dataEmissao, Integer tipoData, LocalDate[] data, String agrup, List<Long> port, List<Long> oper, Integer ordem, Integer opc, LocalDate[] dtLcto) {
 
-        String orderSeq = ordem == 0 ? "abb01.abb01num" : ordem == 1 ? opcVcto == 0 ? "daa01.daa01dtVctoN" : "daa01.daa01dtVctoR" : ordem == 2 ? "abe01.abe01codigo" : "";
+        String orderSeq = ordem == 0 ? "abb01.abb01num" :
+                          ordem == 1 ? opcVcto == 0 ? "daa01.daa01dtVctoN" : "daa01.daa01dtVctoR" :
+                          ordem == 2 ? "abe01.abe01codigo" :
+                          ordem == 4 ? "abf15.abf15codigo" :
+                          ordem == 5 ? "abf16.abf16codigo" : "" ;
 
         if(ordem == 3){
             if(agrup == "D" || agrup == "N" || agrup == "NE" || agrup == "DN"){
