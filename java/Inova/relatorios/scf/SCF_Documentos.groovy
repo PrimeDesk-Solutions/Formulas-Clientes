@@ -182,6 +182,16 @@ public class SCF_Documentos extends RelatorioBase{
         if(isAgrupamento == "DN" && exportar == 1){
             return gerarXLSX("SCF_Documentos_R10(Excel)", dados);
         }
+
+        if(isAgrupamento == "P" && exportar == 0){
+            params.put("TITULO_RELATORIO", buscarTipoClasse(classe) + " por Portadores");
+            params.put("EMPRESA_CODNOME", getVariaveis().getAac10().getAac10codigo() + "-" + getVariaveis().getAac10().getAac10na());
+            return gerarPDF("SCF_Documentos_R11(PDF)", dados);
+        }
+
+        if(isAgrupamento == "P" && exportar == 1){
+            return gerarXLSX("SCF_Documentos_R11(Excel)", dados);
+        }
     }
 
     private List<TableMap> obterDadosRelatorio(List<Long> Emprs, Integer classe, Integer tp,  List<Long> documento, Integer numeroInicial, Integer numeroFinal, List<Long> entidade, List<Long> rep, List<Long> departamento,
@@ -210,7 +220,8 @@ public class SCF_Documentos extends RelatorioBase{
                                                         agrup == "R" ? "order by abe01Rep.abe01codigo ASC, "  + orderSeq :
                                                                 agrup == "NE" ? "order by abf10.abf10nome, abe01.abe01na , " + orderSeq :
                                                                         agrup == "DE" ? "order by abb11.abb11codigo, abb11.abb11nome , " + orderSeq :
-                                                                                agrup == "DN" ? "order by abb11.abb11codigo, abb11.abb11nome, abf10.abf10nome, abe01.abe01na,  " + orderSeq : "";
+                                                                                agrup == "DN" ? "order by abb11.abb11codigo, abb11.abb11nome, abf10.abf10nome, abe01.abe01na,  " + orderSeq :
+                                                                                        agrup == "P" ? "order by abf15.abf15codigo ASC, " + orderSeq : "";
 
         String whereReceberRecebidos = null;
         if (classe.equals(0) || classe.equals(1) || classe.equals(4)) {
