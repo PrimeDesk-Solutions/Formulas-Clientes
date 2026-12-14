@@ -63,6 +63,7 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
                 if(componentesPrincipais != null && componentesPrincipais.size() > 0){
                     for(componentePrincipal in componentesPrincipais){
                         Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
+                        String BOM = componentePrincipal.getString("abp20011composicao");
                         Long idItem = componentePrincipal.getLong("abm01id");
                         String codProcessoPrincippal = processoPrincipal.getString("abp10codigo");
                         String descrProcessoPrincipal = processoPrincipal.getString("abp10descr");
@@ -73,7 +74,7 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
 
                         processosComponentesGeral.add(componentePrincipal);
 
-                        if(tipoItem.equals(1)){
+                        if(tipoItem.equals(1) && BOM){
                             List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(idItem);
                             for(processoSecundario in processosComposicaoSecundario){
                                 comporProcessos(processoSecundario, listProcessos, idComposicao);
@@ -199,7 +200,7 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
 
     }
     private buscarComponentesProcessoPrincipal(Long idProcesso){
-        String sql = " SELECT abm01tipo, abm01id, abm01codigo, abm01na, " +
+        String sql = " SELECT abm01tipo, abm01id, abm01codigo, abm01na, abp20011composicao, " +
                 " aam06codigo,abp20011perda as perda,abp20011qt, abp20011det, "+
                 " CASE WHEN abm01tipo = 0 THEN 'M' " +
                 " WHEN abm01tipo = 1 THEN 'P' " +
@@ -277,7 +278,8 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
                     adicionarRegistrosExcel(registros, tmComposicao, mpsComp, componentePrincipal, quantidade);
 
                     Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
-                    if(tipoItem == null || !tipoItem.equals(1)) continue;
+                    String BOM = componentePrincipal.getString("abp20011composicao");
+                    if(tipoItem == null || !tipoItem.equals(1) || !BOM) continue; // Mesma regra do PDF: só abre a composição do produto (P) com BOM informada
 
                     List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(componentePrincipal.getLong("abm01id"));
                     for(processoSecundario in processosComposicaoSecundario){
@@ -327,7 +329,7 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
     }
 
     private List<TableMap> buscarComponentesProcessoExcel(Long idProcesso){
-        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011seq AS seq "+
+        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011seq AS seq, abp20011composicao "+
                 " FROM abp20011 "+
                 " INNER JOIN abp2001 ON abp2001id = abp20011proc "+
                 " INNER JOIN abp10 ON abp10id = abp2001proc "+

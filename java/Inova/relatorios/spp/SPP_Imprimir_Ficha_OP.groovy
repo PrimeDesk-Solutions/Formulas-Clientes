@@ -20,51 +20,44 @@ public class SPP_Imprimir_Ficha_OP extends RelatorioBase {
     }
     @Override
     public DadosParaDownload executar() {
-        List<Long> bab01s = getListLong("bab01s");
+        List<Long> baa01s = getListLong("baa01s");
 
-        if(bab01s == null || bab01s.size() == 0) interromper("Nenhuma ordem de produção informada para impressão da ficha.");
+        if(baa01s == null || baa01s.size() == 0) interromper("Nenhum plano de produção informado para impressão da ficha.");
 
-        List<TableMap> dados = buscarFichaPorIds(bab01s);
+        List<TableMap> dados = buscarFichaPorIds(baa01s);
 
         if(dados == null || dados.size() == 0) interromper("Nenhuma ordem de produção encontrada para impressão da ficha.");
 
         for(TableMap dado : dados){
             String numPlano = dado.getString("numPlano");
-            String qtdAux = String.valueOf(dado.getBigDecimal_Zero("bab01qt").intValue());
+            String qtdAux = String.valueOf(dado.getBigDecimal_Zero("baa0101nb").intValue());
+            String nomeCliente = dado.getString("nomeClienteOrdem") != null ? dado.getString("nomeClienteOrdem").toUpperCase() : "";
 
-            dado.put("numSerie", buscarNumeroSerie(numPlano, qtdAux));
+            if(!nomeCliente.startsWith("TREETECH")) dado.put("numSerie", buscarNumeroSerie(numPlano, qtdAux));
+            dado.put("aab10user", obterUsuarioLogado().getAab10user())
         }
 
         return gerarPDF("SPP_Imprimir_Ficha_OP", dados);
     }
-    private List<TableMap> buscarFichaPorIds(List<Long> bab01s){
-        String sql = "SELECT DISTINCT bab01id, abb01ordem.abb01num AS numOrdem, CAST(abb01ordem.abb01num AS VARCHAR) AS bab01num, " +
-                "acabado.abm01codigo AS abm01codigo, acabado.abm01descr AS abm01descr, " +
-                "aah01codigo, CAST(abm0101json ->> 'versao' AS TEXT) AS versaoItem, " +
-                "bab01dtE AS bab01prevDtI, bab01qt, umuAcab.aam06codigo AS aam06codigo, " +
-                "bab01serie AS numSerie, bab01obs, aab10user, abe01nome AS nomeClienteOrdem, abb01plano.abb01num AS numPlano " +
-                "FROM bab01 " +
-                "INNER JOIN abb01 AS abb01ordem ON abb01ordem.abb01id = bab01central " +
-                "LEFT JOIN aah01 ON aah01id = abb01ordem.abb01tipo " +
-                "LEFT JOIN aab10 ON aab10id = abb01ordem.abb01operUser " +
-                "INNER JOIN abp20 AS abp20acabado ON abp20acabado.abp20id = bab01comp " +
-                "INNER JOIN abm01 AS acabado ON acabado.abm01id = abp20acabado.abp20item " +
-                "INNER JOIN abm0101 ON abm0101item = abm01id "+
-                "LEFT JOIN aam06 AS umuAcab ON umuAcab.aam06id = acabado.abm01umu " +
-                "INNER JOIN bab0103 on bab0103op = bab01id " +
-                "INNER JOIN baa0101 on baa0101id = bab0103itempp " +
-                "INNER JOIN baa01 on baa01id = baa0101plano " +
-                "LEFT JOIN baa01011 ON baa01011pp = baa0101id "+
-                "LEFT JOIN eaa0103 ON eaa0103id = baa01011itemDoc "+
-                "LEFT JOIN eaa01 ON eaa01id = eaa0103doc "+
-                "LEFT JOIN abb01 AS abb01pedido ON abb01pedido.abb01id = eaa01central "+
-                "LEFT JOIN abe01 ON abe01id = abb01pedido.abb01ent " +
-                " LEFT JOIN abb01 AS abb01plano ON abb01plano.abb01id = baa01central "+
-                "WHERE bab01id IN (:bab01s) " +
-                "ORDER BY numOrdem, bab01id, bab01serie, acabado.abm01codigo, acabado.abm01descr, aah01codigo, " +
-                "versaoItem, bab01dtE, bab01qt, aam06codigo, bab01serie, bab01obs, aab10user, abe01nome";
+    private List<TableMap> buscarFichaPorIds(List<Long> baa01s){
+        String sql = "SELECT baa01id,acabado.abm01codigo AS abm01codigo, acabado.abm01descr AS abm01descr,  " +
+                "aah01codigo, CAST(abm0101json ->> 'versao' AS TEXT) AS versaoItem,  " +
+                "baa0101opDtE AS dataPrevistaEntrega, baa0101nb, umuAcab.aam06codigo AS aam06codigo,  " +
+                "baa01obs, aab10user, abe01nome AS nomeClienteOrdem, abb01plano.abb01num AS numPlano  " +
+                "FROM baa01  " +
+                "INNER JOIN baa0101 on baa0101plano = baa01id  " +
+                "INNER JOIN abb01 AS abb01plano ON abb01plano.abb01id = baa01central  " +
+                "LEFT JOIN aah01 ON aah01id = abb01plano.abb01tipo  " +
+                "LEFT JOIN aab10 ON aab10id = abb01plano.abb01operUser  " +
+                "INNER JOIN abp20 AS abp20acabado ON abp20acabado.abp20id = baa0101comp  " +
+                "INNER JOIN abm01 AS acabado ON acabado.abm01id = abp20acabado.abp20item  " +
+                "INNER JOIN abm0101 ON abm0101item = abm01id " +
+                "LEFT JOIN aam06 AS umuAcab ON umuAcab.aam06id = acabado.abm01umu  " +
+                "LEFT JOIN abe01 ON abe01id = baa0101opEnt  " +
+                "WHERE baa01id IN (:baa01s) " +
+                "ORDER BY numPlano";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("bab01s", bab01s));
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("baa01s", baa01s));
     }
     private String buscarNumeroSerie(String numOpAux, String qtdAux){
         String serie = "";

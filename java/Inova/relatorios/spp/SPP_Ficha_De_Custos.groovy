@@ -61,14 +61,11 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         List<TableMap> listComposicoes = buscarComposicoes(idsItens, formulaIni, formulaFin);
 
         for(tmComposicao in listComposicoes ){
-            BigDecimal totComponentes = BigDecimal.ZERO;
-            Map<String, BigDecimal> mapTotalProcesso = new HashMap<>();
             Long idComposicao = tmComposicao.getLong("abp20id");
             tmComposicao.put("key",idComposicao);
             tmComposicao.put("quantidade",quantidade)
 
             List<TableMap> processos = buscarProcessos(idComposicao);
-            List<TableMap> processosComposicaoPrincipal = buscarProcessosComposicaoPrincipal(idComposicao);
             List<TableMap> atividades = buscarAtividades(idComposicao);
             List<TableMap> recursos = buscarRecursos(idComposicao);
 
@@ -81,40 +78,9 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
                 listProcessos.add(processo);
             }
 
-            for(processoPrincipal in processosComposicaoPrincipal){
-                Long idProcessoPrincipal = processoPrincipal.getLong("abp2001id");
-                List<TableMap> componentesPrincipais = buscarComponentesProcesso(idProcessoPrincipal);
-
-                for(componentePrincipal in componentesPrincipais){
-                    Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
-                    Long idItem = componentePrincipal.getLong("abm01id");
-
-                    componentePrincipal.put("nivel", 0);
-                    preencherValoresComponente(componentePrincipal, idComposicao, idComposicao, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem, mapTotalProcesso);
-
-                    // Somente os componentes da composição principal compõem o custo (os itens "explodidos" já estão no custo do produto P)
-                    totComponentes = totComponentes + componentePrincipal.getBigDecimal_Zero("totalItem");
-
-                    tmComponentes.add(componentePrincipal);
-
-                    // Produto (P) com composição: "explode" os componentes da composição do item
-                    if(tipoItem != null && tipoItem.equals(1)){
-                        List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(idItem);
-                        for(processoSecundario in processosComposicaoSecundario){
-                            Long idProcessoSecundario = processoSecundario.getLong("abp2001id");
-                            Long idComposicaoSecundaria = processoSecundario.getLong("abp20id");
-                            List<TableMap> componentesSecundarios = buscarComponentesProcesso(idProcessoSecundario);
-
-                            for(componenteSecundario in componentesSecundarios){
-                                componenteSecundario.put("nivel", 1);
-                                preencherValoresComponente(componenteSecundario, idComposicao, idComposicaoSecundaria, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem, mapTotalProcesso);
-
-                                tmComponentes.add(componenteSecundario);
-                            }
-                        }
-                    }
-                }
-            }
+            List<TableMap> componentesComposicao = new ArrayList<>();
+            BigDecimal totComponentes = montarComponentesComposicao(componentesComposicao, idComposicao, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
+            tmComponentes.addAll(componentesComposicao);
 
             if(atividades != null && atividades.size() > 0){
                 for(atividade in atividades){
@@ -180,7 +146,7 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
                 " FROM abp20 "+
                 " INNER JOIN abm01 ON abm01id = abp20item "+
                 " LEFT JOIN aam06 AS umu ON umu.aam06id = abm01umu " +
-                " INNER JOIN abm0101 ON abm0101item = abm01id "+
+                " INNER JOIN abm0101 ON abm0101item = abm01id AND abm0101empresa = :idEmpresa "+
                 " LEFT JOIN abm13 ON abm13id = abm0101comercial "+
                 " LEFT JOIN aam06 AS umv ON umv.aam06id = abm13umv "+
                 " WHERE TRUE " +
@@ -189,7 +155,7 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
                 whereDI +
                 " ORDER BY abm01codigo, abp20bomcodigo";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql,parametroItens, parametroFormulaIni, parametroFormulaFin)
+        return getAcessoAoBanco().buscarListaDeTableMap(sql,parametroItens, parametroFormulaIni, parametroFormulaFin, Parametro.criar("idEmpresa", obterEmpresaAtiva().aac10id))
     }
 
     private List<TableMap> buscarProcessos(Long idComposicao){
@@ -197,7 +163,65 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idComposicao", idComposicao));
     }
 
-    private List<TableMap> buscarProcessosComposicaoPrincipal(Long idComposicao){
+    // Monta os componentes da composição, abrindo (em todos os níveis) a composição de cada produto (P) que tenha composição informada.
+    // Retorna o custo dos componentes: um P aberto entra pela soma dos seus componentes, e não pelo preço gravado no item.
+    private BigDecimal montarComponentesComposicao(List<TableMap> destino, Long idComposicao, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
+        Map<String, BigDecimal> mapTotalProcesso = new HashMap<>();
+        Set<Long> composicoesAbertas = new HashSet<>();
+        composicoesAbertas.add(idComposicao);
+
+        BigDecimal custoTotal = adicionarComponentesComposicao(destino, idComposicao, idComposicao, 0, quantidade, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem, mapTotalProcesso, composicoesAbertas);
+
+        // (%) = participação do item no custo total da composição
+        for(componente in destino){
+            BigDecimal percentual = custoTotal.compareTo(BigDecimal.ZERO) != 0 ? (componente.getBigDecimal_Zero("totalItem") * 100).divide(custoTotal, 6, BigDecimal.ROUND_HALF_UP) : BigDecimal.ZERO;
+            componente.put("percentual", percentual);
+        }
+
+        return custoTotal;
+    }
+
+    private BigDecimal adicionarComponentesComposicao(List<TableMap> destino, Long idComposicao, Long idComposicaoComponente, Integer nivel, BigDecimal qtdPai, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem, Map<String, BigDecimal> mapTotalProcesso, Set<Long> composicoesAbertas){
+        BigDecimal custo = BigDecimal.ZERO;
+
+        for(processo in buscarProcessosComposicao(idComposicaoComponente)){
+            for(componente in buscarComponentesProcesso(processo.getLong("abp2001id"))){
+                componente.put("nivel", nivel);
+                preencherValoresComponente(componente, idComposicao, idComposicaoComponente, qtdPai, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem, mapTotalProcesso);
+                destino.add(componente);
+
+                Integer tipoItem = componente.getInteger("abm01tipo");
+                Long idComposicaoItem = componente.getLong("abp20011composicao");
+                boolean abrirComposicao = tipoItem != null && tipoItem.equals(1) && idComposicaoItem != null && !composicoesAbertas.contains(idComposicaoItem);
+
+                if(abrirComposicao){
+                    BigDecimal qtdItem = componente.getBigDecimal_Zero("qtdFinal");
+                    int qtdLinhasAntes = destino.size();
+
+                    composicoesAbertas.add(idComposicaoItem);
+                    BigDecimal custoItem = adicionarComponentesComposicao(destino, idComposicao, idComposicaoItem, nivel + 1, qtdItem, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem, mapTotalProcesso, composicoesAbertas);
+                    composicoesAbertas.remove(idComposicaoItem);
+
+                    if(destino.size() > qtdLinhasAntes){
+                        // P aberto: o custo vem dos componentes (que entram no total); a linha do P mostra o custo apurado, sem entrar no total
+                        componente.put("valorItem", qtdItem.compareTo(BigDecimal.ZERO) != 0 ? custoItem.divide(qtdItem, 6, BigDecimal.ROUND_HALF_UP) : BigDecimal.ZERO);
+                        componente.put("totalItem", custoItem);
+                        componente.put("entraNoTotal", false);
+                        custo = custo + custoItem;
+                        continue;
+                    }
+                    // Composição sem componentes: mantém o preço do próprio item
+                }
+
+                componente.put("entraNoTotal", true);
+                custo = custo + componente.getBigDecimal_Zero("totalItem");
+            }
+        }
+
+        return custo;
+    }
+
+    private List<TableMap> buscarProcessosComposicao(Long idComposicao){
         String sql = " SELECT abp2001id, abp10id, abp10codigo, abp10descr "+
                 " FROM abp2001 "+
                 " INNER JOIN abp10 ON abp10id = abp2001proc "+
@@ -207,20 +231,8 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idComposicao", idComposicao));
     }
 
-    private List<TableMap> buscarProcessosComposicaoSecundario(Long idProduto){
-        String sql = " SELECT abp20id, abp2001id, abp10id, abp10codigo, abp10descr "+
-                " FROM abp20 "+
-                " INNER JOIN abp2001 ON abp2001comp = abp20id "+
-                " INNER JOIN abp10 ON abp10id = abp2001proc "+
-                " WHERE abp20item = :idProduto " +
-                " AND abp20di IS NULL "+
-                " ORDER BY abp2001seq ";
-
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idProduto", idProduto));
-    }
-
     private List<TableMap> buscarComponentesProcesso(Long idProcesso){
-        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011det, abp20011seq AS seq, "+
+        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011det, abp20011seq AS seq, abp20011composicao, "+
                 " CASE WHEN abm01tipo = 0 THEN 'M' WHEN abm01tipo = 1 THEN 'P' WHEN abm01tipo = 2 THEN 'Merc' ELSE 'Serv' END AS tipoItem " +
                 " FROM abp20011 "+
                 " INNER JOIN abp2001 ON abp2001id = abp20011proc "+
@@ -233,7 +245,8 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idProcesso", idProcesso));
     }
 
-    private void preencherValoresComponente(TableMap componente, Long idComposicao, Long idComposicaoComponente, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem, Map<String, BigDecimal> mapTotalProcesso){
+    // qtdPai: quantidade do item dono da composição (no nível 0 é a quantidade do relatório; nos níveis abaixo, a quantidade final do produto P aberto)
+    private void preencherValoresComponente(TableMap componente, Long idComposicao, Long idComposicaoComponente, BigDecimal qtdPai, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem, Map<String, BigDecimal> mapTotalProcesso){
         String codProcesso = componente.getString("abp10codigo");
         String chaveProcesso = idComposicaoComponente.toString() + "/" + codProcesso;
         if(!mapTotalProcesso.containsKey(chaveProcesso)) mapTotalProcesso.put(chaveProcesso, obterTotalGeralPorProcesso(idComposicaoComponente, codProcesso));
@@ -243,10 +256,11 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
 
         componente.put("valorItem", valorItem);
         componente.put("key", idComposicao);
-        componente.put("qtdFinal", componente.getBigDecimal_Zero("qtd") * quantidade);
+        componente.put("qtdFinal", componente.getBigDecimal_Zero("qtd") * qtdPai);
         componente.put("totalItem", componente.getBigDecimal_Zero("valorItem") * componente.getBigDecimal_Zero("qtdFinal"));
-        componente.put("totalProcesso", mapTotalProcesso.get(chaveProcesso));
-        componente.put("percentual", (componente.getBigDecimal_Zero("qtdFinal") / quantidade) * 100);
+        // Total de quantidade do processo multiplicado pela quantidade do pai, para o (%) de quantidade do relatório sem preço
+        BigDecimal totalProcesso = mapTotalProcesso.get(chaveProcesso);
+        componente.put("totalProcesso", totalProcesso != null ? totalProcesso * qtdPai : null);
     }
 
     private buscarAtividades(Long idComposicao ){
@@ -277,44 +291,28 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
     }
 
     // Excel: monta uma lista "plana" (sem sub-relatório) com os componentes da composição e, logo abaixo de cada produto (P),
-    // os componentes da composição desse produto, seguindo a mesma lógica do PDF
+    // os componentes da composição desse produto, com a mesma lógica (e os mesmos valores) do PDF
     private List<TableMap> montarRegistrosExcel(List<Long> idsItens, Integer formulaIni, Integer formulaFin, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
         List<TableMap> registros = new ArrayList<>();
         List<TableMap> listComposicoes = buscarComposicoes(idsItens, formulaIni, formulaFin);
 
         for(tmComposicao in listComposicoes){
-            Long idComposicao = tmComposicao.getLong("abp20id");
-            List<TableMap> processosComposicaoPrincipal = buscarProcessosComposicaoPrincipal(idComposicao);
+            List<TableMap> componentes = new ArrayList<>();
+            montarComponentesComposicao(componentes, tmComposicao.getLong("abp20id"), quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
 
-            for(processoPrincipal in processosComposicaoPrincipal){
-                List<TableMap> componentesPrincipais = buscarComponentesProcesso(processoPrincipal.getLong("abp2001id"));
-
-                for(componentePrincipal in componentesPrincipais){
-                    adicionarRegistrosExcel(registros, tmComposicao, componentePrincipal, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
-
-                    Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
-                    if(tipoItem == null || !tipoItem.equals(1)) continue;
-
-                    List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(componentePrincipal.getLong("abm01id"));
-                    for(processoSecundario in processosComposicaoSecundario){
-                        List<TableMap> componentesSecundarios = buscarComponentesProcesso(processoSecundario.getLong("abp2001id"));
-
-                        for(componenteSecundario in componentesSecundarios){
-                            adicionarRegistrosExcel(registros, tmComposicao, componenteSecundario, quantidade, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
-                        }
-                    }
-                }
+            for(componente in componentes){
+                adicionarRegistrosExcel(registros, tmComposicao, componente, campoPrecoItem);
             }
         }
 
         return registros;
     }
 
-    private void adicionarRegistrosExcel(List<TableMap> registros, TableMap composicao, TableMap componente, BigDecimal quantidade, Integer optionPrecoItem, LocalDate dtPrecoItem, String campoPrecoItem, Map<Long, BigDecimal> mapValorItem){
+    private void adicionarRegistrosExcel(List<TableMap> registros, TableMap composicao, TableMap componente, String campoPrecoItem){
         Integer tipoComposicao = composicao.getInteger("abm01tipo");
         Integer tipoComponente = componente.getInteger("abm01tipo");
-        BigDecimal valorItem = buscarValorItem(componente.getLong("abm01id"), optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
-        BigDecimal qtdFinal = componente.getBigDecimal_Zero("qtd") * quantidade;
+        BigDecimal valorItem = campoPrecoItem ? componente.getBigDecimal("valorItem") : null; // "Nenhum" preço selecionado: preço em branco
+        BigDecimal qtdFinal = componente.getBigDecimal_Zero("qtdFinal");
 
         TableMap registro = new TableMap();
         registro.put("codProdComp", composicao.getString("codProd"));
@@ -335,7 +333,8 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         registro.put("perda", componente.getBigDecimal("perda"));
         registro.put("valorItem", valorItem);
         registro.put("qtdFinal", qtdFinal);
-        registro.put("totalItem", (valorItem ?: BigDecimal.ZERO) * qtdFinal); // item sem preço (ou "Nenhum" preço selecionado): preço em branco e total zero
+        registro.put("totalItem", valorItem != null ? componente.getBigDecimal_Zero("totalItem") : BigDecimal.ZERO); // item sem preço (ou "Nenhum" preço selecionado): preço em branco e total zero
+        registro.put("percentual", componente.getBigDecimal("percentual"));
 
         registro.put("procProdutivo", componente.getString("abp10codigo"));
         registro.put("descrProcProdutivo", componente.getString("abp10descr"));
@@ -401,9 +400,9 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         return precoItem;
     }
     private BigDecimal buscarPrecoAtualItem(Long idItem, String campoPrecoItem){
-        String sql = "SELECT CAST(abm0101json ->> '" + campoPrecoItem + "' AS NUMERIC(18,6)) AS valorItem " + " FROM abm0101 WHERE abm0101item = :idItem";
+        String sql = "SELECT CAST(abm0101json ->> '" + campoPrecoItem + "' AS NUMERIC(18,6)) AS valorItem " + " FROM abm0101 WHERE abm0101item = :idItem AND abm0101empresa = :idEmpresa";
 
-        return getAcessoAoBanco().obterBigDecimal(sql, Parametro.criar("idItem", idItem));
+        return getAcessoAoBanco().obterBigDecimal(sql, Parametro.criar("idItem", idItem), Parametro.criar("idEmpresa", obterEmpresaAtiva().aac10id));
     }
     private BigDecimal buscarPrecoItemNaData(Long idItem, String campoPrecoItem, LocalDate dtPrecoItem){
         String sql = "SELECT CAST(bcc01json ->> '" + campoPrecoItem + "' AS NUMERIC(18,6)) AS valorItem " +

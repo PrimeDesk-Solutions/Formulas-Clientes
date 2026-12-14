@@ -72,7 +72,7 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
             idsOrdens.add(produto.getLong("bab01id"));
         }
 
-        List<TableMap> componentes = buscarComponentes(idsOrdens, optionDtNecessidades, optionQtdNecessidades,dtCalculo);
+        List<TableMap> componentes = buscarComponentesAgrupados(idsOrdens, optionDtNecessidades, optionQtdNecessidades,dtCalculo);
         List<TableMap> componentesOrdensProducao = buscarComponentesOP(idsOrdens, optionDtNecessidades, optionQtdNecessidades,dtCalculo);
         calcularMRP(componentes, dtCriacao, optionEstMinMax, chkPedCompra, chkEstoque);
 
@@ -152,14 +152,14 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroItens, parametroMps, parametroProcessos, parametroTiposDoc, parametroDtInicio, parametroDtFinal, parametroNumOrdemIni, parametroNumOrdemFin )
 
     }
-    private List<TableMap> buscarComponentes(List<Long> idsOrdens, Integer optionDtNecessidades, Integer optionQtdNecessidades, LocalDate dtCalculo){
+    private List<TableMap> buscarComponentesAgrupados(List<Long> idsOrdens, Integer optionDtNecessidades, Integer optionQtdNecessidades, LocalDate dtCalculo){
 
         String field1 = optionDtNecessidades == 0 ? " :dtCalculo AS dtInicio, CONCAT(abm01id, :dtCalculo ) AS chaveComponente, " : "CAST(bab01json ->> 'data_inicio' AS DATE) AS dtInicio,CONCAT(abm01id, CAST(bab01json ->> 'data_inicio' AS DATE)) AS chaveComponente,  "
         String field2 = optionQtdNecessidades == 0 ? " SUM(bab0101qtP) AS qtd, " : "SUM(bab0101qtA) AS qtd, ";
-        String groupBy = optionDtNecessidades == 0 ?  " GROUP BY abm01id, abm01codigo, abm01descr, mps, umu, dtInicio, key, abm13leadTime " : " GROUP BY abm01id, abm01codigo, abm01descr, mps, umu, dtInicio, key, chaveComponente, abm13leadTime ";
+        String groupBy = optionDtNecessidades == 0 ?  " GROUP BY abm01id, abm01codigo, abm01na, mps, umu, dtInicio, key, abm13leadTime " : " GROUP BY abm01id, abm01codigo, abm01descr, mps, umu, dtInicio, key, chaveComponente, abm13leadTime ";
         String whereMovEst = "AND abm11movEst = 1";
 
-        String sql = "SELECT " + field1 + field2 + " abm01id AS idItem, abm01codigo AS codItem, abm01descr AS descrItem, " +
+        String sql = "SELECT " + field1 + field2 + " abm01id AS idItem, abm01codigo AS codItem, abm01na AS descrItem, " +
             " CASE WHEN abm01tipo = 0 THEN 'M' ELSE 'P' END AS mps, abm13leadTime,  " +
             " aam06codigo AS umu, '1' AS key " +
             " FROM bab01  " +
@@ -172,7 +172,8 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
             " LEFT JOIN abm13 ON abm13id = abm0101comercial " +
             " LEFT JOIN abm11 ON abm11id = abm0101estoque "+
             " WHERE bab01id IN (:idsOrdens) "+
-            " AND abm01tipo = 0 "+
+            " AND abm01tipo IN (0,1) "+
+            " AND bab0101bomCodigo IS NULL " +
             whereMovEst +
             obterWherePadrao("Abm01", "AND") +
             groupBy +
@@ -202,11 +203,12 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
                     " LEFT JOIN baa0101 ON baa0101id = bab0103itemPP " +
                     " LEFT JOIN baa01 ON baa01id = baa0101plano " +
                     " LEFT JOIN abb01 AS abb01plano ON abb01plano.abb01id = baa01central " +
-                    "WHERE bab01id IN (:idsOrdens) "+
-                    "AND abm01tipo = 0 "+
+                    " WHERE bab01id IN (:idsOrdens) "+
+                    " AND abm01tipo IN (0,1) "+
+                    " AND bab0101bomCodigo IS NULL " +
                     whereMovEst +
                     obterWherePadrao("Abm01", "AND") +
-                    "ORDER BY abm01codigo, dtInicio, abb01ordem.abb01num"
+                    " ORDER BY abm01codigo, dtInicio, abb01ordem.abb01num"
 
         Parametro parametroOrdens = Parametro.criar("idsOrdens", idsOrdens);
         Parametro parametroDtCalculo = optionDtNecessidades == 0 ? Parametro.criar("dtCalculo", dtCalculo) : null;
@@ -413,7 +415,11 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
         componente.put("preReserva", BigDecimal.ZERO);
     }
     private BigDecimal buscarSaldoEstoqueItem(Long idItem){
-        String sql = "SELECT bcc02qt FROM bcc02 WHERE bcc02status = 4224 AND bcc02item = :idItem ";
+        String sql = "SELECT SUM(bcc02qt) AS qtd "+
+                        "FROM bcc02 " +
+                        "INNER JOIN aam04 ON aam04id = bcc02status " +
+                        "WHERE aam04disp = 1 " +
+                        "AND bcc02item = :idItem"
 
         return getAcessoAoBanco().obterBigDecimal(sql, Parametro.criar("idItem", idItem));
     }
