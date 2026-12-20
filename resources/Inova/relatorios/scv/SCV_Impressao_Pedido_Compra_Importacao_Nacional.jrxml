@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SCV_Pedido_Compra" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f59916a2-69c7-4036-b2d5-fc69e9e22f53">
 	<property name="ireport.zoom" value="1.6105100000000074"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="276"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="EMPRESA" class="java.lang.String"/>
 	<parameter name="ENDERECO_EMPRESA" class="java.lang.String"/>
@@ -50,6 +50,7 @@
 	<field name="eaa0102frete" class="java.lang.String"/>
 	<field name="nomeDespacho" class="java.lang.String"/>
 	<field name="dsItens" class="java.lang.Object"/>
+	<field name="abb01aprovado" class="java.lang.Integer"/>
 	<group name="Eaa01">
 		<groupExpression><![CDATA[$F{eaa01id}]]></groupExpression>
 		<groupHeader>
@@ -465,36 +466,46 @@
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[OBSERVAÇÕES ADICIONAIS:]]></text>
 				</staticText>
-				<rectangle radius="5">
-					<reportElement x="3" y="124" width="547" height="55" uuid="6bfdadf8-5198-4419-8c8c-3c182cbe320c"/>
-				</rectangle>
 				<staticText>
-					<reportElement x="3" y="186" width="180" height="14" uuid="cefd2d05-3b49-44f2-8e3a-34e61b7f3850"/>
+					<reportElement positionType="Float" x="3" y="186" width="180" height="14" uuid="cefd2d05-3b49-44f2-8e3a-34e61b7f3850"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[IMPORTANTE:]]></text>
 				</staticText>
-				<rectangle radius="5">
-					<reportElement x="3" y="200" width="547" height="67" uuid="7b0a8899-c23f-4a07-9a4f-852bcf849ac4"/>
-				</rectangle>
-				<textField isBlankWhenNull="true">
-					<reportElement x="5" y="126" width="544" height="50" uuid="38e0e5b0-43bd-43c0-bd90-617fbe4e977d"/>
-					<textFieldExpression><![CDATA[$F{eaa01obsContrib}]]></textFieldExpression>
-				</textField>
-				<textField isBlankWhenNull="true">
-					<reportElement x="6" y="203" width="544" height="64" uuid="52b945bd-4f9b-4af4-8ceb-f6929d2b96ea"/>
-					<textFieldExpression><![CDATA[$F{eaa01obsUsoInt}]]></textFieldExpression>
-				</textField>
+				<elementGroup>
+					<rectangle radius="5">
+						<reportElement stretchType="RelativeToTallestObject" x="3" y="124" width="547" height="55" uuid="6bfdadf8-5198-4419-8c8c-3c182cbe320c"/>
+					</rectangle>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement x="5" y="126" width="543" height="51" uuid="38e0e5b0-43bd-43c0-bd90-617fbe4e977d"/>
+						<textElement>
+							<font size="8"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{eaa01obsContrib}]]></textFieldExpression>
+					</textField>
+				</elementGroup>
+				<elementGroup>
+					<rectangle radius="5">
+						<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="3" y="200" width="547" height="67" uuid="7b0a8899-c23f-4a07-9a4f-852bcf849ac4"/>
+					</rectangle>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" x="6" y="203" width="542" height="62" uuid="52b945bd-4f9b-4af4-8ceb-f6929d2b96ea"/>
+						<textElement>
+							<font size="8"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{eaa01obsUsoInt}]]></textFieldExpression>
+					</textField>
+				</elementGroup>
 				<staticText>
-					<reportElement x="3" y="286" width="100" height="14" uuid="5dadfac7-10dc-4686-877e-d96138970478"/>
+					<reportElement positionType="Float" x="3" y="286" width="100" height="14" uuid="5dadfac7-10dc-4686-877e-d96138970478"/>
 					<textElement verticalAlignment="Middle"/>
 					<text><![CDATA[COMPRADOR(A)......]]></text>
 				</staticText>
 				<textField>
-					<reportElement x="103" y="286" width="113" height="14" uuid="68fc2581-5e54-40ed-8844-51e100049254"/>
+					<reportElement positionType="Float" x="103" y="286" width="113" height="14" uuid="68fc2581-5e54-40ed-8844-51e100049254"/>
 					<textFieldExpression><![CDATA[$F{usuario}]]></textFieldExpression>
 				</textField>
 				<textField pattern="dd/MM/yyyy">
-					<reportElement x="455" y="286" width="100" height="14" uuid="2ebc62e1-de03-4848-8676-2cefa60ac9d6"/>
+					<reportElement positionType="Float" x="455" y="286" width="100" height="14" uuid="2ebc62e1-de03-4848-8676-2cefa60ac9d6"/>
 					<textElement textAlignment="Right"/>
 					<textFieldExpression><![CDATA[$F{abb01data}]]></textFieldExpression>
 				</textField>
@@ -526,7 +537,7 @@
 			</subreport>
 			<staticText>
 				<reportElement x="0" y="0" width="555" height="99" forecolor="#FFCC33" uuid="7685ea7c-b135-499e-a825-cf4f89b3fd87">
-					<printWhenExpression><![CDATA[$F{dtAprovacao} == null]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{abb01aprovado} == 0]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font size="36"/>

@@ -22,16 +22,14 @@
 	<field name="tipoItem" class="java.lang.String"/>
 	<field name="valorItem" class="java.math.BigDecimal"/>
 	<field name="totalItem" class="java.math.BigDecimal"/>
+	<field name="entraNoTotal" class="java.lang.Boolean"/>
 	<variable name="variable1" class="java.lang.String"/>
 	<variable name="variable2" class="java.lang.String"/>
 	<variable name="somaQuantidade" class="java.math.BigDecimal" resetType="Group" resetGroup="GERAL" calculation="Sum">
-		<variableExpression><![CDATA[$F{nivel} == 1 ? BigDecimal.ZERO : $F{qtdFinal}]]></variableExpression>
-	</variable>
-	<variable name="percentual" class="java.math.BigDecimal">
-		<variableExpression><![CDATA[$F{totalProcesso} != null && $F{totalProcesso} > 0 ? ($F{qtdFinal} / $F{totalProcesso}) * 100 : 0.00]]></variableExpression>
+		<variableExpression><![CDATA[$F{entraNoTotal} ? $F{qtdFinal} : BigDecimal.ZERO]]></variableExpression>
 	</variable>
 	<variable name="somaTotalItem" class="java.math.BigDecimal" resetType="Group" resetGroup="GERAL" calculation="Sum">
-		<variableExpression><![CDATA[$F{nivel} == 1 ? BigDecimal.ZERO : $F{totalItem}]]></variableExpression>
+		<variableExpression><![CDATA[$F{entraNoTotal} ? $F{totalItem} : BigDecimal.ZERO]]></variableExpression>
 	</variable>
 	<group name="GERAL">
 		<groupHeader>
@@ -218,7 +216,7 @@
 				<textElement>
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{percentual}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{percentual}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.000000;-#,##0.000000">
 				<reportElement style="componenteComposicao" x="675" y="0" width="55" height="13" uuid="88fb6489-7eec-4bfa-9f95-3a2776936f97"/>

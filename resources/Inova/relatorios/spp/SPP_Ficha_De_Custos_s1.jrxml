@@ -23,7 +23,7 @@
 	<variable name="variable1" class="java.lang.String"/>
 	<variable name="variable2" class="java.lang.String"/>
 	<variable name="somaQuantidade" class="java.math.BigDecimal" resetType="Group" resetGroup="componentes" calculation="Sum">
-		<variableExpression><![CDATA[$F{nivel} == 1 ? BigDecimal.ZERO : $F{qtdFinal}]]></variableExpression>
+		<variableExpression><![CDATA[$F{nivel} == 0 ? $F{qtdFinal} : BigDecimal.ZERO]]></variableExpression>
 	</variable>
 	<variable name="percentual" class="java.math.BigDecimal">
 		<variableExpression><![CDATA[$F{totalProcesso} != null && $F{totalProcesso} > 0 ? ($F{qtdFinal} / $F{totalProcesso}) * 100 : 0.00]]></variableExpression>

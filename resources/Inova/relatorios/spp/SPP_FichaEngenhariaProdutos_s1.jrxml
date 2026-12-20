@@ -1,75 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SPP_FichaEngenhariaProdutos_s1" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="af113267-e7eb-414c-ba14-a5d7eae20331">
-	<property name="ireport.zoom" value="2.6620000000000017"/>
-	<property name="ireport.x" value="378"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
+	<style name="corItem">
+		<conditionalStyle>
+			<conditionExpression><![CDATA["P".equals($F{tipoItem})]]></conditionExpression>
+			<style forecolor="#FF3333"/>
+		</conditionalStyle>
+	</style>
 	<field name="processo" class="java.lang.String"/>
 	<field name="nivel" class="java.lang.Integer"/>
 	<field name="abm01codigo" class="java.lang.String"/>
 	<field name="abm01na" class="java.lang.String"/>
-	<field name="abp20011id" class="java.lang.Long"/>
 	<field name="tipoItem" class="java.lang.String"/>
 	<field name="aam06codigo" class="java.lang.String"/>
 	<field name="abp20011det" class="java.lang.String"/>
 	<field name="abp20011qt" class="java.math.BigDecimal"/>
+	<field name="tipoLinha" class="java.lang.String"/>
+	<field name="descrLinha" class="java.lang.String"/>
 	<variable name="totCompGeral" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{abp20011qt}]]></variableExpression>
 	</variable>
-	<group name="ITEM">
-		<groupHeader>
-			<band/>
-		</groupHeader>
-		<groupFooter>
-			<band height="15" splitType="Stretch">
-				<line>
-					<reportElement x="455" y="1" width="100" height="1" uuid="ab60cc6f-fac4-4ae1-9a18-1cf218fedc8c"/>
-				</line>
-				<staticText>
-					<reportElement x="455" y="2" width="52" height="13" uuid="1a6ddb94-2a25-48d7-a07b-dba4b985429e"/>
-					<textElement>
-						<font size="8"/>
-					</textElement>
-					<text><![CDATA[Total Geral]]></text>
-				</staticText>
-				<textField pattern="#,##0.0000">
-					<reportElement x="507" y="2" width="48" height="13" uuid="3db90d3b-abf8-4c09-a745-6a2a25216917"/>
-					<textElement>
-						<font size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{totCompGeral}]]></textFieldExpression>
-				</textField>
-			</band>
-		</groupFooter>
-	</group>
 	<group name="PROCESSO">
 		<groupExpression><![CDATA[$F{processo}]]></groupExpression>
 		<groupHeader>
 			<band height="14">
-				<textField>
-					<reportElement x="0" y="0" width="555" height="13" uuid="aa62f862-d5f3-4611-a332-bb4521f6738c"/>
+				<textField isBlankWhenNull="true">
+					<reportElement x="0" y="0" width="555" height="12" uuid="aa62f862-d5f3-4611-a332-bb4521f6738c"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{nivel}.equals(0) ? $F{processo} : "                " + $F{processo}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{processo}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement x="0" y="13" width="555" height="1" uuid="388f01bd-fd9d-4e10-9323-3ef512c480d3">
-						<printWhenExpression><![CDATA[$F{tipoItem} == "P"]]></printWhenExpression>
-					</reportElement>
+					<reportElement x="0" y="12" width="555" height="1" uuid="388f01bd-fd9d-4e10-9323-3ef512c480d3"/>
 				</line>
 			</band>
 		</groupHeader>
 		<groupFooter>
 			<band/>
-		</groupFooter>
-	</group>
-	<group name="COMPONENTES">
-		<groupExpression><![CDATA[$F{abp20011id}]]></groupExpression>
-		<groupHeader>
-			<band/>
-		</groupHeader>
-		<groupFooter>
-			<band height="28"/>
 		</groupFooter>
 	</group>
 	<background>
@@ -79,38 +49,38 @@
 		<band splitType="Stretch"/>
 	</title>
 	<pageHeader>
-		<band height="15" splitType="Stretch">
+		<band height="14" splitType="Stretch">
 			<staticText>
-				<reportElement x="0" y="0" width="142" height="13" forecolor="#000000" uuid="276fd2e3-7a04-4d5e-94bd-b4bc6e144cad"/>
+				<reportElement x="0" y="0" width="150" height="12" uuid="276fd2e3-7a04-4d5e-94bd-b4bc6e144cad"/>
 				<textElement>
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 				</textElement>
-				<text><![CDATA[Processo N | Componentes]]></text>
+				<text><![CDATA[Processo N   I Componentes]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="287" y="0" width="28" height="13" forecolor="#000000" uuid="af8ccd2e-f1b9-4b62-b66f-2f2c5f4bb2e6"/>
+				<reportElement x="274" y="0" width="35" height="12" uuid="af8ccd2e-f1b9-4b62-b66f-2f2c5f4bb2e6"/>
 				<textElement>
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 				</textElement>
 				<text><![CDATA[Unid]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="507" y="1" width="48" height="13" forecolor="#000000" uuid="c5038660-7075-4de6-a4df-f2b9840e0d1f"/>
-				<textElement>
-					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
-				</textElement>
-				<text><![CDATA[Quantidade]]></text>
-			</staticText>
-			<line>
-				<reportElement x="0" y="14" width="555" height="1" uuid="a0d7262b-e916-4f7b-acd6-0c0047189bf0"/>
-			</line>
-			<staticText>
-				<reportElement x="315" y="1" width="192" height="13" forecolor="#000000" uuid="fc6d8021-18f1-4713-b9ec-2a8d387ee613"/>
+				<reportElement x="311" y="0" width="150" height="12" uuid="fc6d8021-18f1-4713-b9ec-2a8d387ee613"/>
 				<textElement>
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 				</textElement>
 				<text><![CDATA[Descrição]]></text>
 			</staticText>
+			<staticText>
+				<reportElement x="495" y="0" width="60" height="12" uuid="c5038660-7075-4de6-a4df-f2b9840e0d1f"/>
+				<textElement textAlignment="Right">
+					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Quantidade]]></text>
+			</staticText>
+			<line>
+				<reportElement x="0" y="12" width="555" height="1" uuid="a0d7262b-e916-4f7b-acd6-0c0047189bf0"/>
+			</line>
 		</band>
 	</pageHeader>
 	<columnHeader>
@@ -118,114 +88,69 @@
 	</columnHeader>
 	<detail>
 		<band height="13">
-			<textField>
-				<reportElement x="47" y="0" width="74" height="13" uuid="534da69a-5b79-419f-a6a5-f500c899c8ea">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "M"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
+			<printWhenExpression><![CDATA["C".equals($F{tipoLinha})]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement style="corItem" x="18" y="0" width="10" height="13" uuid="534da69a-5b79-419f-a6a5-f500c899c8ea"/>
+				<textElement textAlignment="Right">
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{abm01codigo}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{nivel}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="121" y="0" width="166" height="13" uuid="2d54f286-0a33-43aa-8977-43771aa6092f">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "M"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{abm01na}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="19" y="0" width="28" height="13" uuid="79e92256-46a4-4f7d-b229-641561990387">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "M"]]></printWhenExpression>
-				</reportElement>
+			<textField isBlankWhenNull="true">
+				<reportElement style="corItem" x="32" y="0" width="8" height="13" uuid="79e92256-46a4-4f7d-b229-641561990387"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{tipoItem}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="287" y="0" width="28" height="13" uuid="e329e26e-08d7-495c-ab47-aaa63a55403c">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "M"]]></printWhenExpression>
-				</reportElement>
+			<textField isBlankWhenNull="true">
+				<reportElement style="corItem" x="40" y="0" width="63" height="13" uuid="2d54f286-0a33-43aa-8977-43771aa6092f"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{abm01codigo}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="corItem" x="103" y="0" width="171" height="13" uuid="46e495b8-dd3b-432d-ac52-6c6ea097465b"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{abm01na}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="corItem" x="274" y="0" width="35" height="13" uuid="e329e26e-08d7-495c-ab47-aaa63a55403c"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aam06codigo}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="315" y="0" width="192" height="13" isPrintWhenDetailOverflows="true" uuid="61c311c1-bad2-40d7-85f1-b27a60e7396a">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "M"]]></printWhenExpression>
-				</reportElement>
+				<reportElement style="corItem" x="311" y="0" width="185" height="13" uuid="61c311c1-bad2-40d7-85f1-b27a60e7396a"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abp20011det}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.0000">
-				<reportElement x="507" y="0" width="48" height="13" uuid="7c35a68a-ecbf-4a15-9278-1fcf103c47b6">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "M"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
+			<textField pattern="#,##0.0000" isBlankWhenNull="true">
+				<reportElement style="corItem" x="500" y="0" width="55" height="13" uuid="7c35a68a-ecbf-4a15-9278-1fcf103c47b6"/>
+				<textElement textAlignment="Right">
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abp20011qt}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="19" y="0" width="28" height="13" forecolor="#FF3333" uuid="dea34829-5bd4-4f3b-b9b6-7dd5268d8ecf">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "P"]]></printWhenExpression>
-				</reportElement>
+		</band>
+		<band height="13">
+			<printWhenExpression><![CDATA["H".equals($F{tipoLinha})]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement x="12" y="0" width="400" height="13" uuid="7b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{tipoItem}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{descrLinha}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="47" y="0" width="74" height="13" forecolor="#FF3333" uuid="64d3ba47-aa83-4ec1-b22e-dd29118f2dc1">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "P"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{abm01codigo}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="121" y="0" width="166" height="13" forecolor="#FF3333" uuid="46e495b8-dd3b-432d-ac52-6c6ea097465b">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "P"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{abm01na}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="287" y="0" width="28" height="13" forecolor="#FF3333" uuid="35c02f7e-de8c-41c6-a9cb-203d7254da47">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "P"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{aam06codigo}]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement x="315" y="0" width="192" height="13" isPrintWhenDetailOverflows="true" forecolor="#FF3333" uuid="debfe9b0-5a56-48a9-830c-6dd6ce625994">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "P"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{abp20011det}]]></textFieldExpression>
-			</textField>
-			<textField pattern="#,##0.0000">
-				<reportElement x="507" y="0" width="48" height="13" forecolor="#FF3333" uuid="f04a7c4b-be03-4c0a-b78c-536db59d401d">
-					<printWhenExpression><![CDATA[$F{tipoItem} == "P"]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font size="8"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{abp20011qt}]]></textFieldExpression>
-			</textField>
+		</band>
+		<band height="8">
+			<printWhenExpression><![CDATA["S".equals($F{tipoLinha})]]></printWhenExpression>
 		</band>
 	</detail>
 	<columnFooter>
@@ -234,10 +159,25 @@
 	<pageFooter>
 		<band splitType="Stretch"/>
 	</pageFooter>
-	<lastPageFooter>
-		<band/>
-	</lastPageFooter>
 	<summary>
-		<band splitType="Stretch"/>
+		<band height="18" splitType="Stretch">
+			<line>
+				<reportElement x="480" y="3" width="75" height="1" uuid="ab60cc6f-fac4-4ae1-9a18-1cf218fedc8c"/>
+			</line>
+			<staticText>
+				<reportElement x="405" y="4" width="70" height="12" uuid="1a6ddb94-2a25-48d7-a07b-dba4b985429e"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[TOTAL GERAL:]]></text>
+			</staticText>
+			<textField pattern="#,##0.000000">
+				<reportElement x="480" y="4" width="75" height="12" uuid="3db90d3b-abf8-4c09-a745-6a2a25216917"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{totCompGeral}]]></textFieldExpression>
+			</textField>
+		</band>
 	</summary>
 </jasperReport>

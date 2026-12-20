@@ -145,7 +145,7 @@
 				<textFieldExpression><![CDATA[$P{OPCVCTO} == 0 ? "VCTON" : "VCTOR"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="277" y="0" width="174" height="10" uuid="94dec70b-4be5-43ad-9fba-c3e13dc39ade"/>
+				<reportElement x="277" y="0" width="134" height="10" uuid="94dec70b-4be5-43ad-9fba-c3e13dc39ade"/>
 				<textElement textAlignment="Left">
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -166,7 +166,7 @@
 				<text><![CDATA[EMISSÃO]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="451" y="0" width="56" height="10" uuid="8d8765fb-0c1a-443e-b9a9-9c64deb298a4"/>
+				<reportElement x="411" y="0" width="96" height="10" uuid="8d8765fb-0c1a-443e-b9a9-9c64deb298a4"/>
 				<textElement textAlignment="Left">
 					<font fontName="Arial" size="8"/>
 				</textElement>
@@ -275,14 +275,14 @@
 				<textFieldExpression><![CDATA[$F{abb01data}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="277" y="0" width="174" height="10" isRemoveLineWhenBlank="true" uuid="5913a3e2-5615-4714-8252-84465b32fec6"/>
+				<reportElement x="277" y="0" width="134" height="10" isRemoveLineWhenBlank="true" uuid="5913a3e2-5615-4714-8252-84465b32fec6"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abe01codigo}+"-"+$F{abe01na}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="451" y="0" width="56" height="10" isRemoveLineWhenBlank="true" uuid="7f2ccc5a-cf9f-4b19-898f-5ec51599ce55"/>
+				<reportElement x="411" y="0" width="96" height="10" isRemoveLineWhenBlank="true" uuid="7f2ccc5a-cf9f-4b19-898f-5ec51599ce55"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
