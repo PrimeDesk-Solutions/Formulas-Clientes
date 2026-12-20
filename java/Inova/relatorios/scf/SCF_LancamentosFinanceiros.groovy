@@ -30,7 +30,7 @@ public class SCF_LancamentosFinanceiros extends RelatorioBase {
         Map<String, Object> filtrosDefault = new HashMap<String, Object>();
         filtrosDefault.put("periodo", DateUtils.getStartAndEndMonth(MDate.date()));
         filtrosDefault.put("impressao", "0");
-        filtrosDefault.put("movimentacao", "0");
+        filtrosDefault.put("movimentacao", "2");
         return Utils.map("filtros", filtrosDefault);
     }
 
