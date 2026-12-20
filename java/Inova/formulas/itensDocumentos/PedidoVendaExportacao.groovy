@@ -378,8 +378,10 @@ public class PedidoVendaExportacao extends FormulaBase {
 
             jsonEaa0103.put("bc_ipi", round(jsonEaa0103.getBigDecimal_Zero("bc_ipi"), 2));
 
-            //Alíquota de IPI do cadastro de NCM
-            if (abg01 != null && abg01.abg01txIpi_Zero > 0) {
+            //Alíquota de IPI do cadastro de item x entidade (abm1003) ou do NCM
+            if (jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_ipi") > 0) {
+                jsonEaa0103.put("aliq_ipi", jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_ipi"));
+            } else if (abg01 != null && abg01.abg01txIpi_Zero > 0) {
                 jsonEaa0103.put("aliq_ipi", abg01.abg01txIpi);
             }
 
@@ -394,7 +396,6 @@ public class PedidoVendaExportacao extends FormulaBase {
 
         } else {
             jsonEaa0103.put("bc_ipi", new BigDecimal(0));
-            jsonEaa0103.put("aliq_ipi", new BigDecimal(0));
             jsonEaa0103.put("ipi", new BigDecimal(0));
         }
     }
@@ -434,7 +435,7 @@ public class PedidoVendaExportacao extends FormulaBase {
     private void calcularICMS(Integer contribICMS) {
         Integer vlrReducao = 0;
 
-        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1 && jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1) {
             // BC ICMS
             jsonEaa0103.put("bc_icms", eaa0103.eaa0103total +
                     jsonEaa0103.getBigDecimal_Zero("frete_dest") +
@@ -457,8 +458,8 @@ public class PedidoVendaExportacao extends FormulaBase {
             jsonEaa0103.put("icms_outras", new BigDecimal(0));
 
             // Aliquota de ICMS
-            if (jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
-                jsonEaa0103.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
+            if (jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") > 0 || jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+                jsonEaa0103.put("aliq_icms", jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal("aliq_icms") != null ? jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") : jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
             }
 
             // Calculo ICMS
@@ -466,7 +467,6 @@ public class PedidoVendaExportacao extends FormulaBase {
 
         } else {
             jsonEaa0103.put("bc_icms", new BigDecimal(0));
-            jsonEaa0103.put("aliq_icms", new BigDecimal(0));
             jsonEaa0103.put("icms", new BigDecimal(0));
             jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc);
         }
@@ -545,7 +545,6 @@ public class PedidoVendaExportacao extends FormulaBase {
             jsonEaa0103.put("pis", jsonEaa0103.getBigDecimal_Zero("pis").round(2));
 
         } else {
-            jsonEaa0103.put("aliq_pis", new BigDecimal(0));
             jsonEaa0103.put("bc_pis", new BigDecimal(0));
             jsonEaa0103.put("pis", new BigDecimal(0));
         }
@@ -564,7 +563,6 @@ public class PedidoVendaExportacao extends FormulaBase {
             jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("bc_cofins") * jsonEaa0103.getBigDecimal_Zero("aliq_cofins") / 100);
             jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("cofins").round(2));
         } else {
-            jsonEaa0103.put("aliq_cofins", new BigDecimal(0));
             jsonEaa0103.put("bc_cofins", new BigDecimal(0));
             jsonEaa0103.put("cofins", new BigDecimal(0));
         }
