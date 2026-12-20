@@ -77,11 +77,7 @@ public class SCV_SRF_preGravarGeral extends FormulaBase{
 	   if(eaa01.eaa0103s.size() == 0) throw new ValidacaoException("Não é permitido salvar documento sem itens informado. Insira pelo menos um item para continuar ");
 
         for(Eaa0103 eaa0103 : eaa01.eaa0103s){
-		
-            // Itens
-            Abm01 abm01 = getSession().get(Abm01.class, eaa0103.eaa0103item.abm01id);
-
-            if(eaa0103.eaa0103qtComl == 0 ) throw new ValidacaoException("Quantidade inválida para o item "+abm01.abm01codigo+" necessário um valor maior que zero")
+            if(eaa0103.eaa0103qtComl == 0 ) throw new ValidacaoException("Quantidade inválida para o item "+eaa0103.eaa0103seq+" do documento necessário um valor maior que zero")
         }
     }
 
