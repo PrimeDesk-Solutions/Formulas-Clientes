@@ -33,17 +33,17 @@ public class SPP_Imprimir_Ficha_OP extends RelatorioBase {
             String qtdAux = String.valueOf(dado.getBigDecimal_Zero("baa0101nb").intValue());
             String nomeCliente = dado.getString("nomeClienteOrdem") != null ? dado.getString("nomeClienteOrdem").toUpperCase() : "";
 
-            if(!nomeCliente.startsWith("TREETECH")) dado.put("numSerie", buscarNumeroSerie(numPlano, qtdAux));
+            if(!nomeCliente.startsWith("TREETECH") && !nomeCliente.contains("TREETECH") ) dado.put("numSerie", buscarNumeroSerie(numPlano, qtdAux));
             dado.put("aab10user", obterUsuarioLogado().getAab10user())
         }
 
         return gerarPDF("SPP_Imprimir_Ficha_OP", dados);
     }
     private List<TableMap> buscarFichaPorIds(List<Long> baa01s){
-        String sql = "SELECT baa01id,acabado.abm01codigo AS abm01codigo, acabado.abm01descr AS abm01descr,  " +
+        String sql = "SELECT baa01id,acabado.abm01codigo AS abm01codigo, acabado.abm01na AS abm01descr,  " +
                 "aah01codigo, CAST(abm0101json ->> 'versao' AS TEXT) AS versaoItem,  " +
                 "baa0101opDtE AS dataPrevistaEntrega, baa0101nb, umuAcab.aam06codigo AS aam06codigo,  " +
-                "baa01obs, aab10user, abe01nome AS nomeClienteOrdem, abb01plano.abb01num AS numPlano  " +
+                "baa01obs, aab10user, abe01na AS nomeClienteOrdem, abb01plano.abb01num AS numPlano  " +
                 "FROM baa01  " +
                 "INNER JOIN baa0101 on baa0101plano = baa01id  " +
                 "INNER JOIN abb01 AS abb01plano ON abb01plano.abb01id = baa01central  " +
@@ -78,7 +78,7 @@ public class SPP_Imprimir_Ficha_OP extends RelatorioBase {
 
         serie = numOpAuxIni + " A " + numOpAuxFin;
 
-        return serie;
+        return "1".equals(qtdAux) ? numOpAuxIni : serie;
     }
 }
 //meta-sis-eyJkZXNjciI6IlNQUCAtIEltcHJpbWlyIEZpY2hhIE8uUCIsInRpcG8iOiJyZWxhdG9yaW8ifQ==
