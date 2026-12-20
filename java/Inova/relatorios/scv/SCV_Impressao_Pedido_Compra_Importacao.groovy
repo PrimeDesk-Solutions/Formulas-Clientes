@@ -53,12 +53,24 @@ public class SCV_Impressao_Pedido_Compra_Importacao extends RelatorioBase {
         return gerarPDF("SCV_Impressao_Pedido_Compra_Importacao", dsPrincipal);
     }
     private List<TableMap> buscarDocumentosPorID(Long eaa01id){
-        String sql = " SELECT DISTINCT eaa01id, aah01nome AS nomeTipoDoc, abb01num AS numDoc, ent.abe01codigo AS codEntidade, ent.abe01nome AS nomeEntidade, eaa0101endereco AS enderecoEntidade, eaa0101numero AS numEnderecoEntidade, " +
-                "aag0201nome AS municipioEntidade, aag02uf AS ufEntidade, ent.abe01ni AS cnpjEntidade, eaa0102pcObs AS obsContato, eaa0101cep AS cepEntidade, " +
-                "eaa0101bairro AS bairroEntidade, eaa0101ddd AS ddEntidade, eaa0101fone AS foneEntidade, ent.abe01ie AS ieEntidade, abe30codigo AS codCondPgto, abe30nome AS condPgto, " +
-                "eaa01totItens AS totItens, CAST(eaa01json ->> 'ipi' AS NUMERIC(18,6)) AS totIPI, CAST(eaa01json ->> 'icms' AS NUMERIC(18,6)) AS totICMS, " +
-                "CAST(eaa01json ->> 'icms_st' AS NUMERIC(18,6)) AS totICMSST, CAST(eaa01json ->> 'frete_dolar' AS NUMERIC(18,6)) AS totFrete, CAST(eaa01json ->> 'desconto' AS NUMERIC(18,6)) AS totDesconto, " +
-                "eaa01totDoc AS totalDocumento, eaa01obsContrib, eaa01obsUsoInt, desp.abe01na AS nomeDespacho, aab10user AS usuario, abb01data, eaa0102frete, eaa01esMov, abb0103data AS dtAprovacao " +
+        String sql = " SELECT DISTINCT eaa01id, aah01nome AS nomeTipoDoc, aah01codigo, abb01num AS numDoc," +
+                "ent.abe01codigo AS codEntidade, ent.abe01nome AS nomeEntidade, eaa0101endereco AS enderecoEntidade," +
+                "eaa0101numero AS numEnderecoEntidade, " +
+                "aag0201nome AS municipioEntidade, aag02uf AS ufEntidade, ent.abe01ni AS cnpjEntidade, " +
+                "eaa0102pcObs AS obsContato, eaa0101cep AS cepEntidade, " +
+                "eaa0101bairro AS bairroEntidade, eaa0101ddd AS ddEntidade, eaa0101fone AS foneEntidade, ent.abe01ie AS ieEntidade, " +
+                "abe30codigo AS codCondPgto, abe30nome AS condPgto, " +
+                "eaa01totItens AS totItens, CAST(eaa01json ->> 'ipi' AS NUMERIC(18,6)) AS totIPI, " +
+                "CAST(eaa01json ->> 'icms' AS NUMERIC(18,6)) AS totICMS, " +
+                "CAST(eaa01json ->> 'icms_st' AS NUMERIC(18,6)) AS totICMSST, " +
+                "CAST(eaa01json ->> 'frete_dolar' AS NUMERIC(18,6)) AS totFrete, " +
+                "CAST(eaa01json ->> 'desconto' AS NUMERIC(18,6)) AS totDesconto, " +
+                "eaa01totDoc AS totalDocumento, eaa01obsContrib, eaa01obsUsoInt, " +
+                "desp.abe01na AS nomeDespacho, aab10user AS usuario, abb01data,  " +
+                "eaa0102frete, eaa01esMov, abb0103data AS dtAprovacao, abb01aprovado, " +
+                "CAST(eaa01json ->> 'vlr_cbs' AS NUMERIC(18,6)) AS vlrCbs, " +
+                "CAST(eaa01json ->> 'vlr_ibs' AS NUMERIC(18,6)) AS vlrIbs, " +
+                "COALESCE(CAST(eaa01json ->> 'tx_financ' AS NUMERIC(18,6)), 0.00) AS txFinanc " +
                 "FROM eaa01 " +
                 "INNER JOIN abb01 ON abb01id = eaa01central " +
                 "LEFT JOIN abb0103 ON abb0103central = abb01id "+
@@ -82,7 +94,7 @@ public class SCV_Impressao_Pedido_Compra_Importacao extends RelatorioBase {
                 "eaa0103dtEntrega, eaa0103pedAtend, COALESCE(CAST(eaa0103json ->> 'tx_financ' AS NUMERIC(18,6)), 0.00) AS txFinanc "+
                 "FROM eaa0103 " +
                 "INNER JOIN abm01 ON abm01id = eaa0103item "+
-                "LEFT JOIN aam06 ON aam06id = abm01umu " +
+                "LEFT JOIN aam06 ON aam06id = eaa0103umComl " +
                 "WHERE eaa0103doc = :eaa01id " +
                 "ORDER BY eaa0103seq "
 
