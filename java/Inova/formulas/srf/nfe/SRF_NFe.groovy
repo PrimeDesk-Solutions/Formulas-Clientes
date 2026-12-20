@@ -1677,7 +1677,7 @@ class SRF_NFe extends FormulaBase {
                 IS.addNode("pISEspec", getDecimal(jsonEaa0103, "324.07-UB07", "pISEspec"));
                 IS.addNode("vIS", getDecimalReq(jsonEaa0103, "324-UB11", "vIS"));
             }
-
+            det.addNode("vItem", eaa0103.eaa0103totDoc);
             if(eaa01.eaa01sitDoc.aaj03nfe == "4") gerarInformacoesDevolucoes(det,eaa0103, itensDocsRef);
 
             Aaj07 aaj07 = eaa0103.eaa0103clasTribCbsIbs
@@ -1781,7 +1781,6 @@ class SRF_NFe extends FormulaBase {
                         }
                     }
                 }
-                det.addNode("vItem", eaa0103.eaa0103totDoc);
 
 //                List<Long> docsRef = buscarDocumentosReferenciados(eaa01.eaa01id, 2);
 //                if(docsRef != null && docsRef.size() > 0) {
