@@ -106,7 +106,7 @@ public class SPP_Ordem_Producao extends RelatorioBase {
     }
     private List<TableMap> buscarComponentesOrdem(Long idOrdem){
         String sql = "SELECT abm01tipo AS tipoComponente, abm01codigo AS codComponente, " +
-                    "abm01descr AS descrComponente, aam06codigo AS umuComponentes, " +
+                    "abm01na AS descrComponente, aam06codigo AS umuComponentes, " +
                     "bab0101qta AS qtdComponente, bab0101seq AS seqComponentes " +
                     "FROM bab01 "+
                     "INNER JOIN bab0101 ON bab0101op = bab01id " +
