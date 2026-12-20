@@ -113,13 +113,6 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         campos.put("5", campoLivre5 != null ? campoLivre5 : campoFixo5 != null ? campoFixo5 : null);
         campos.put("6", campoLivre6 != null ? campoLivre6 : campoFixo6 != null ? campoFixo6 : null);
 
-        Long idUser = obterUsuarioLogado().getAab10id();
-        Integer setorUser = buscarCamposCustomUser(idUser);
-        if (setorUser == null) interromper("Necessário preencher o campo de setor no cadastro do usuário logado.");
-        Abe01 abe01User = buscarEntidadeUsuarioLogado(idUser);
-
-        if ((idsReps == null || idsReps.size() == 0) && setorUser == 2) idsReps = [abe01User.abe01id];
-
         List<TableMap> representantes = buscarRepresentantes(idsReps);
         List<TableMap> dados = buscarDadosDocumentos(idsReps, numDocIni, numDocFin, idsTipoDoc, idsPcd, resumoOperacao, dtEmissao, dtEntradaSaida);
         if (dados == null || dados.size() == 0) interromper("Não foram encontrados registros com os filtros informados.");
