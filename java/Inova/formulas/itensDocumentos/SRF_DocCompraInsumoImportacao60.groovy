@@ -1,5 +1,6 @@
 package Inova.formulas.itensDocumentos
 
+import br.com.multiorm.ColumnType
 import br.com.multiorm.criteria.criterion.Criterion
 import sam.model.entities.aa.Aac13
 import sam.model.entities.aa.Aag1001;
@@ -387,7 +388,31 @@ public class SRF_DocCompraInsumoImportacao60 extends FormulaBase {
     }
 
     private void definirPrecoUnitario(){
-        if(eaa0103.eaa0103unit == 0) eaa0103.eaa0103unit = jsonAbm0101.getBigDecimal_Zero("ultimo_preco");
+        if(eaa0103.eaa0103unit == 0){
+            String sql = " SELECT COALESCE(eaa0103unit, 0.00) AS unitario " +
+                    " FROM eaa0103 " +
+                    " WHERE eaa0103doc = (" +
+                    "    SELECT MAX(eaa01id)" +
+                    "    FROM eaa01 " +
+                    "    INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
+                    "    INNER JOIN abb01 ON abb01id = eaa01central " +
+                    "    WHERE abb01ent = :idEntidade " +
+                    "    AND eaa0103item = :idItem " +
+                    "    AND eaa01esMov = 0 " +
+                    "    AND eaa01clasDoc = 0 "+
+                    " ) " +
+                    "AND eaa0103item = :idItem " +
+                    "ORDER BY eaa0103id DESC " +
+                    "LIMIT 1";
+
+
+            BigDecimal ultimoUnit = getSession()
+                    .createQuery(sql)
+                    .setParameters("idEntidade", abe01.abe01id, "idItem", abm01.abm01id)
+                    .getUniqueResult(ColumnType.BIG_DECIMAL);
+
+            eaa0103.eaa0103unit = ultimoUnit == null || ultimoUnit == BigDecimal.ZERO ? BigDecimal.ZERO : ultimoUnit;
+        }
     }
 
     // Trocar CFOP (Dentro ou fora do estado)
@@ -718,7 +743,6 @@ public class SRF_DocCompraInsumoImportacao60 extends FormulaBase {
             jsonEaa0103.put("pis", jsonEaa0103.getBigDecimal_Zero("pis").round(2));
 
         } else {
-            jsonEaa0103.put("aliq_pis", new BigDecimal(0));
             jsonEaa0103.put("bc_pis", new BigDecimal(0));
             jsonEaa0103.put("pis", new BigDecimal(0));
         }
@@ -737,7 +761,6 @@ public class SRF_DocCompraInsumoImportacao60 extends FormulaBase {
             jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("bc_cofins") * jsonEaa0103.getBigDecimal_Zero("aliq_cofins") / 100);
             jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("cofins").round(2));
         } else {
-            jsonEaa0103.put("aliq_cofins", new BigDecimal(0));
             jsonEaa0103.put("bc_cofins", new BigDecimal(0));
             jsonEaa0103.put("cofins", new BigDecimal(0));
         }
@@ -758,8 +781,10 @@ public class SRF_DocCompraInsumoImportacao60 extends FormulaBase {
 
             jsonEaa0103.put("bc_ipi", jsonEaa0103.getBigDecimal_Zero("bc_ipi").round(2));
 
-            //Alíquota de IPI do cadastro de NCM
-            if (abg01 != null && abg01.abg01txIpi_Zero > 0) {
+            //Alíquota de IPI do cadastro de item x entidade (abm1003) ou do NCM
+            if (jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_ipi") > 0) {
+                jsonEaa0103.put("aliq_ipi", jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_ipi"));
+            } else if (abg01 != null && abg01.abg01txIpi_Zero > 0) {
                 jsonEaa0103.put("aliq_ipi", abg01.abg01txIpi);
             }
 
@@ -774,7 +799,6 @@ public class SRF_DocCompraInsumoImportacao60 extends FormulaBase {
 
         } else {
             jsonEaa0103.put("bc_ipi", new BigDecimal(0));
-            jsonEaa0103.put("aliq_ipi", new BigDecimal(0));
             jsonEaa0103.put("ipi", new BigDecimal(0));
         }
     }
@@ -782,11 +806,11 @@ public class SRF_DocCompraInsumoImportacao60 extends FormulaBase {
     private void calcularICMS(Integer contribICMS) {
         Integer vlrReducao = 0;
 
-        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1 && jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1) {
 
-            if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0) jsonEaa0103.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
+            if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0) jsonEaa0103.put("aliq_icms", jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal("aliq_icms") != null ? jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") : jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
 
-            def bcICMS = (eaa0103.eaa0103total + jsonEaa0103.getBigDecimal_Zero("ipi") + jsonEaa0103.getBigDecimal_Zero("imposto_importacao") + jsonEaa0103.getBigDecimal_Zero("frete_dest") + jsonEaa0103.getBigDecimal_Zero("outras_despesas")) / (1 - jsonEaa0103.getBigDecimal_Zero("aliq_icms") / 100);
+            def bcICMS = (eaa0103.eaa0103total + jsonEaa0103.getBigDecimal_Zero("ipi") + jsonEaa0103.getBigDecimal_Zero("imposto_importacao") + jsonEaa0103.getBigDecimal_Zero("frete_dest") + jsonEaa0103.getBigDecimal_Zero("outras_despesas")) / (1 - (jsonEaa0103.getBigDecimal_Zero("aliq_icms") / 100));
 
             // BC ICMS
             jsonEaa0103.put("bc_icms", bcICMS.round(2));
@@ -810,7 +834,6 @@ public class SRF_DocCompraInsumoImportacao60 extends FormulaBase {
 
         } else {
             jsonEaa0103.put("bc_icms", new BigDecimal(0));
-            jsonEaa0103.put("aliq_icms", new BigDecimal(0));
             jsonEaa0103.put("icms", new BigDecimal(0));
             jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc);
         }
