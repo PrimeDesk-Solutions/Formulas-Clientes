@@ -508,7 +508,7 @@ class CAS_ImportarXmlPedidosSam3 extends FormulaBase{
                 eaa01.eaa01nfeChave = buscarValorStringXml(elementEa01, "ea01chavenfe")
                 eaa01.eaa01refFuturo = 0
 
-                eaa01.eaa01nfeStat =  buscarNfeStatus(elementEa01)
+                eaa01.eaa01scvAtend =  buscarValorIntegerXml(elementEa01, "ea01pedatend")
 
                 eaa01.eaa01nfeCod = buscarValorIntegerXml(elementEa01, "ea01codvalidnfe")
                 eaa01.eaa01nfeDescr = buscarValorStringXml(elementEa01, "ea01descrvalidnfe")
@@ -541,7 +541,7 @@ class CAS_ImportarXmlPedidosSam3 extends FormulaBase{
                 eaa0102s.add(0,eaa0102)
                 eaa01.eaa0102s = eaa0102s;
 
-                criarParcelamentos(eaa01, elementEa01, aah01);
+                //criarParcelamentos(eaa01, elementEa01, aah01);
 
                 ElementXml elementEaa011s = elementEa01.getChildNode("ea011s")
 
@@ -599,6 +599,7 @@ class CAS_ImportarXmlPedidosSam3 extends FormulaBase{
                         eaa0103.eaa0103pcSeq = buscarValorIntegerXml(elementEa011, "ea011seqpedcli")
                         eaa0103.eaa0103issExig = buscarValorIntegerXml(elementEa011, "ea011indiciss")
                         eaa0103.eaa0103ativCP = buscarAtividadeCP(elementEa011)
+                        eaa0103.eaa0103pedAtend = buscarValorIntegerXml(elementEa011, "ea011itematend")
 
                         if (eaa0103.eaa0103ncm == null) {
                             ElementXml NCM = elementEa011.getChildNode("ea011ncm")
