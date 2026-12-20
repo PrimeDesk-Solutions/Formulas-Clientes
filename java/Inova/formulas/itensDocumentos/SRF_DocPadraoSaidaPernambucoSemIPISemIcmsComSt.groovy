@@ -307,7 +307,6 @@ public class SRF_DocPadraoSaidaPernambucoSemIPISemIcmsComSt extends FormulaBase 
             if(jsonEaa0103.getBigDecimal_Zero("icms_st") > 0) eaa0103.eaa0103totDoc = eaa0103.eaa0103totDoc + jsonEaa0103.getBigDecimal_Zero("icms_st");
 
             jsonEaa0103.put("bc_ipi", BigDecimal.ZERO);
-            jsonEaa0103.put("aliq_ipi", BigDecimal.ZERO);
             jsonEaa0103.put("ipi", BigDecimal.ZERO);
             jsonEaa0103.put("ipi_outras", eaa0103.eaa0103totDoc);
 
@@ -414,7 +413,7 @@ public class SRF_DocPadraoSaidaPernambucoSemIPISemIcmsComSt extends FormulaBase 
     private void calcularICMS(Integer contribICMS) {
         Integer vlrReducao = 0;
 
-        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1 && jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1) {
             // BC ICMS
             jsonEaa0103.put("bc_icms", eaa0103.eaa0103total +
                     jsonEaa0103.getBigDecimal_Zero("frete_dest") +
@@ -438,8 +437,8 @@ public class SRF_DocPadraoSaidaPernambucoSemIPISemIcmsComSt extends FormulaBase 
             jsonEaa0103.put("icms_outras", new BigDecimal(0));
 
             // Aliquota de ICMS
-            if (jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
-                jsonEaa0103.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
+            if (jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") > 0 || jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+                jsonEaa0103.put("aliq_icms", jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal("aliq_icms") != null ? jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") : jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
             }
 
             // Calculo ICMS
@@ -447,7 +446,6 @@ public class SRF_DocPadraoSaidaPernambucoSemIPISemIcmsComSt extends FormulaBase 
 
         } else {
             jsonEaa0103.put("bc_icms", new BigDecimal(0));
-            jsonEaa0103.put("aliq_icms", new BigDecimal(0));
             jsonEaa0103.put("icms", new BigDecimal(0));
             jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc);
         }
@@ -513,7 +511,6 @@ public class SRF_DocPadraoSaidaPernambucoSemIPISemIcmsComSt extends FormulaBase 
             jsonEaa0103.put("pis", jsonEaa0103.getBigDecimal_Zero("pis").round(2));
 
         } else {
-            jsonEaa0103.put("aliq_pis", new BigDecimal(0));
             jsonEaa0103.put("bc_pis", new BigDecimal(0));
             jsonEaa0103.put("pis", new BigDecimal(0));
         }
@@ -532,7 +529,6 @@ public class SRF_DocPadraoSaidaPernambucoSemIPISemIcmsComSt extends FormulaBase 
             jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("bc_cofins") * jsonEaa0103.getBigDecimal_Zero("aliq_cofins") / 100);
             jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("cofins").round(2));
         } else {
-            jsonEaa0103.put("aliq_cofins", new BigDecimal(0));
             jsonEaa0103.put("bc_cofins", new BigDecimal(0));
             jsonEaa0103.put("cofins", new BigDecimal(0));
         }
