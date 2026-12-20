@@ -204,8 +204,8 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
 
                     if(destino.size() > qtdLinhasAntes){
                         // P aberto: o custo vem dos componentes (que entram no total); a linha do P mostra o custo apurado, sem entrar no total
-                        componente.put("valorItem", qtdItem.compareTo(BigDecimal.ZERO) != 0 ? custoItem.divide(qtdItem, 6, BigDecimal.ROUND_HALF_UP) : BigDecimal.ZERO);
-                        componente.put("totalItem", custoItem);
+                        componente.put("valorItem", !isItemTerceiro(componente) && qtdItem.compareTo(BigDecimal.ZERO) != 0 ? custoItem.divide(qtdItem, 6, BigDecimal.ROUND_HALF_UP) : BigDecimal.ZERO);
+                        componente.put("totalItem", isItemTerceiro(componente) ? BigDecimal.ZERO : custoItem);
                         componente.put("entraNoTotal", false);
                         custo = custo + custoItem;
                         continue;
@@ -232,17 +232,18 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
     }
 
     private List<TableMap> buscarComponentesProcesso(Long idProcesso){
-        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011det, abp20011seq AS seq, abp20011composicao, "+
+        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011det, abp20011seq AS seq, abp20011composicao, abm0101itemTerc, "+
                 " CASE WHEN abm01tipo = 0 THEN 'M' WHEN abm01tipo = 1 THEN 'P' WHEN abm01tipo = 2 THEN 'Merc' ELSE 'Serv' END AS tipoItem " +
                 " FROM abp20011 "+
                 " INNER JOIN abp2001 ON abp2001id = abp20011proc "+
                 " INNER JOIN abp10 ON abp10id = abp2001proc "+
                 " INNER JOIN abm01 ON abm01id = abp20011item "+
+                " LEFT JOIN abm0101 ON abm0101item = abm01id AND abm0101empresa = :idEmpresa "+
                 " LEFT JOIN aam06 ON aam06id = abm01umu "+
                 " WHERE abp20011proc = :idProcesso " +
                 " ORDER BY abp20011seq ";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idProcesso", idProcesso));
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idProcesso", idProcesso), Parametro.criar("idEmpresa", obterEmpresaAtiva().aac10id));
     }
 
     // qtdPai: quantidade do item dono da composição (no nível 0 é a quantidade do relatório; nos níveis abaixo, a quantidade final do produto P aberto)
@@ -252,7 +253,8 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         if(!mapTotalProcesso.containsKey(chaveProcesso)) mapTotalProcesso.put(chaveProcesso, obterTotalGeralPorProcesso(idComposicaoComponente, codProcesso));
 
         Long idItem = componente.getLong("abm01id");
-        BigDecimal valorItem = buscarValorItem(idItem, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
+        // Item de terceiro: não tem custo, o unitário é sempre zero
+        BigDecimal valorItem = isItemTerceiro(componente) ? BigDecimal.ZERO : buscarValorItem(idItem, optionPrecoItem, dtPrecoItem, campoPrecoItem, mapValorItem);
 
         componente.put("valorItem", valorItem);
         componente.put("key", idComposicao);
@@ -261,6 +263,11 @@ public class SPP_Ficha_De_Custos extends RelatorioBase {
         // Total de quantidade do processo multiplicado pela quantidade do pai, para o (%) de quantidade do relatório sem preço
         BigDecimal totalProcesso = mapTotalProcesso.get(chaveProcesso);
         componente.put("totalProcesso", totalProcesso != null ? totalProcesso * qtdPai : null);
+    }
+
+    private boolean isItemTerceiro(TableMap componente){
+        Integer itemTerc = componente.getInteger("abm0101itemTerc");
+        return itemTerc != null && itemTerc.equals(1);
     }
 
     private buscarAtividades(Long idComposicao ){
