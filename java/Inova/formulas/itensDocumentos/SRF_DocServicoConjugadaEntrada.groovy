@@ -279,10 +279,10 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
             }
 
             // Peso Bruto
-            if(jsonEaa0103.getBigDecimal_Zero("peso_bruto") == 0) jsonEaa0103.put("peso_bruto", (eaa0103.eaa0103qtUso * abm01.abm01pesoBruto).round(6));
+            if(jsonEaa0103.getBigDecimal_Zero("peso_bruto") == 0) jsonEaa0103.put("peso_bruto", (eaa0103.eaa0103qtUso * abm01.abm01pesoBruto_Zero).round(6));
 
             // Peso Líquido
-            if(jsonEaa0103.getBigDecimal_Zero("peso_liquido") == 0) jsonEaa0103.put("peso_liquido", (eaa0103.eaa0103qtUso * abm01.abm01pesoLiq).round(6));
+            if(jsonEaa0103.getBigDecimal_Zero("peso_liquido") == 0) jsonEaa0103.put("peso_liquido", (eaa0103.eaa0103qtUso * abm01.abm01pesoLiq_Zero).round(6));
 
 
             // Total do item
@@ -316,10 +316,8 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
 
            if(abm01.abm01tipo == 3){
                jsonEaa0103.put("bc_pis", BigDecimal.ZERO);
-               jsonEaa0103.put("aliq_pis", BigDecimal.ZERO);
                jsonEaa0103.put("pis", BigDecimal.ZERO);
                jsonEaa0103.put("bc_cofins", BigDecimal.ZERO);
-               jsonEaa0103.put("aliq_cofins", BigDecimal.ZERO);
                jsonEaa0103.put("cofins", BigDecimal.ZERO);
                jsonEaa0103.put("ipi_outras", eaa0103.eaa0103totDoc);
                jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc);
@@ -335,6 +333,8 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
             definirCodigoBeneficioFiscal();
 
             preencherCamposEstoque();
+
+            calcularCBSIBS();
 
             preencherSPEDS();
 
@@ -387,7 +387,7 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
     private void calcularICMS(Integer contribICMS) {
         Integer vlrReducao = 0;
 
-        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1 && jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1) {
             // BC ICMS
             jsonEaa0103.put("bc_icms", eaa0103.eaa0103total +
                     jsonEaa0103.getBigDecimal_Zero("frete_dest") +
@@ -409,8 +409,8 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
             jsonEaa0103.put("icms_outras", new BigDecimal(0));
 
             // Aliquota de ICMS
-            if (jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
-                jsonEaa0103.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
+            if (jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") > 0 || jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+                jsonEaa0103.put("aliq_icms", jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal("aliq_icms") != null ? jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") : jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
             }
 
             // Calculo ICMS
@@ -418,7 +418,6 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
 
         } else {
             jsonEaa0103.put("bc_icms", new BigDecimal(0));
-            jsonEaa0103.put("aliq_icms", new BigDecimal(0));
             jsonEaa0103.put("icms", new BigDecimal(0));
             jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc);
         }
@@ -461,7 +460,6 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
 
 
         } else {
-            jsonEaa0103.put("aliq_pis", new BigDecimal(0));
             jsonEaa0103.put("bc_pis", new BigDecimal(0));
             jsonEaa0103.put("pis", new BigDecimal(0));
         }
@@ -484,7 +482,6 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
             }
 
         } else {
-            jsonEaa0103.put("aliq_cofins", new BigDecimal(0));
             jsonEaa0103.put("bc_cofins", new BigDecimal(0));
             jsonEaa0103.put("cofins", new BigDecimal(0));
         }
@@ -590,14 +587,14 @@ public class SRF_DocServicoConjugadaEntrada extends FormulaBase {
         }
 
         // CBS
-        jsonEaa0103.put("cbs_aliq", jsonAag02Ent.getBigDecimal_Zero("cbs_aliq"))//Alíquota CBS
+        if(jsonEaa0103.getBigDecimal_Zero("cbs_aliq") == 0) jsonEaa0103.put("cbs_aliq", jsonAag02Ent.getBigDecimal_Zero("cbs_aliq"))//Alíquota CBS
         jsonEaa0103.put("vlr_cbs", jsonEaa0103.getBigDecimal_Zero("cbs_ibs_bc") * (jsonEaa0103.getBigDecimal_Zero("cbs_aliq") / 100));
         jsonEaa0103.put("vlr_cbs", jsonEaa0103.getBigDecimal_Zero("vlr_cbs").round(2));
 
 
         // Aliquotas IBS
-        jsonEaa0103.put("ibs_uf_aliq", jsonAag0201Ent.getBigDecimal_Zero("ibs_uf_aliq"));//Alíquota IBS Estadual
-        jsonEaa0103.put("ibs_mun_aliq", jsonAag0201Ent.getBigDecimal_Zero("ibs_mun_aliq"));
+        if(jsonEaa0103.getBigDecimal_Zero("ibs_uf_aliq") == 0) jsonEaa0103.put("ibs_uf_aliq", jsonAag0201Ent.getBigDecimal_Zero("ibs_uf_aliq"));//Alíquota IBS Estadual
+        if(jsonEaa0103.getBigDecimal_Zero("ibs_mun_aliq") == 0) jsonEaa0103.put("ibs_mun_aliq", jsonAag0201Ent.getBigDecimal_Zero("ibs_mun_aliq"));
 
         // IBS Municipio
         jsonEaa0103.put("vlr_ibsmun", jsonEaa0103.getBigDecimal_Zero("cbs_ibs_bc") * (jsonEaa0103.getBigDecimal_Zero("ibs_mun_aliq") / 100));
