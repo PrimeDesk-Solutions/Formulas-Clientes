@@ -919,7 +919,7 @@ public class SRF_Importar_Documentos_Food2C extends ServletBase {
             throw new ValidacaoException("Falha ao buscar o item " + nItem + " (código " + cProd + ") no cadastro B2B da entidade " + CODIGO_ENTIDADE_B2B + " (documento " + numDoc + "): " + e.getMessage());
         }
 
-        if(abe1001s == null || abe1001s.isEmpty()) throw new ValidacaoException("Item " + nItem + " do documento " + numDoc + " não encontrado no cadastro B2B da entidade " + CODIGO_ENTIDADE_B2B + " pelo código do fornecedor: " + cProd);
+        if(abe1001s == null || abe1001s.isEmpty()) throw new ValidacaoException("Item código " + cProd + " não encontrado no cadastro B2B da entidade " + CODIGO_ENTIDADE_B2B + " (item " + nItem + " do documento " + numDoc + ").");
         if(abe1001s.size() > 1) throw new ValidacaoException("O código do fornecedor " + cProd + " (item " + nItem + " do documento " + numDoc + ") está cadastrado mais de uma vez no cadastro B2B da entidade " + CODIGO_ENTIDADE_B2B);
 
         Abm01 abm01 = abe1001s.get(0).abe1001item;
