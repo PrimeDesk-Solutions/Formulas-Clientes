@@ -270,7 +270,7 @@ public class SRF_Danfe extends RelatorioBase {
 
             eaa01Json.put("total_impostos", vlrCargaTrib);
             eaa01Json.put("percent_impostos", totalTrib.setScale(2, RoundingMode.DOWN));
-            if (eaa01Json == null) return;
+            if (eaa01Json == null || eaa01Json.size() == 0) return;
             dadosNfe.putAll(eaa01Json);
         }
     }
