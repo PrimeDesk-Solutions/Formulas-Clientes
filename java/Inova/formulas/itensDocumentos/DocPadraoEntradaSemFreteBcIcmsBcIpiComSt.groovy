@@ -303,7 +303,6 @@ public class DocPadraoEntradaSemFreteBcIcmsBcIpiComSt extends FormulaBase {
             if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") <= 0) {
                 jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc - jsonEaa0103.getBigDecimal_Zero("ipi"));
                 jsonEaa0103.put("bc_icms", BigDecimal.ZERO);
-                jsonEaa0103.put("aliq_icms", BigDecimal.ZERO);
                 jsonEaa0103.put("icms", BigDecimal.ZERO);
             }
 
@@ -311,7 +310,6 @@ public class DocPadraoEntradaSemFreteBcIcmsBcIpiComSt extends FormulaBase {
             if (jsonEaa0103.getBigDecimal_Zero("aliq_ipi") == 0) {
                 jsonEaa0103.put("ipi_outras", eaa0103.eaa0103totDoc - jsonEaa0103.getBigDecimal_Zero("aliq_ipi"));
                 jsonEaa0103.put("bc_ipi", BigDecimal.ZERO);
-                jsonEaa0103.put("aliq_ipi", BigDecimal.ZERO);
                 jsonEaa0103.put("ipi", BigDecimal.ZERO);
             }
 
@@ -342,7 +340,9 @@ public class DocPadraoEntradaSemFreteBcIcmsBcIpiComSt extends FormulaBase {
                     "    AND eaa01esMov = 0 " +
                     "    AND eaa01clasDoc = 0 "+
                     " ) " +
-                    "AND eaa0103item = :idItem";
+                    "AND eaa0103item = :idItem " +
+                    "ORDER BY eaa0103id DESC " +
+                    "LIMIT 1";
 
 
             BigDecimal ultimoUnit = getSession()
@@ -393,7 +393,7 @@ public class DocPadraoEntradaSemFreteBcIcmsBcIpiComSt extends FormulaBase {
             jsonEaa0103.put("bc_ipi", round(jsonEaa0103.getBigDecimal_Zero("bc_ipi"), 2));
 
             //Alíquota de IPI do cadastro de NCM
-            if(jsonEaa0103.getBigDecimal_Zero("aliq_ipi") == 0) jsonEaa0103.put("aliq_ipi", abg01.abg01txIpi_Zero);
+            if(jsonEaa0103.getBigDecimal_Zero("aliq_ipi") == 0) jsonEaa0103.put("aliq_ipi", jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_ipi") > 0 ? jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_ipi") : abg01.abg01txIpi_Zero);
 
             //Valor do IPI
             jsonEaa0103.put("ipi", ((jsonEaa0103.getBigDecimal_Zero("bc_ipi") * jsonEaa0103.getBigDecimal_Zero("aliq_ipi")) / 100).round(2));
@@ -406,7 +406,6 @@ public class DocPadraoEntradaSemFreteBcIcmsBcIpiComSt extends FormulaBase {
 
         } else {
             jsonEaa0103.put("bc_ipi", new BigDecimal(0));
-            jsonEaa0103.put("aliq_ipi", new BigDecimal(0));
             jsonEaa0103.put("ipi", new BigDecimal(0));
         }
     }
@@ -433,9 +432,9 @@ public class DocPadraoEntradaSemFreteBcIcmsBcIpiComSt extends FormulaBase {
     private void calcularICMS(Integer contribICMS) {
         Integer vlrReducao = 0;
 
-        if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0) jsonEaa0103.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
+        if(jsonEaa0103.getBigDecimal_Zero("aliq_icms") == 0) jsonEaa0103.put("aliq_icms", jsonAbm1003_Ent_Item != null && jsonAbm1003_Ent_Item.getBigDecimal("aliq_icms") != null ? jsonAbm1003_Ent_Item.getBigDecimal_Zero("aliq_icms") : jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"));
 
-        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1 && jsonEaa0103.getBigDecimal_Zero("aliq_icms") > 0) {
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1) {
             // BC ICMS
             jsonEaa0103.put("bc_icms", eaa0103.eaa0103total +
                     jsonEaa0103.getBigDecimal_Zero("frete_dest") +
@@ -461,7 +460,6 @@ public class DocPadraoEntradaSemFreteBcIcmsBcIpiComSt extends FormulaBase {
 
         } else {
             jsonEaa0103.put("bc_icms", new BigDecimal(0));
-            jsonEaa0103.put("aliq_icms", new BigDecimal(0));
             jsonEaa0103.put("icms", new BigDecimal(0));
             jsonEaa0103.put("icms_outras", eaa0103.eaa0103totDoc);
         }
