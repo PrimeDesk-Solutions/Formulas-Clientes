@@ -204,6 +204,7 @@ public class SRF_Danfe extends RelatorioBase {
         if(Eaa01json.getBigDecimal_Zero("icms") >= 0) Eaa01json.put("icms", (new BigDecimal(Eaa01json.getBigDecimal_Zero("icms"))).round(2))
         if(Eaa01json.getBigDecimal_Zero("bc_icms_st") >= 0) Eaa01json.put("bc_icms_st", (new BigDecimal(Eaa01json.getBigDecimal_Zero("bc_icms_st"))).round(2))
         if(Eaa01json.getBigDecimal_Zero("icms_st") >= 0) Eaa01json.put("icms_st", (new BigDecimal(Eaa01json.getBigDecimal_Zero("icms_st"))).round(2))
+        if(Eaa01json.getBigDecimal_Zero("frete_dest") >= 0) Eaa01json.put("vlr_frete", (new BigDecimal(Eaa01json.getBigDecimal_Zero("frete_dest"))).round(2))
 
         dadosNfe.put("eaa0102especie", eaa0102.getEaa0102especie());
         String frete = buscarTipoFrete(eaa0102.getEaa0102frete());
