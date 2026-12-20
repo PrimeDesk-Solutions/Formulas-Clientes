@@ -72,7 +72,10 @@ public class SCV_Pedidos extends RelatorioBase {
         List<TableMap> dados = buscarDocumentos(tipos, numeroInicial, numeroFinal, entidades, pedEntSai, emissao, entrega, atendimento, numeroCliente, redespacho,idsPcd, agrupamento, campoLivre1, campoLivre2, campoLivre3, campoLivre4);
 
         for(dado in dados){
+            Long idItem = dado.getLong("abm01id")
             comporCamposLivres(dado, campos);
+            BigDecimal saldo = buscarSaldoEstoqueItem(idItem);
+            dado.put("saldo", saldo);
         }
 
         if(impressao == 1) return gerarXLSX("SCV_Pedidos_Excel", dados);
@@ -103,9 +106,9 @@ public class SCV_Pedidos extends RelatorioBase {
         String campo4 = campoLivre4 != null ? "CAST(eaa0103pedido.eaa0103json ->> '"+campoLivre4+"'"+" as NUMERIC(18,2)) AS " + campoLivre4 + ", "  : "";
 
         String sql = "SELECT " + campo1 + campo2 + campo3 + campo4 +
-                "eaa01id, eaa0103nota.eaa0103id, abb01num,abb01serie, abb01data, redespacho.abe01codigo AS codRedespacho, redespacho.abe01na AS nomeResdepacho, " +
+                "eaa01id, abm01id, eaa0103nota.eaa0103id, abb01num,abb01serie, abb01data, redespacho.abe01codigo AS codRedespacho, redespacho.abe01na AS nomeResdepacho, " +
                 "entidade.abe01codigo AS codEntidade, entidade.abe01na AS nomeEntidade, abm01codigo, abm01descr, " +
-                "CASE WHEN abm01tipo = 0 THEN 'M' WHEN abm01tipo = 1 THEN 'P' WHEN abm01tipo = 2 THEN 'S' ELSE 'MER' END AS mps,  "+
+                "CASE WHEN abm01tipo = 0 THEN 'M' WHEN abm01tipo = 1 THEN 'P' WHEN abm01tipo = 2 THEN 'Merc' ELSE 'Serv' END AS mps,  "+
                 "eaa0103pedido.eaa0103dtentrega, eaa0103pedido.eaa0103pcnum, uso.aam06codigo AS aam06descr_uso, eaa0103pedido.eaa0103qtComl AS eaa0103qtcoml," +
                 "eaa0103pedido.eaa0103unit, eaa0103pedido.eaa0103total, eaa0103pedido.eaa0103totdoc, eaa0102doc, aah01codigo, eaa0103pedido.eaa0103qtUso AS eaa0103qtUso " +
                 "FROM eaa01 " +
@@ -123,6 +126,7 @@ public class SCV_Pedidos extends RelatorioBase {
                 "LEFT JOIN aam06 AS uso ON uso.aam06id = eaa0103pedido.eaa0103umu " +
                 " WHERE eaa01clasDoc = " + Eaa01.CLASDOC_SCV + " "+
                 " AND eaa01cancData IS NULL "+
+                " AND eaa0103pedido.eaa0103pedAtend <> 2 "+
                 obterWherePadrao("eaa01","AND") +
                 whereTipos + whereEntidades + whereCompVenda + whereEmissao +
                 whereNumIni + whereNumFim + whereEntrega + whereAtendimento +
@@ -143,6 +147,15 @@ public class SCV_Pedidos extends RelatorioBase {
         Parametro parametroPcds = idsPcd != null && idsPcd.size() > 0 ? criarParametroSql("idsPcd", idsPcd) : null;
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroTipos, parametroEntidades, parametroEmissaoIni, parametroEmissaoFin, parametroNumIni, parametroNumFin, parametroDeEntregaIni, parametroDeEntregaFin, parametroAtendimentos, parametroNumPedCli, parametroRedesp, parametroPcds);
+    }
+    private BigDecimal buscarSaldoEstoqueItem(Long idItem){
+        String sql = "SELECT SUM(bcc02qt) AS qtd "+
+                "FROM bcc02 " +
+                "INNER JOIN aam04 ON aam04id = bcc02status " +
+                "WHERE aam04disp = 1 " +
+                "AND bcc02item = :idItem"
+
+        return getAcessoAoBanco().obterBigDecimal(sql, Parametro.criar("idItem", idItem));
     }
 
     private void comporCamposLivres(TableMap dado, Map<String, String> campos){
