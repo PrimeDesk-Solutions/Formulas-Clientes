@@ -203,7 +203,6 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
                 "INNER JOIN abd01 ON abd01id = eaa01pcd " +
                 "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
                 "INNER JOIN abm01 ON abm01id = eaa0103item " +
-                "INNER JOIN aam06 ON aam06id = abm01umu " +
                 "INNER JOIN abb01 ON abb01id = eaa01central " +
                 "INNER JOIN aah01 ON aah01id = abb01tipo " +
                 "INNER JOIN abe01 AS ent ON ent.abe01id = abb01ent " +
@@ -261,7 +260,6 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
                 "INNER JOIN abd01 ON abd01id = eaa01pcd " +
                 "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
                 "INNER JOIN abm01 ON abm01id = eaa0103item " +
-                "INNER JOIN aam06 ON aam06id = abm01umu " +
                 "INNER JOIN abb01 ON abb01id = eaa01central " +
                 "INNER JOIN aah01 ON aah01id = abb01tipo " +
                 "INNER JOIN abe01 AS ent ON ent.abe01id = abb01ent " +
