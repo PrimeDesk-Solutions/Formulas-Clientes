@@ -43,6 +43,7 @@ public class SCV_SRF_Pre_Gravar extends FormulaBase {
     public void executar() {
         eaa01 = get("eaa01");
         validarItensDoc(eaa01);
+        zerarAliquotasNegativasItens(eaa01);
         definirDataPrimeiraUltimaCompra(eaa01);
         definirMaiorFaturaCliente();
 
@@ -67,6 +68,22 @@ public class SCV_SRF_Pre_Gravar extends FormulaBase {
             }
         } catch (Exception e) {
             throw new ValidacaoException(e.getMessage())
+        }
+    }
+
+    private void zerarAliquotasNegativasItens(Eaa01 eaa01) {
+        // Alíquotas que usam -1 como indicador de "não calcular" e devem ser gravadas zeradas
+        List<String> camposAliquotas = ["aliq_icms", "aliq_ipi", "aliq_pis", "aliq_cofins"];
+
+        for (Eaa0103 eaa0103 : eaa01.eaa0103s) {
+            TableMap jsonEaa0103 = eaa0103.eaa0103json;
+            if (jsonEaa0103 == null) continue;
+
+            for (String campo : camposAliquotas) {
+                if (jsonEaa0103.getBigDecimal_Zero(campo) == -1) jsonEaa0103.put(campo, new BigDecimal(0));
+            }
+
+            eaa0103.eaa0103json = jsonEaa0103;
         }
     }
 
