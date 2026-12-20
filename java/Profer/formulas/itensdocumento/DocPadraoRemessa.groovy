@@ -238,6 +238,15 @@ public class DocPadraoRemessa extends FormulaBase {
             //trocarCFOPDentroOuForaDosEstado
             trocarCFOPDentroOuForaDosEstado(dentroEstado);
 
+            // Calcula ICMS Itens
+            calcularICMS(contribICMS);
+
+            // Calcula PIS
+            calcularPIS();
+
+            // Calcula COFINS
+            calcularCOFINS();
+
             // *** Processa QUANTIDADES
             // Conserva Qt.Original do documento (Qt.Faturamento original)
             if (jsonEaa0103.getBigDecimal_Zero("qt_original") == 0) {
@@ -303,6 +312,91 @@ public class DocPadraoRemessa extends FormulaBase {
             eaa0103.eaa0103cfop = aaj15_cfop;
         }
     }
+
+    private void calcularICMS(Integer contribICMS) {
+        def vlrReducao = 0;
+
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_icms") != -1) {
+            // BC ICMS
+            jsonEaa0103.put("bc_icms", eaa0103.eaa0103total + jsonEaa0103.getBigDecimal_Zero("frete_dest") + jsonEaa0103.getBigDecimal_Zero("seguro") + jsonEaa0103.getBigDecimal_Zero("outras_despesas"));
+
+            if(contribICMS) jsonEaa0103.put("bc_icms", (jsonEaa0103.getBigDecimal_Zero("bc_icms") + jsonEaa0103.getBigDecimal_Zero("ipi")).round(2));
+
+            jsonEaa0103.put("bc_icms", jsonEaa0103.getBigDecimal_Zero("bc_icms").round(2));
+
+            // Calculo da Redução
+            def aliqReducao = jsonEaa0103.getBigDecimal_Zero("_red_bc_icms_sped") > 0 ? jsonEaa0103.getBigDecimal_Zero("_red_bc_icms_sped") : jsonAbm1001_UF_Item.getBigDecimal_Zero("_red_bc_icms_sped") > 0 ? jsonAbm1001_UF_Item.getBigDecimal_Zero("_red_bc_icms_sped") : BigDecimal.ZERO;
+            jsonEaa0103.put("_red_bc_icms_sped", aliqReducao);
+            vlrReducao = (jsonEaa0103.getBigDecimal_Zero("bc_icms") * (aliqReducao / 100)).round(2);
+            jsonEaa0103.put("bc_icms", (jsonEaa0103.getBigDecimal_Zero("bc_icms") - vlrReducao).round(2));
+
+
+            // Aliquota de ICMS
+            if (jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms") > 0) {
+                jsonEaa0103.put("aliq_icms", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_icms"))
+            }
+
+            // Calculo ICMS
+            jsonEaa0103.put("icms", (jsonEaa0103.getBigDecimal_Zero("bc_icms") * (jsonEaa0103.getBigDecimal_Zero("aliq_icms") / 100)).round(2))
+
+            // ICMS Isento
+            if (jsonEaa0103.getBigDecimal_Zero("_red_bc_icms_sped") <= 0) {
+                jsonEaa0103.put("icms_isento", new BigDecimal(0));
+
+            } else {
+                jsonEaa0103.put("icms_isento", eaa0103.eaa0103total - jsonEaa0103.getBigDecimal_Zero("bc_icms"));
+            }
+
+        } else {
+            jsonEaa0103.put("bc_icms", new BigDecimal(0));
+            jsonEaa0103.put("aliq_icms", new BigDecimal(0));
+            jsonEaa0103.put("icms", new BigDecimal(0));
+        }
+    }
+
+    private void calcularPIS() {
+        // ==========================================================================================
+        // *************************************** PIS **********************************************
+        // ==========================================================================================
+
+        jsonEaa0103.put("bc_pis", (eaa0103.eaa0103total + jsonEaa0103.getBigDecimal_Zero("seguro") + jsonEaa0103.getBigDecimal_Zero("outras_despesas")));
+        jsonEaa0103.put("bc_pis", jsonEaa0103.getBigDecimal_Zero("bc_pis").round(2));
+
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_pis") == 0) {
+            jsonEaa0103.put("aliq_pis", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_pis"));
+        }
+
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_pis") < 0) {
+            jsonEaa0103.put("bc_pis", new BigDecimal(0));
+            jsonEaa0103.put("pis", new BigDecimal(0));
+        } else {
+            jsonEaa0103.put("pis", (jsonEaa0103.getBigDecimal_Zero("bc_pis") * jsonEaa0103.getBigDecimal_Zero("aliq_pis")) / 100);
+            jsonEaa0103.put("pis", jsonEaa0103.getBigDecimal_Zero("pis").round(2));
+        }
+    }
+
+    private void calcularCOFINS() {
+        // ==========================================================================================
+        // *************************************** COFINS *******************************************
+        // ==========================================================================================
+
+        jsonEaa0103.put("bc_cofins", (eaa0103.eaa0103total + jsonEaa0103.getBigDecimal_Zero("seguro") + jsonEaa0103.getBigDecimal_Zero("outras_despesas")));
+        jsonEaa0103.put("bc_cofins", jsonEaa0103.getBigDecimal_Zero("bc_pis").round(2));
+
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_cofins") == 0) {
+            jsonEaa0103.put("aliq_cofins", jsonAbm1001_UF_Item.getBigDecimal_Zero("aliq_cofins"));
+        }
+
+        if (jsonEaa0103.getBigDecimal_Zero("aliq_cofins") < 0) {
+            jsonEaa0103.put("bc_cofins", new BigDecimal(0));
+            jsonEaa0103.put("cofins", new BigDecimal(0));
+
+        } else {
+            jsonEaa0103.put("cofins", (jsonEaa0103.getBigDecimal_Zero("bc_cofins") * jsonEaa0103.getBigDecimal_Zero("aliq_cofins")) / 100);
+            jsonEaa0103.put("cofins", jsonEaa0103.getBigDecimal_Zero("cofins").round(2));
+        }
+    }
+
 
     private String buscarCstICMS() {
         // Busca primeiramente o CST de ICMS no cadastro do PCD, caso não econcontrado, busca no cadastro do item
