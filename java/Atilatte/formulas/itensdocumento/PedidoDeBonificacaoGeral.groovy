@@ -1,5 +1,6 @@
-package Atilatte.formulas.itensdocumento;
+package Atilatte.formulas.itensdocumento
 
+import br.com.multiorm.ColumnType;
 import br.com.multiorm.Query
 import sam.model.entities.ab.Abm1002
 
@@ -723,7 +724,7 @@ public class PedidoDeBonificacaoGeral extends FormulaBase {
                 jsonEaa0103.put("ipi_outras", eaa0103.eaa0103totDoc);
 
                 //Valor do Financeiro
-                eaa0103.eaa0103totFinanc = eaa0103.eaa0103totDoc;
+                //eaa0103.eaa0103totFinanc = eaa0103.eaa0103totDoc;
 
                 //Calculo de base de calculo comissão com desconto condicional
 
@@ -1167,7 +1168,7 @@ public class PedidoDeBonificacaoGeral extends FormulaBase {
                 jsonEaa0103.put("ipi_outras", eaa0103.eaa0103totDoc);
 
                 //Valor do Financeiro
-                eaa0103.eaa0103totFinanc = eaa0103.eaa0103totDoc;
+                //eaa0103.eaa0103totFinanc = eaa0103.eaa0103totDoc;
 
                 //Calculo de base de calculo comissão com desconto condicional
 
@@ -1509,7 +1510,7 @@ public class PedidoDeBonificacaoGeral extends FormulaBase {
                 jsonEaa0103.put("soma_nfe", 1);
 
                 //Verifica se o PCD gera financeiro e cria valor no campo Total Financ.
-                eaa0103.eaa0103totFinanc = eaa0103.eaa0103totDoc
+                //eaa0103.eaa0103totFinanc = eaa0103.eaa0103totDoc
 
                 //Calculo de Frete
                 if (eaa0102.eaa0102despacho != null) {
@@ -2069,29 +2070,31 @@ public class PedidoDeBonificacaoGeral extends FormulaBase {
         }
     }
     private void preencherCBenefItem(String grupo){
-        if(eaa0103.eaa0103cstIcms.aaj10codigo == "000" || eaa0103.eaa0103cstIcms.aaj10codigo == "010" || eaa0103.eaa0103cstIcms == null) eaa0103.eaa0103codBenef == null;
+        Aaj10 aaj10 = getSession().createCriteria(Aaj10.class).addWhere(Criterions.eq("aaj10id", eaa0103.eaa0103cstIcms.aaj10id)).get(ColumnType.ENTITY);
+
+        if(aaj10.aaj10codigo == "000" || aaj10.aaj10codigo == "010" || aaj10 == null) eaa0103.eaa0103codBenef == null;
 
         if(jsonAbm1002_Municipio_Item != null && jsonAbm1002_Municipio_Item.getString("cod_benef_fiscal") != null){
             eaa0103.eaa0103codBenef = jsonAbm1002_Municipio_Item.getString("cod_benef_fiscal");
         } else {
             if(grupo == "LEITE"){
-                if(eaa0103.eaa0103cstIcms.aaj10codigo == "051"){
+                if(aaj10.aaj10codigo == "051"){
                     eaa0103.eaa0103codBenef = "SP053890";
-                }else if(eaa0103.eaa0103cstIcms.aaj10codigo == "040"){
+                }else if(aaj10.aaj10codigo == "040"){
                     eaa0103.eaa0103codBenef = "SP011030";
                 }
             }else if(grupo.contains("IOGURTE") || grupo.contains("BAUNILHA") ){
-                if(eaa0103.eaa0103cstIcms.aaj10codigo == "040"){
+                if(aaj10.aaj10codigo == "040"){
                     eaa0103.eaa0103codBenef = "SP010840"
-                }else if(eaa0103.eaa0103cstIcms.aaj10codigo == "070"){
+                }else if(aaj10.aaj10codigo == "070"){
                     eaa0103.eaa0103codBenef = "SP020390"
                 }
             }else{
-                if(eaa0103.eaa0103cstIcms.aaj10codigo == "040"){
+                if(aaj10.aaj10codigo == "040"){
                     eaa0103.eaa0103codBenef = "SP010840";
-                }else if(eaa0103.eaa0103cstIcms.aaj10codigo == "020"){
+                }else if(aaj10.aaj10codigo == "020"){
                     eaa0103.eaa0103codBenef = "SP020390"
-                }else if(eaa0103.eaa0103cstIcms.aaj10codigo == "070"){
+                }else if(aaj10.aaj10codigo == "070"){
                     eaa0103.eaa0103codBenef = "SP020390"
                 }
             }
