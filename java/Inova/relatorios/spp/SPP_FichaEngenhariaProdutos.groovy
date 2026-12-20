@@ -12,6 +12,12 @@ import br.com.multitec.utils.collections.TableMap;
 import sam.server.samdev.relatorio.TableMapDataSource
 
 public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
+    // Composição a abrir para um produto (P): a informada no componente; sem ela, a fórmula 1 (abp20bomcodigo = '1') ativa do produto
+    private static final String SQL_COMPOSICAO_ABRIR =
+            " CASE WHEN abm01tipo = 1 THEN COALESCE(abp20011composicao, " +
+            "   (SELECT f1.abp20id FROM abp20 AS f1 WHERE f1.abp20item = abm01id AND f1.abp20bomcodigo = '1' AND f1.abp20di IS NULL ORDER BY f1.abp20id LIMIT 1)) " +
+            " END AS idComposicaoAbrir, ";
+
     @Override
     public String getNomeTarefa() {
         return "SPP - Ficha De Engenharia de Produtos";
@@ -46,75 +52,41 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
             return gerarXLSX("SPP_FichaEngenhariaProdutos_Excel",dados )
         }
 
+        // Importante: o TableMapDataSource lê cada sub-datasource em sequência e para na primeira linha com "key" diferente,
+        // por isso todas as listas abaixo são montadas agrupadas por composição, na mesma ordem de listComposicoes
         for(tmComposicao in listComposicoes ){
             Long idComposicao = tmComposicao.getLong("abp20id");
             tmComposicao.put("key",idComposicao);
             tmComposicao.put("quantidade",quantidade)
 
-            List<TableMap> processosComposicaoPrincipal = buscarProcessosComposicaoPrincipal(idComposicao);
             List<TableMap> recursos = buscarRecursos(idComposicao);
+            Map<String, TableMap> processosDaComposicao = new TreeMap<>(); // Todos os processos da estrutura (principal e subcomposições), por código
 
-            for(processoPrincipal in processosComposicaoPrincipal){
-                comporProcessos(processoPrincipal, listProcessos, idComposicao);
+            for(processoPrincipal in buscarProcessosComposicao(idComposicao)){
+                String codProcesso = processoPrincipal.getString("abp10codigo");
+                String processo = codProcesso + " " + processoPrincipal.getString("abp10descr");
+                processosDaComposicao.putIfAbsent(codProcesso, processoPrincipal);
 
-                Long idProcessoPrincipal = processoPrincipal.getLong("abp2001id")
-                List<TableMap> componentesPrincipais = buscarComponentesProcessoPrincipal(idProcessoPrincipal);
-
-                if(componentesPrincipais != null && componentesPrincipais.size() > 0){
-                    for(componentePrincipal in componentesPrincipais){
-                        Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
-                        String BOM = componentePrincipal.getString("abp20011composicao");
-                        Long idItem = componentePrincipal.getLong("abm01id");
-                        String codProcessoPrincippal = processoPrincipal.getString("abp10codigo");
-                        String descrProcessoPrincipal = processoPrincipal.getString("abp10descr");
-
-                        componentePrincipal.put("nivel", 0);
-                        componentePrincipal.put("processo", codProcessoPrincippal + "  " + descrProcessoPrincipal);
-                        componentePrincipal.put("key", idComposicao)
-
-                        processosComponentesGeral.add(componentePrincipal);
-
-                        if(tipoItem.equals(1) && BOM){
-                            List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(idItem);
-                            for(processoSecundario in processosComposicaoSecundario){
-                                comporProcessos(processoSecundario, listProcessos, idComposicao);
-                                Long idProcessoSecundario = processoSecundario.getLong("abp2001id");
-                                List<TableMap> componentesSecundarios = buscarComponentesProcessoSecundario(idProcessoSecundario);
-                                for(componenteSecundario in componentesSecundarios){
-                                    String codProcessoSecundario = processoSecundario.getString("abp10codigo");
-                                    String descrProcessoSecundario = processoSecundario.getString("abp10descr");
-
-                                    componenteSecundario.put("nivel", 1);
-                                    componenteSecundario.put("processo", codProcessoSecundario + "  " + descrProcessoSecundario);
-                                    componenteSecundario.put("key", idComposicao);
-
-                                    processosComponentesGeral.add(componenteSecundario)
-                                }
-                            }
-                        }
-                    }
+                for(componente in buscarComponentesProcesso(processoPrincipal.getLong("abp2001id"))){
+                    adicionarComponente(processosComponentesGeral, componente, 0, processo, idComposicao);
+                    explodirComposicao(componente, codProcesso, 1, processo, idComposicao, processosComponentesGeral, processosDaComposicao, [idComposicao] as Set);
                 }
             }
 
-            if(recursos != null && recursos.size() > 0){
-                for(recurso in recursos){
-                    recurso.put("key",idComposicao);
-                    tmRecurso.add(recurso)
+            for(processoEstrutura in processosDaComposicao.values()){
+                comporProcessos(processoEstrutura, listProcessos, idComposicao);
+            }
+
+            for(processo in listProcessos.findAll { it.getLong("key") == idComposicao }){
+                for(atividade in buscarAtividadesPorProcesso(processo.getLong("abp10id"))){
+                    atividade.put("key", idComposicao);
+                    listAtividades.add(atividade);
                 }
             }
 
-        }
-
-        listProcessos = listProcessos.unique(); // Remove registros duplicados
-
-        ordenar(listProcessos);
-
-        for(processo in listProcessos){
-            Long idProcesso = processo.getLong("abp10id")
-            List<TableMap> atividades = buscarAtividadesPorProcesso(idProcesso);
-            for(atividade in atividades){
-                atividade.put("key", processo.getLong("key"));
-                listAtividades.add(atividade);
+            for(recurso in recursos){
+                recurso.put("key",idComposicao);
+                tmRecurso.add(recurso)
             }
         }
 
@@ -142,8 +114,8 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
                 formulaIni != null && formulaFin == null ? " AND " + formulaNumerica + " >= :formulaIni " :
                         formulaIni == null && formulaFin != null ? " AND " + formulaNumerica + " <= :formulaFin " : "";
 
-        String sql = " SELECT abm01id,abm01codigo AS codProd, abm01na AS descrProd,umu.aam06codigo AS umu, umv.aam06codigo AS umv, abp20id,abp20bomcodigo AS formula,abp20bomdtcria AS dtFormula, "+
-                " abp20bomnumrev AS numRevisao, abp20bomdtrev AS dtRevisao, abp20det "+
+        String sql = " SELECT abm01id,abm01codigo AS codProd, abm01descr AS descrProd,umu.aam06codigo AS umu, umv.aam06codigo AS umv, abp20id,abp20bomcodigo AS formula,abp20bomdtcria AS dtFormula, "+
+                " abp20bomnumrev AS numRevisao, abp20bomdtrev AS dtRevisao, abp20di AS dtInativacao, abp20det "+
                 " FROM abp20 "+
                 " INNER JOIN abm01 ON abm01id = abp20item "+
                 " LEFT JOIN aam06 AS umu ON umu.aam06id = abm01umu " +
@@ -163,19 +135,75 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
         return getAcessoAoBanco().buscarListaDeTableMap(sql,parametroItens, parametroFormulaIni, parametroFormulaFin);
     }
 
+    private void adicionarComponente(List<TableMap> componentes, TableMap componente, Integer nivel, String processo, Long idComposicao){
+        componente.put("tipoLinha", "C");
+        componente.put("nivel", nivel);
+        componente.put("processo", processo); // Agrupamento do sub-relatório: sempre o processo da composição principal
+        componente.put("key", idComposicao);
+        componentes.add(componente);
+    }
+
+    // Abre a composição do produto (P) e, recursivamente, a dos produtos dentro dela (N = 1, 2, 3...), como no sistema antigo.
+    // Composição aberta: a informada no componente (abp20011composicao) ou, se não houver, a fórmula 1 do produto (ver buscarComponentesProcesso)
+    private void explodirComposicao(TableMap componentePai, String codProcessoPai, Integer nivel, String processo, Long idComposicao,
+                                    List<TableMap> componentes, Map<String, TableMap> processosDaComposicao, Set<Long> composicoesAbertas){
+        Long idSubComposicao = componentePai.getLong("idComposicaoAbrir");
+        if(idSubComposicao == null || composicoesAbertas.contains(idSubComposicao)) return; // Evita laço se a estrutura referenciar a si mesma
+
+        Set<Long> abertas = new HashSet<>(composicoesAbertas);
+        abertas.add(idSubComposicao);
+
+        boolean abriu = false;
+        for(processoSub in buscarProcessosComposicao(idSubComposicao)){
+            String codProcessoSub = processoSub.getString("abp10codigo");
+            processosDaComposicao.putIfAbsent(codProcessoSub, processoSub);
+
+            List<TableMap> componentesSub = buscarComponentesProcesso(processoSub.getLong("abp2001id"));
+            if(componentesSub.isEmpty()) continue;
+
+            // Cabeçalho do processo da subcomposição só quando é diferente do processo do produto que está sendo aberto
+            if(codProcessoSub != codProcessoPai){
+                TableMap cabecalho = new TableMap();
+                cabecalho.put("tipoLinha", "H");
+                cabecalho.put("nivel", nivel);
+                cabecalho.put("descrLinha", codProcessoSub + " " + processoSub.getString("abp10descr"));
+                cabecalho.put("processo", processo);
+                cabecalho.put("key", idComposicao);
+                componentes.add(cabecalho);
+            }
+
+            for(componenteSub in componentesSub){
+                adicionarComponente(componentes, componenteSub, nivel, processo, idComposicao);
+                explodirComposicao(componenteSub, codProcessoSub, nivel + 1, processo, idComposicao, componentes, processosDaComposicao, abertas);
+            }
+            abriu = true;
+        }
+
+        if(abriu){
+            // Linha em branco ao fim de cada subcomposição aberta
+            TableMap espaco = new TableMap();
+            espaco.put("tipoLinha", "S");
+            espaco.put("processo", processo);
+            espaco.put("key", idComposicao);
+            componentes.add(espaco);
+        }
+    }
+
     private void comporProcessos(TableMap processoComposicao, List<TableMap> listProcessos, Long idComposicao){
         TableMap processo = new TableMap();
         processo.put("abp10id", processoComposicao.getLong("abp10id"));
         processo.put("abp10codigo", processoComposicao.getString("abp10codigo"));
         processo.put("abp10descr", processoComposicao.getString("abp10descr"));
+        processo.put("centroCusto", processoComposicao.getString("abb11codigo"));
         processo.put("key", idComposicao);
         listProcessos.add(processo);
     }
 
-    private List<TableMap> buscarProcessosComposicaoPrincipal(Long idComposicao){
-        String sql = " SELECT abp2001id, abp10id, abp10codigo, abp10descr "+
+    private List<TableMap> buscarProcessosComposicao(Long idComposicao){
+        String sql = " SELECT abp2001id, abp2001seq, abp10id, abp10codigo, abp10descr, abb11codigo "+
                 " FROM abp2001  "+
                 " INNER JOIN abp10 on abp10id = abp2001proc  "+
+                " LEFT JOIN abb11 ON abb11id = abp10depto "+
                 " WHERE abp2001comp = :idComposicao " +
                 " ORDER BY abp2001seq ";
 
@@ -185,23 +213,10 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
 
     }
 
-    private List<TableMap> buscarProcessosComposicaoSecundario(Long idProduto){
-        String sql = " SELECT abp2001id, abp10id, abp10codigo, abp10descr "+
-                " FROM abp20 "+
-                " INNER JOIN abp2001 ON abp2001comp = abp20id "+
-                " INNER JOIN abp10 on abp10id = abp2001proc  "+
-                " WHERE abp20item = :idProduto " +
-                " AND abp20di IS NULL "+
-                " ORDER BY abp2001seq ";
-
-        Parametro p1 = Parametro.criar("idProduto",idProduto);
-
-        return getAcessoAoBanco().buscarListaDeTableMap(sql,p1);
-
-    }
-    private buscarComponentesProcessoPrincipal(Long idProcesso){
-        String sql = " SELECT abm01tipo, abm01id, abm01codigo, abm01na, abp20011composicao, " +
-                " aam06codigo,abp20011perda as perda,abp20011qt, abp20011det, "+
+    private List<TableMap> buscarComponentesProcesso(Long idProcesso){
+        String sql = " SELECT abp20011id, abm01tipo, abm01id, abm01codigo, abm01na, abp20011composicao, " +
+                SQL_COMPOSICAO_ABRIR +
+                " aam06codigo, abp20011qt, abp20011det, "+
                 " CASE WHEN abm01tipo = 0 THEN 'M' " +
                 " WHEN abm01tipo = 1 THEN 'P' " +
                 " WHEN abm01tipo = 2 THEN 'Merc' " +
@@ -216,26 +231,9 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql,p1);
     }
-    private List<TableMap> buscarComponentesProcessoSecundario(Long idProcesso){
-        String sql = "SELECT abm01codigo, abm01na, " +
-                " CASE WHEN abm01tipo = 0 THEN 'M'" +
-                " WHEN abm01tipo = 1 THEN 'P'" +
-                " WHEN abm01tipo = 2 THEN 'Merc' ELSE 'Serv' END AS tipoItem, " +
-                " aam06codigo, abp20011qt, abp20011det " +
-                " FROM abp20011 " +
-                " INNER JOIN abm01 ON abm01id = abp20011item " +
-                " LEFT JOIN aam06 on aam06id = abm01umu "+
-                " INNER JOIN abp2001 ON abp2001id = abp20011proc "+
-                " INNER JOIN abp20 ON abp20id = abp2001comp "+
-                " WHERE abp20011proc = :idProcesso " +
-                " AND abp20di IS NULL " +
-                " ORDER BY abp20011seq";
-
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idProcesso", idProcesso))
-    }
 
     private buscarAtividadesPorProcesso(Long idProcesso ){
-        String sql = " SELECT abp1001seq, abp01codigo, abp01descr, abp10codigo, abp10descr, abp1001minativ AS tempo, abp1001minsetup AS tempoSetup "+
+        String sql = " SELECT abp1001seq, abp1001seqant, abp01codigo, abp01descr, abp10codigo, abp10descr, abp1001minativ AS tempo, abp1001minsetup AS tempoSetup "+
                 " FROM abp10 "+
                 " INNER JOIN abp1001 ON abp1001proc = abp10id "+
                 " INNER JOIN abp01 ON abp01id = abp1001ativ "+
@@ -269,31 +267,35 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
         for(tmComposicao in listComposicoes){
             Long idComposicao = tmComposicao.getLong("abp20id");
             String mpsComp = obterSiglaTipoItem(buscarTipoItem(tmComposicao.getLong("abm01id")));
-            List<TableMap> processosComposicaoPrincipal = buscarProcessosComposicaoPrincipal(idComposicao);
+            List<TableMap> processosComposicaoPrincipal = buscarProcessosComposicao(idComposicao);
 
             for(processoPrincipal in processosComposicaoPrincipal){
                 List<TableMap> componentesPrincipais = buscarComponentesProcessoExcel(processoPrincipal.getLong("abp2001id"));
 
                 for(componentePrincipal in componentesPrincipais){
                     adicionarRegistrosExcel(registros, tmComposicao, mpsComp, componentePrincipal, quantidade);
-
-                    Integer tipoItem = componentePrincipal.getInteger("abm01tipo");
-                    String BOM = componentePrincipal.getString("abp20011composicao");
-                    if(tipoItem == null || !tipoItem.equals(1) || !BOM) continue; // Mesma regra do PDF: só abre a composição do produto (P) com BOM informada
-
-                    List<TableMap> processosComposicaoSecundario = buscarProcessosComposicaoSecundario(componentePrincipal.getLong("abm01id"));
-                    for(processoSecundario in processosComposicaoSecundario){
-                        List<TableMap> componentesSecundarios = buscarComponentesProcessoExcel(processoSecundario.getLong("abp2001id"));
-
-                        for(componenteSecundario in componentesSecundarios){
-                            adicionarRegistrosExcel(registros, tmComposicao, mpsComp, componenteSecundario, quantidade);
-                        }
-                    }
+                    explodirComposicaoExcel(registros, tmComposicao, mpsComp, componentePrincipal, quantidade, [idComposicao] as Set);
                 }
             }
         }
 
         return registros;
+    }
+
+    // Mesma regra do PDF: abre recursivamente a composição de cada produto (P)
+    private void explodirComposicaoExcel(List<TableMap> registros, TableMap composicao, String mpsComp, TableMap componentePai, Integer quantidade, Set<Long> composicoesAbertas){
+        Long idSubComposicao = componentePai.getLong("idComposicaoAbrir");
+        if(idSubComposicao == null || composicoesAbertas.contains(idSubComposicao)) return;
+
+        Set<Long> abertas = new HashSet<>(composicoesAbertas);
+        abertas.add(idSubComposicao);
+
+        for(processoSub in buscarProcessosComposicao(idSubComposicao)){
+            for(componenteSub in buscarComponentesProcessoExcel(processoSub.getLong("abp2001id"))){
+                adicionarRegistrosExcel(registros, composicao, mpsComp, componenteSub, quantidade);
+                explodirComposicaoExcel(registros, composicao, mpsComp, componenteSub, quantidade, abertas);
+            }
+        }
     }
 
     private void adicionarRegistrosExcel(List<TableMap> registros, TableMap composicao, String mpsComp, TableMap componente, Integer quantidade){
@@ -329,7 +331,8 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
     }
 
     private List<TableMap> buscarComponentesProcessoExcel(Long idProcesso){
-        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011seq AS seq, abp20011composicao "+
+        String sql = " SELECT abm01id, abm01tipo, abm01codigo, abm01na, abp10codigo, abp10descr, aam06codigo, abp20011perda AS perda, abp20011qt AS qtd, abp20011seq AS seq, " +
+                SQL_COMPOSICAO_ABRIR + " abp20011composicao "+
                 " FROM abp20011 "+
                 " INNER JOIN abp2001 ON abp2001id = abp20011proc "+
                 " INNER JOIN abp10 ON abp10id = abp2001proc "+
@@ -388,13 +391,5 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
                 return ", CAST(confComponente.abm0101json ->> 'ultimo_preco' AS NUMERIC(18,2)) AS valorItem ";
                 break;
         }
-    }
-    private ordenar(List<TableMap> dados) {
-        Collections.sort(dados, new Comparator<TableMap>() {
-            @Override
-            public int compare(TableMap  dado1, TableMap  dado2) {
-                return dado1.getString("abp10codigo").compareTo(dado2.getString("abp10codigo"))
-            }
-        });
     }
 }
