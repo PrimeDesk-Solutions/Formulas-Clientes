@@ -101,7 +101,7 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
         params.put("totalizar5", totalizar5);
         params.put("totalizar6", totalizar6);
 
-        List<TableMap> dados = buscarItensDoc(idsEntidades, idsTipoDoc, dataEmissao, dataEntSai, numeroInicial, numeroFinal, resumoOperacao, idsItens, idsPcd, mps, criterios);
+        List<TableMap> dados = buscarItensDoc(idsEntidades, idsTipoDoc, dataEmissao, dataEntSai, numeroInicial, numeroFinal, resumoOperacao, idsItens, idsPcd, mps, criterios, empresa.getAac10id());
 
         if (dados.size() == 0) interromper("Não foram encontrados dados com os filtros selecionados.");
 
@@ -201,7 +201,7 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
     }
 
     private List<TableMap> buscarItensDoc(List<Long> idsEntidades, List<Long> idsTipoDoc, LocalDate[] dataEmissao, LocalDate[] dataEntSai, Integer numeroInicial, Integer numeroFinal,
-                                          Integer resumoOperacao, List<Long> idsItens, List<Long> pcds, List<Integer> mps, List<Long> criterios) {
+                                          Integer resumoOperacao, List<Long> idsItens, List<Long> pcds, List<Integer> mps, List<Long> criterios, Long idEmpresa) {
 
         boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
 
@@ -216,6 +216,7 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
         String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
         String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
         String whereCriterios = criterios != null && criterios.size() > 0 ? "AND abm0102criterio IN (:criterios) " : "";
+        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
 
         Parametro parametroNumIni = numeroInicial != null ? Parametro.criar("numeroInicial", numeroInicial) : null;
         Parametro parametroNumFim = numeroFinal != null ? Parametro.criar("numeroFinal", numeroFinal) : null;
@@ -229,6 +230,7 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
         Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idTipoDocumento", idsTipoDoc) : null;
         Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
         Parametro parametroCriterios = criterios != null && criterios.size() > 0 ? Parametro.criar("criterios", criterios) : null;
+        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
 
         String sql = "SELECT DISTINCT abm01id, abm01tipo, abm01codigo, abm01descr, aam06codigo, eaa0103qtuso, " +
                 "eaa0103qtcoml, eaa0103unit, eaa0103total, eaa0103totdoc, eaa0103totfinanc, eaa0103id, eaa0103json, eaa01id " +
@@ -242,6 +244,7 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
                 "WHERE eaa01clasdoc = 1 " +
                 "AND eaa01cancdata IS NULL " +
                 "AND eaa01nfestat <> 5 " +
+                whereEmpresa +
                 whereNumIni +
                 whereNumFim +
                 whereEsData +
@@ -255,7 +258,7 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
                 whereCriterios +
                 "ORDER BY abm01codigo, abm01tipo";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFim, parametroEsDataIni, parametroEsDataFim, parametroEmissaoDataIni, parametroEmissaoDataFim, parametroPcd, parametroItens, parametroEntidade, parametroTipoDoc, parametroMps, parametroCriterios);
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroNumIni, parametroNumFim, parametroEsDataIni, parametroEsDataFim, parametroEmissaoDataIni, parametroEmissaoDataFim, parametroPcd, parametroItens, parametroEntidade, parametroTipoDoc, parametroMps, parametroCriterios);
     }
 
     private void somarValores(TableMap valoresDocumento, TableMap valoresTotais, Map<String, String> campos) {
