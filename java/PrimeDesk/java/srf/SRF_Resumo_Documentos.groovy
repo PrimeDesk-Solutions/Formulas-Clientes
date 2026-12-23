@@ -115,7 +115,7 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
 
         if (dados.size() == 0) interromper("Não foram encontrados dados com os filtros selecionados.");
 
-        List<Long> idsItensDoc = obterIdsItensDoc(numDocIni, numDocFin, idsTipoDoc, idsPcd, resumoOperacao, dtEmissao, dtEntradaSaida, idsEntidades, dtNascimento, idsEstados, idsMunicipios, idsTransportadora, idsItens, idEmpresa, mps);
+        List<Long> idsItensDoc = new ArrayList<>();
         List<TableMap> dadosRelatorio = new ArrayList();
         List<TableMap> listDevolucoesGeral = new ArrayList();
         List<TableMap> listDevolucoesAjustado = new ArrayList<>();
@@ -128,6 +128,11 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
 
         // Agrupa as devoluções
         if (devolucoes) {
+            for (dado in dados) {
+                Long idItemDoc = dado.getLong("eaa0103id");
+                idsItensDoc.add(idItemDoc);
+            }
+
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
@@ -276,7 +281,7 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
         String whereDtNasc = dtNascIni != null && dtNascFin != null ? "AND ent.abe01dtnasc BETWEEN :dtNascIni AND :dtNascFin " : "";
         String whereEstados = idsEstados != null && idsEstados.size() > 0 ? "AND aag02id IN (:idsEstados) " : "";
         String whereMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? "AND aag0201id IN (:idsMunicipios) " : "";
-        String whereTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? "AND eaa0102redespacho IN (:idsTransportadora) " : "";
+        String whereTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? "AND eaa0102despacho IN (:idsTransportadora) " : "";
         String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
@@ -352,107 +357,6 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
                 orderBy;
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade, parametroDtNascIni,
-                parametroDtNascFin, parametroEstados, parametroMunicipios, parametroTransportadora, parametroItens, parametroEmpresa, parametroMps);
-    }
-
-    private List<Long> obterIdsItensDoc(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, LocalDate[] dtNascimento, List<Long> idsEstados,
-                                        List<Long> idsMunicipios, List<Long> idsTransportadora, List<Long> idsItens, Long idEmpresa, List<Integer> mps) {
-
-        // Data Emissão
-        LocalDate dtEmissIni = null;
-        LocalDate dtEmissFin = null;
-        if (dtEmissao != null) {
-            dtEmissIni = dtEmissao[0];
-            dtEmissFin = dtEmissao[1];
-        }
-
-        // Data Entrada/Saída
-        LocalDate dtEntradaSaidaIni = null;
-        LocalDate dtEntradaSaidaFin = null;
-        if (dtEntradaSaida != null) {
-            dtEntradaSaidaIni = dtEntradaSaida[0];
-            dtEntradaSaidaFin = dtEntradaSaida[1];
-        }
-
-        // Data Nascimento
-        LocalDate dtNascIni = null;
-        LocalDate dtNascFin = null;
-        if (dtNascimento != null) {
-            dtNascIni = dtNascimento[0];
-            dtNascFin = dtNascimento[1];
-        }
-
-        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
-
-        String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
-        String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
-        String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
-        String wherePcd = idsPcd != null && idsPcd.size() > 0 ? "AND abd01id IN (:idsPcd) " : "";
-        String whereDtEmissao = dtEmissIni != null && dtEmissFin != null ? "AND abb01data BETWEEN :dtEmissIni AND :dtEmissFin " : "";
-        String whereDtEntradaSaida = dtEntradaSaidaIni != null && dtEntradaSaidaFin != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
-        String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
-        String whereDtNasc = dtNascIni != null && dtNascFin != null ? "AND ent.abe01dtnasc BETWEEN :dtNascIni AND :dtNascFin " : "";
-        String whereEstados = idsEstados != null && idsEstados.size() > 0 ? "AND aag02id IN (:idsEstados) " : "";
-        String whereMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? "AND aag0201id IN (:idsMunicipios) " : "";
-        String whereTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? "AND eaa0102redespacho IN (:idsTransportadora) " : "";
-        String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
-        String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
-        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
-
-        Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
-        Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
-        Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idsTipoDoc", idsTipoDoc) : null;
-        Parametro parametroPcd = idsPcd != null && idsPcd.size() > 0 ? Parametro.criar("idsPcd", idsPcd) : null;
-        Parametro parametroDtEmissaoIni = dtEmissao != null && dtEmissao.size() > 0 ? Parametro.criar("dtEmissIni", dtEmissao[0]) : null;
-        Parametro parametroDtEmissaoFin = dtEmissao != null && dtEmissao.size() > 0 ? Parametro.criar("dtEmissFin", dtEmissao[1]) : null;
-        Parametro parametroDtEntradaSaidaIni = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaIni", dtEntradaSaida[0]) : null;
-        Parametro parametroDtEntradaSaidaFin = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaFin", dtEntradaSaida[1]) : null;
-        Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
-        Parametro parametroDtNascIni = dtNascimento != null && dtNascimento.size() > 0 ? Parametro.criar("dtNascIni", dtNascimento[0]) : null;
-        Parametro parametroDtNascFin = dtNascimento != null && dtNascimento.size() > 0 ? Parametro.criar("dtNascFin", dtNascimento[1]) : null;
-        Parametro parametroEstados = idsEstados != null && idsEstados.size() > 0 ? Parametro.criar("idsEstados", idsEstados) : null;
-        Parametro parametroMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? Parametro.criar("idsMunicipios", idsMunicipios) : null;
-        Parametro parametroTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? Parametro.criar("idsTransportadora", idsTransportadora) : null;
-        Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens", idsItens) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
-        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
-
-        String sql = "SELECT eaa0103id " +
-                "FROM eaa01 " +
-                "INNER JOIN abb01 ON abb01id = eaa01central " +
-                "INNER JOIN abe01 AS ent ON ent.abe01id = abb01ent " +
-                "INNER JOIN abe0101 ON abe0101ent = ent.abe01id AND abe0101principal = 1 " +
-                "INNER JOIN aah01 ON aah01id = abb01tipo " +
-                "INNER JOIN abd01 ON abd01id = eaa01pcd " +
-                "LEFT JOIN abb10 ON abb10id = abd01opercod " +
-                "LEFT JOIN aag0201 ON aag0201id = abe0101municipio " +
-                "LEFT JOIN aag02 ON aag02id = aag0201uf " +
-                "INNER JOIN eaa0102 ON eaa0102doc = eaa01id " +
-                "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
-                "INNER JOIN abm01 ON abm01id = eaa0103item " +
-                "LEFT JOIN aam06 ON aam06id = abm01umu " +
-                "LEFT JOIN abe01 AS transp ON transp.abe01id = eaa0102despacho " +
-                "WHERE eaa01clasdoc = 1 " +
-                "AND eaa01cancdata IS NULL " +
-                "AND eaa01nfestat <> 5 " +
-                whereNumIni +
-                whereNumFin +
-                whereTipoDoc +
-                wherePcd +
-                whereDtEmissao +
-                whereDtEntradaSaida +
-                whereEntidade +
-                whereDtNasc +
-                whereEstados +
-                whereMunicipios +
-                whereTransportadora +
-                whereMovimento +
-                whereItens +
-                whereEmpresa +
-                whereMps;
-
-        return getAcessoAoBanco().obterListaDeLong(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade, parametroDtNascIni,
                 parametroDtNascFin, parametroEstados, parametroMunicipios, parametroTransportadora, parametroItens, parametroEmpresa, parametroMps);
     }
 

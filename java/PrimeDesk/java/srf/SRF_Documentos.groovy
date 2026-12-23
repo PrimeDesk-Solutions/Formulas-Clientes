@@ -92,7 +92,7 @@ class SRF_Documentos extends RelatorioBase {
 
         if (dados.size() == 0) interromper("Não foram encontrados dados com os filtros selecionados.");
 
-        List<Long> idsItensDoc = obterIdsItensDoc(idEntidade, idTipoDocumento, dataEmissao, dataEntSai, numeroInicial, numeroFinal, resumoOperacao, criteriosPcd, estados, municipios);
+        List<Long> idsItensDoc = new ArrayList<>();
         List<TableMap> dadosRelatorio = new ArrayList();
         List<TableMap> listDevolucoesGeral = new ArrayList();
         List<TableMap> listDevolucoesAjustado = new ArrayList<>();
@@ -105,6 +105,11 @@ class SRF_Documentos extends RelatorioBase {
 
         // Agrupa as devoluções
         if (devolucoes) {
+            for (dado in dados) {
+                Long idItemDoc = dado.getLong("eaa0103id");
+                idsItensDoc.add(idItemDoc);
+            }
+
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
@@ -250,62 +255,6 @@ class SRF_Documentos extends RelatorioBase {
         }
 
         return dadosRelatorio;
-    }
-
-    private List<Long> obterIdsItensDoc(List<Long> idEntidade, List<Long> idTipoDocumento, LocalDate[] dataEmissao, LocalDate[] dataEntSai, Integer numeroInicial,
-                                        Integer numeroFinal, Integer resumoOperacao, List<Long> pcd, List<Long> estados, List<Long> municipios) {
-
-        def whereData = montarWhereData(dataEmissao, dataEntSai);
-
-        def whereResumoOperacao = null;
-        if (resumoOperacao.equals(0)) {
-            whereResumoOperacao = " AND eaa01esmov = " + Eaa01.ESMOV_ENTRADA + " ";
-        } else {
-            whereResumoOperacao = " AND eaa01esmov = " + Eaa01.ESMOV_SAIDA + " ";
-        }
-
-        def whereNumero = numeroInicial != null && numeroFinal != null ? " AND abb01num >= '" + numeroInicial + "' AND abb01num <= '" + numeroFinal + "' " : "";
-        def whereTipoDocumento = idTipoDocumento != null && idTipoDocumento.size() > 0 ? " AND aah01id IN (:idTipoDocumento) " : "";
-        def whereIdEntidade = idEntidade != null && idEntidade.size() > 0 ? " AND abe01id IN (:idEntidade) " : "";
-        def whereCriterioPcd = pcd != null && pcd.size() > 0 ? " AND eaa01.eaa01pcd IN (:pcd) " : "";
-        def whereEstados = estados != null && estados.size() > 0 ? " AND aag02id IN (:estados) " : "";
-        def whereMunicipios = municipios != null && municipios.size() > 0 ? " AND aag0201id IN (:municipios) " : "";
-        def whereEmpresa = " AND eaa01gc = :idEmpresa ";
-
-        def parametroEntidade = idEntidade != null && idEntidade.size() > 0 ? criarParametroSql("idEntidade", idEntidade) : null;
-        def parametroTipoDocumento = idTipoDocumento != null && idTipoDocumento.size() > 0 ? criarParametroSql("idTipoDocumento", idTipoDocumento) : null;
-        def parametroCriteriosPcd = pcd != null && pcd.size() > 0 ? criarParametroSql("pcd", pcd) : null;
-        def parametroEstados = estados != null && estados.size() > 0 ? Parametro.criar("estados", estados) : null;
-        def parametroMunicipios = municipios != null && municipios.size() > 0 ? Parametro.criar("municipios", municipios) : null;
-        def parametroEmpresa = Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
-
-        def sql = "SELECT DISTINCT eaa0103id " +
-                "FROM eaa0103 " +
-                "INNER JOIN eaa01 ON eaa01id = eaa0103doc " +
-                "INNER JOIN abd01 ON abd01id = eaa01pcd " +
-                "INNER JOIN abb01 ON abb01id = eaa01central " +
-                "INNER JOIN aah01 ON aah01id = abb01tipo " +
-                "INNER JOIN abe01 ON abe01id = abb01ent " +
-                "LEFT JOIN abe30 ON abe30id = eaa01cp " +
-                "LEFT JOIN abe40 ON abe40id = eaa01tp " +
-                "INNER JOIN abm01 ON abm01id = eaa0103item " +
-                "LEFT JOIN abe0101 ON abe0101ent = abe01id AND abe0101principal = 1 " +
-                "LEFT JOIN aag0201 ON aag0201id = abe0101municipio " +
-                "LEFT JOIN aag02 ON aag02id = aag0201uf " +
-                "WHERE eaa01clasdoc = " + Eaa01.CLASDOC_SRF + " " +
-                "AND eaa01cancdata IS NULL " +
-                "AND eaa01nfestat <> 5 " +
-                whereEmpresa +
-                whereNumero +
-                whereTipoDocumento +
-                whereIdEntidade +
-                whereData +
-                whereResumoOperacao +
-                whereCriterioPcd +
-                whereEstados +
-                whereMunicipios;
-
-        return getAcessoAoBanco().obterListaDeLong(sql, parametroEntidade, parametroTipoDocumento, parametroCriteriosPcd, parametroEstados, parametroMunicipios, parametroEmpresa);
     }
 
     private String montarWhereData(LocalDate[] dataEmissao, LocalDate[] dataEntSai) {

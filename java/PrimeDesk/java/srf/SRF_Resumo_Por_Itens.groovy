@@ -105,7 +105,7 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
 
         if (dados.size() == 0) interromper("Não foram encontrados dados com os filtros selecionados.");
 
-        List<Long> idsItensDoc = obterIdsItensDoc(idsEntidades, idsTipoDoc, dataEmissao, dataEntSai, numeroInicial, numeroFinal, resumoOperacao, idsItens, idsPcd, mps, criterios);
+        List<Long> idsItensDoc = new ArrayList<>();
 
         List<TableMap> dadosRelatorio = new ArrayList();
         List<TableMap> listDevolucoesGeral = new ArrayList();
@@ -119,6 +119,11 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
 
         // Agrupa as devoluções
         if (devolucoes) {
+            for (dado in dados) {
+                Long idItemDoc = dado.getLong("eaa0103id");
+                idsItensDoc.add(idItemDoc);
+            }
+
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
@@ -251,63 +256,6 @@ class SRF_Resumo_Por_Itens extends RelatorioBase {
                 "ORDER BY abm01codigo, abm01tipo";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFim, parametroEsDataIni, parametroEsDataFim, parametroEmissaoDataIni, parametroEmissaoDataFim, parametroPcd, parametroItens, parametroEntidade, parametroTipoDoc, parametroMps, parametroCriterios);
-    }
-
-    private List<Long> obterIdsItensDoc(List<Long> idsEntidades, List<Long> idsTipoDoc, LocalDate[] dataEmissao, LocalDate[] dataEntSai, Integer numeroInicial, Integer numeroFinal,
-                                        Integer resumoOperacao, List<Long> idsItens, List<Long> pcds, List<Integer> mps, List<Long> criterios) {
-
-        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
-
-        String whereNumIni = numeroInicial != null ? "AND abb01num >= :numeroInicial " : "";
-        String whereNumFim = numeroFinal != null ? "AND abb01num <= :numeroFinal " : "";
-        String whereEsData = dataEntSai != null && dataEntSai.size() > 1 ? "AND eaa01esdata BETWEEN :esDataIni AND :esDataFim " : "";
-        String whereEmissaoData = dataEmissao != null && dataEmissao.size() > 1 ? "AND abb01data BETWEEN :emissaoDataIni AND :emissaoDataFim " : "";
-        String wherePcd = pcds != null && pcds.size() > 0 ? "AND eaa01pcd IN (:pcds) " : "";
-        String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idItens) " : "";
-        String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND abe01id IN (:idEntidade) " : "";
-        String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND abb01tipo IN (:idTipoDocumento) " : "";
-        String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
-        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
-        String whereCriterios = criterios != null && criterios.size() > 0 ? "AND abm0102criterio IN (:criterios) " : "";
-
-        Parametro parametroNumIni = numeroInicial != null ? Parametro.criar("numeroInicial", numeroInicial) : null;
-        Parametro parametroNumFim = numeroFinal != null ? Parametro.criar("numeroFinal", numeroFinal) : null;
-        Parametro parametroEsDataIni = dataEntSai != null && dataEntSai.size() > 1 ? Parametro.criar("esDataIni", dataEntSai[0]) : null;
-        Parametro parametroEsDataFim = dataEntSai != null && dataEntSai.size() > 1 ? Parametro.criar("esDataFim", dataEntSai[1]) : null;
-        Parametro parametroEmissaoDataIni = dataEmissao != null && dataEmissao.size() > 1 ? Parametro.criar("emissaoDataIni", dataEmissao[0]) : null;
-        Parametro parametroEmissaoDataFim = dataEmissao != null && dataEmissao.size() > 1 ? Parametro.criar("emissaoDataFim", dataEmissao[1]) : null;
-        Parametro parametroPcd = pcds != null && pcds.size() > 0 ? Parametro.criar("pcds", pcds) : null;
-        Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idItens", idsItens) : null;
-        Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idEntidade", idsEntidades) : null;
-        Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idTipoDocumento", idsTipoDoc) : null;
-        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
-        Parametro parametroCriterios = criterios != null && criterios.size() > 0 ? Parametro.criar("criterios", criterios) : null;
-
-        String sql = "SELECT eaa0103id " +
-                "FROM eaa0103 " +
-                "INNER JOIN eaa01 ON eaa01id = eaa0103doc " +
-                "INNER JOIN abb01 ON abb01id = eaa01central " +
-                "INNER JOIN abm01 ON abm01id = eaa0103item " +
-                "LEFT JOIN aam06 ON aam06id = abm01umu " +
-                "LEFT JOIN abe01 ON abe01id = abb01ent " +
-                "LEFT JOIN abm0102 ON abm0102item = abm01id " +
-                "WHERE eaa01clasdoc = 1 " +
-                "AND eaa01cancdata IS NULL " +
-                "AND eaa01nfestat <> 5 " +
-                whereNumIni +
-                whereNumFim +
-                whereEsData +
-                whereEmissaoData +
-                wherePcd +
-                whereItens +
-                whereEntidade +
-                whereTipoDoc +
-                whereMovimento +
-                whereMps +
-                whereCriterios +
-                "ORDER BY abm01codigo, abm01tipo";
-
-        return getAcessoAoBanco().obterListaDeLong(sql, parametroNumIni, parametroNumFim, parametroEsDataIni, parametroEsDataFim, parametroEmissaoDataIni, parametroEmissaoDataFim, parametroPcd, parametroItens, parametroEntidade, parametroTipoDoc, parametroMps, parametroCriterios);
     }
 
     private void somarValores(TableMap valoresDocumento, TableMap valoresTotais, Map<String, String> campos) {

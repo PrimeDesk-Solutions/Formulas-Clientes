@@ -132,7 +132,7 @@ public class SRF_Resumo_Por_Representantes extends RelatorioBase {
 
         if (dados == null || dados.size() == 0) interromper("Não foram encontrados registros com os filtros informados.");
 
-        List<Long> idsItensDoc = obterIdsItensDoc(idsReps, numDocIni, numDocFin, idsTipoDoc, idsPcd, resumoOperacao, dtEmissao, dtEntradaSaida, idEmpresa);
+        List<Long> idsItensDoc = new ArrayList<>();
 
         List<TableMap> listDevolucoesGeral = new ArrayList();
         def idControleDevolucao = null;
@@ -142,6 +142,11 @@ public class SRF_Resumo_Por_Representantes extends RelatorioBase {
 
         // Agrupa as devoluções
         if (devolucoes) {
+            for (dado in dados) {
+                Long idItemDoc = dado.getLong("eaa0103id");
+                idsItensDoc.add(idItemDoc);
+            }
+
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
@@ -310,68 +315,6 @@ public class SRF_Resumo_Por_Representantes extends RelatorioBase {
                 "ORDER BY eaa01id";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumDocIni, parametroNumDocFin, parametroTipoDoc, parametroPcd, parametroDataEmissaoIni, parametroDataEmissaoFin,
-                parametroDataEntradaSaidaIni, parametroDataEntradaSaidaFin, parametroRepresentantes, parametroEmpresa);
-    }
-
-    private List<Long> obterIdsItensDoc(List<Long> idsReps, Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, Long idEmpresa) {
-        // Data Emissão
-        LocalDate dtEmissaoIni = null;
-        LocalDate dtEmissaoFin = null;
-        if (dtEmissao != null) {
-            dtEmissaoIni = dtEmissao[0];
-            dtEmissaoFin = dtEmissao[1];
-        }
-
-        // Data Entrada/Saída
-        LocalDate esDataIni = null;
-        LocalDate esDataFin = null;
-        if (dtEntradaSaida != null) {
-            esDataIni = dtEntradaSaida[0];
-            esDataFin = dtEntradaSaida[1];
-        }
-
-        List<Long> idsGc = obterGcPorEmpresa([idEmpresa], "Ea");
-
-        String whereNumDocIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
-        String whereNumDocFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
-        String whereMovimento = resumoOperacao == 0 ? "AND eaa01esmov = 0 " : "AND eaa01esmov = 1 ";
-        String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
-        String wherePcd = idsPcd != null && idsPcd.size() > 0 ? "AND eaa01pcd IN (:idsPcd) " : "";
-        String whereDataEmissao = dtEmissao != null ? "AND abb01data BETWEEN :dtEmissaoIni AND :dtEmissaoFin " : "";
-        String whereDataEntradaSaida = dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :esDataIni AND :esDataFin " : "";
-        String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND (eaa01rep0 IN (:idsReps) OR eaa01rep1 IN (:idsReps) OR eaa01rep2 IN (:idsReps) OR eaa01rep3 IN (:idsReps) OR eaa01rep4 IN (:idsReps)) " : "";
-        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
-
-        Parametro parametroNumDocIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
-        Parametro parametroNumDocFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
-        Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idsTipoDoc", idsTipoDoc) : null;
-        Parametro parametroPcd = idsPcd != null && idsPcd.size() > 0 ? Parametro.criar("idsPcd", idsPcd) : null;
-        Parametro parametroDataEmissaoIni = dtEmissao != null ? Parametro.criar("dtEmissaoIni", dtEmissaoIni) : null;
-        Parametro parametroDataEmissaoFin = dtEmissao != null ? Parametro.criar("dtEmissaoFin", dtEmissaoFin) : null;
-        Parametro parametroDataEntradaSaidaIni = dtEntradaSaida != null ? Parametro.criar("esDataIni", esDataIni) : null;
-        Parametro parametroDataEntradaSaidaFin = dtEntradaSaida != null ? Parametro.criar("esDataFin", esDataFin) : null;
-        Parametro parametroRepresentantes = idsReps != null && idsReps.size() > 0 ? Parametro.criar("idsReps", idsReps) : null;
-        Parametro parametroEmpresa = idsGc != null && idsGc.size() > 0 ? Parametro.criar("idsGc", idsGc) : null;
-
-        String sql = "SELECT DISTINCT eaa0103id " +
-                "FROM eaa01 " +
-                "INNER JOIN abb01 ON eaa01central = abb01id " +
-                "INNER JOIN aah01 ON abb01tipo = aah01id " +
-                "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
-                "WHERE eaa01clasdoc = " + Eaa01.CLASDOC_SRF + " " +
-                "AND eaa01cancdata IS NULL " +
-                "AND eaa01nfestat <> 5 " +
-                whereNumDocIni +
-                whereNumDocFin +
-                whereMovimento +
-                whereTipoDoc +
-                wherePcd +
-                whereDataEmissao +
-                whereDataEntradaSaida +
-                whereRepresentantes +
-                whereEmpresa;
-
-        return getAcessoAoBanco().obterListaDeLong(sql, parametroNumDocIni, parametroNumDocFin, parametroTipoDoc, parametroPcd, parametroDataEmissaoIni, parametroDataEmissaoFin,
                 parametroDataEntradaSaidaIni, parametroDataEntradaSaidaFin, parametroRepresentantes, parametroEmpresa);
     }
 
