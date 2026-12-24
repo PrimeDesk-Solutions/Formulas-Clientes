@@ -133,7 +133,7 @@
 					<textElement textAlignment="Right">
 						<font size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$V{tot_natureza}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$V{tot_departamento}]]></textFieldExpression>
 				</textField>
 				<line>
 					<reportElement x="377" y="1" width="177" height="1" uuid="b4ab0ccc-1560-4107-a5fb-a2cb4fc5087a"/>
