@@ -115,10 +115,13 @@ public class SRF_CurvaABCItens extends RelatorioBase {
 
         for (dado in dados) {
             numLinha++
-            valorAcum += dado.getBigDecimal_Zero("campo")
-            percentValor = (valorAcum / valorTotal) * 100
+            BigDecimal valor = dado.getBigDecimal_Zero("campo")
+            valorAcum += valor
 
-            percentAcum += percentValor
+            // Percentual da linha e percentual acumulado sobre o total geral
+            boolean temTotal = valorTotal != null && valorTotal.compareTo(BigDecimal.ZERO) != 0
+            percentValor = temTotal ? (valor * 100) / valorTotal : new BigDecimal(0)
+            percentAcum = temTotal ? (valorAcum * 100) / valorTotal : new BigDecimal(0)
 
             dado.put("percentValor", percentValor)
             dado.put("percentAcum", percentAcum)
@@ -214,7 +217,7 @@ public class SRF_CurvaABCItens extends RelatorioBase {
                 : ""
 
         String whereDataEntradaSaida = dtEntradaSaida != null
-                ? "AND abb01data BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
+                ? "AND eaa01esData BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
                 : ""
 
         String whereEntidades = idsEntidades != null && idsEntidades.size() > 0
@@ -227,7 +230,7 @@ public class SRF_CurvaABCItens extends RelatorioBase {
 
         String whereEmpresa = "AND eaa01gc = :empresa "
 
-        String whereMps = !mps.contains(-1)
+        String whereMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? "AND abm01tipo IN (:mps) "
                 : ""
 
@@ -278,43 +281,43 @@ public class SRF_CurvaABCItens extends RelatorioBase {
                 obterEmpresaAtiva().getAac10id()
         )
 
-        Parametro parametroMps = !mps.contains(-1)
+        Parametro parametroMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? Parametro.criar("mps", mps)
                 : null
 
         String whereCampoFiltro = campoLivre != null
-                ? "SUM(CAST(eaa01json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
+                ? "SUM(CAST(eaa0103json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
                 : "SUM(" + campoFixo + ") AS campo "
 
         String orderBy = campoLivre != null
-                ? "ORDER BY SUM(CAST(eaa01json ->> '" + campoLivre + "' AS NUMERIC(18,2))) DESC "
-                : "ORDER BY SUM(" + campoFixo + ") DESC "
+                ? "ORDER BY SUM(CAST(eaa0103json ->> '" + campoLivre + "' AS NUMERIC(18,2))) DESC NULLS LAST "
+                : "ORDER BY SUM(" + campoFixo + ") DESC NULLS LAST "
 
-        String sql = "SELECT ROW_NUMBER() OVER () AS numLinha, abm01codigo, abm01na, "
-        + whereCampoFiltro
-        + " FROM eaa01 "
-        + "INNER JOIN abb01 ON abb01id = eaa01central "
-        + "INNER JOIN abe01 ON abe01id = abb01ent "
-        + "INNER JOIN aah01 ON aah01id = abb01tipo "
-        + "INNER JOIN abd01 ON abd01id = eaa01pcd "
-        + "INNER JOIN eaa0103 ON eaa0103doc = eaa01id "
-        + "INNER JOIN abm01 ON abm01id = eaa0103item "
-        + "WHERE eaa01clasDoc = 1 "
-        + whereResumoOperacao
-        + whereClasDoc
-        + whereNumDocIni
-        + whereNumDocFin
-        + whereTipoDoc
-        + wherePcds
-        + whereDataEmissao
-        + whereDataEntradaSaida
-        + whereEntidades
-        + whereItens
-        + whereEmpresa
-        + whereMps
-        + whereCancData
-        + "GROUP BY abm01codigo, abm01na "
-        + orderBy
+        String sql = "SELECT ROW_NUMBER() OVER () AS numLinha, abm01codigo, abm01na, " +
+                whereCampoFiltro +
+                " FROM eaa01 " +
+                "INNER JOIN abb01 ON abb01id = eaa01central " +
+                "INNER JOIN abe01 ON abe01id = abb01ent " +
+                "INNER JOIN aah01 ON aah01id = abb01tipo " +
+                "INNER JOIN abd01 ON abd01id = eaa01pcd " +
+                "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
+                "INNER JOIN abm01 ON abm01id = eaa0103item " +
+                "WHERE eaa01clasDoc = 1 " +
+                whereResumoOperacao +
+                whereClasDoc +
+                whereNumDocIni +
+                whereNumDocFin +
+                whereTipoDoc +
+                wherePcds +
+                whereDataEmissao +
+                whereDataEntradaSaida +
+                whereEntidades +
+                whereItens +
+                whereEmpresa +
+                whereMps +
+                whereCancData +
+                "GROUP BY abm01codigo, abm01na " +
+                orderBy
 
         return getAcessoAoBanco().buscarListaDeTableMap(
                 sql,
@@ -374,7 +377,7 @@ public class SRF_CurvaABCItens extends RelatorioBase {
                 : ""
 
         String whereDataEntradaSaida = dtEntradaSaida != null
-                ? "AND abb01data BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
+                ? "AND eaa01esData BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
                 : ""
 
         String whereEntidades = idsEntidades != null && idsEntidades.size() > 0
@@ -387,7 +390,7 @@ public class SRF_CurvaABCItens extends RelatorioBase {
 
         String whereEmpresa = "AND eaa01gc = :empresa "
 
-        String whereMps = !mps.contains(-1)
+        String whereMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? "AND abm01tipo IN (:mps) "
                 : ""
 
@@ -438,36 +441,36 @@ public class SRF_CurvaABCItens extends RelatorioBase {
                 obterEmpresaAtiva().getAac10id()
         )
 
-        Parametro parametroMps = !mps.contains(-1)
+        Parametro parametroMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? Parametro.criar("mps", mps)
                 : null
 
         String whereCampoFiltro = campoLivre != null
-                ? "SUM(CAST(eaa01json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
+                ? "SUM(CAST(eaa0103json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
                 : "SUM(" + campoFixo + ") AS campo "
 
-        String sql = "SELECT " + whereCampoFiltro
-        + " FROM eaa01\n"
-        + "INNER JOIN abb01 ON abb01id = eaa01central "
-        + "INNER JOIN abe01 ON abe01id = abb01ent "
-        + "INNER JOIN aah01 ON aah01id = abb01tipo "
-        + "INNER JOIN abd01 ON abd01id = eaa01pcd "
-        + "INNER JOIN eaa0103 ON eaa0103doc = eaa01id "
-        + "INNER JOIN abm01 ON abm01id = eaa0103item "
-        + "WHERE eaa01clasDoc = 1 "
-        + whereResumoOperacao
-        + whereClasDoc
-        + whereNumDocIni
-        + whereNumDocFin
-        + whereTipoDoc
-        + wherePcds
-        + whereDataEmissao
-        + whereDataEntradaSaida
-        + whereEntidades
-        + whereItens
-        + whereEmpresa
-        + whereMps
-        + whereCancData
+        String sql = "SELECT " + whereCampoFiltro +
+                " FROM eaa01\n" +
+                "INNER JOIN abb01 ON abb01id = eaa01central " +
+                "INNER JOIN abe01 ON abe01id = abb01ent " +
+                "INNER JOIN aah01 ON aah01id = abb01tipo " +
+                "INNER JOIN abd01 ON abd01id = eaa01pcd " +
+                "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
+                "INNER JOIN abm01 ON abm01id = eaa0103item " +
+                "WHERE eaa01clasDoc = 1 " +
+                whereResumoOperacao +
+                whereClasDoc +
+                whereNumDocIni +
+                whereNumDocFin +
+                whereTipoDoc +
+                wherePcds +
+                whereDataEmissao +
+                whereDataEntradaSaida +
+                whereEntidades +
+                whereItens +
+                whereEmpresa +
+                whereMps +
+                whereCancData
 
         return getAcessoAoBanco().obterBigDecimal(
                 sql,

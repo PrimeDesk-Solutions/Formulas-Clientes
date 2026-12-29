@@ -21,12 +21,36 @@
 	<field name="valorDoc" class="java.math.BigDecimal"/>
 	<field name="valorPago" class="java.math.BigDecimal"/>
 	<field name="dab10historico" class="java.lang.String"/>
+	<variable name="totDocNatureza" class="java.math.BigDecimal" resetType="Group" resetGroup="NATUREZAS" calculation="Sum">
+		<variableExpression><![CDATA[$F{valorDoc}]]></variableExpression>
+	</variable>
 	<variable name="totDoc" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorDoc}]]></variableExpression>
 	</variable>
 	<variable name="totPago" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorPago}]]></variableExpression>
 	</variable>
+	<group name="NATUREZAS">
+		<groupExpression><![CDATA[$F{codNatureza}]]></groupExpression>
+		<groupFooter>
+			<band height="13">
+				<textField isBlankWhenNull="true">
+					<reportElement x="0" y="0" width="287" height="13" uuid="6b1d2063-8e1c-4b6f-a04b-1e7d602c3b01"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{codNatureza} == null ? "Total sem natureza" : "Total Natureza " + $F{codNatureza} + " - " + $F{nomeNatureza}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement x="1646" y="0" width="71" height="13" uuid="6b1d2063-8e1c-4b6f-a04b-1e7d602c3b02"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totDocNatureza}]]></textFieldExpression>
+				</textField>
+			</band>
+		</groupFooter>
+	</group>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -107,14 +131,14 @@
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<text><![CDATA[Vlr. Doc]]></text>
+				<text><![CDATA[Vlr. Pgto]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="1646" y="0" width="71" height="13" uuid="8e8aa1fe-7200-4e3c-bcaf-f0ec182067c0"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
-				<text><![CDATA[Vlr. Pgto]]></text>
+				<text><![CDATA[Vlr. Doc]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="1215" y="0" width="137" height="13" uuid="d72fe563-2ba7-4998-84fe-c404baf74998"/>
@@ -154,56 +178,56 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="339" y="0" width="75" height="13" uuid="073aa387-d956-4bf3-a9ea-28ba2bdc650e"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codCC}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="414" y="0" width="120" height="13" uuid="ca135820-8fc9-4240-97d7-0c47f8dc8def"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCC}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="96" height="13" uuid="fb92c6de-3e89-4560-a23e-e49d00e2cd3a"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codNatureza}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="96" y="0" width="191" height="13" uuid="1289bd8d-dd17-4568-af78-9011675b988f"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeNatureza}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1215" y="0" width="137" height="13" uuid="26bcb1c5-f390-4413-9ad0-72b05d070e27"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{naEnt}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="287" y="0" width="52" height="13" uuid="0c9986b3-59d5-41af-9d95-5385f03ae464"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{dtLancamento}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1352" y="0" width="53" height="13" uuid="3afe9f4f-cf45-4e24-8f56-4f6840fa10e4"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codTipoDoc}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1505" y="0" width="71" height="13" uuid="e10c18ea-758c-4d6b-ab87-8ac165074b6e"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -224,42 +248,42 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{quita}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1015" y="0" width="125" height="13" uuid="99547e7d-504c-4e6f-b3ea-d52738879f27"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{movimentacao}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="1646" y="0" width="71" height="13" uuid="c3849443-9ebc-4e5f-8bf1-702cf5cab1d8"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorDoc}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="1717" y="0" width="56" height="13" uuid="59b5deae-eb08-46d4-8247-06cf1f0d8278"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorPago}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1140" y="0" width="75" height="13" uuid="613a0f06-3e3e-4881-b5e6-7d26c7f48eb4"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1405" y="0" width="100" height="13" uuid="7f55c213-81fb-40ba-b9c0-170e4b41ed81"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{descrTipoDoc}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="534" y="0" width="481" height="13" uuid="8b8de1f9-352c-4df9-90aa-c4bd54e6c89e"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>

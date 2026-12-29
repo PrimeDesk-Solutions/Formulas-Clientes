@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SCV_Pedidos" language="groovy" pageWidth="1218" pageHeight="595" orientation="Landscape" columnWidth="1178" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d153533c-d360-429a-ad97-20c705da01d0">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SCV_Pedidos" language="groovy" pageWidth="1296" pageHeight="595" orientation="Landscape" columnWidth="1256" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d153533c-d360-429a-ad97-20c705da01d0">
 	<property name="ireport.zoom" value="1.5394743546921197"/>
-	<property name="ireport.x" value="471"/>
+	<property name="ireport.x" value="84"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="titulo" class="java.lang.String"/>
 	<parameter name="dataIni" class="java.lang.Object"/>
@@ -38,6 +38,7 @@
 	<field name="eaa0103total" class="java.math.BigDecimal"/>
 	<field name="mps" class="java.lang.String"/>
 	<field name="aah01codigo" class="java.lang.String"/>
+	<field name="saldo" class="java.math.BigDecimal"/>
 	<variable name="somaQtdComlDia" class="java.math.BigDecimal" resetType="Group" resetGroup="DATA_ENTREGA" calculation="Sum">
 		<variableExpression><![CDATA[$F{eaa0103qtcoml}]]></variableExpression>
 	</variable>
@@ -98,7 +99,7 @@
 				<textElement>
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
-				<text><![CDATA[TIPO]]></text>
+				<text><![CDATA[MPS]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="739" y="0" width="67" height="13" uuid="1e48cb85-1ae0-41f1-9ad7-36eb8e7856bb"/>
@@ -168,7 +169,7 @@
 				<textElement>
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
-				<text><![CDATA[MPS]]></text>
+				<text><![CDATA[TIPO]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="0" y="0" width="82" height="13" uuid="646d923c-0291-4d4d-98f3-60a0a63d1b25"/>
@@ -204,6 +205,13 @@
 					<font fontName="SansSerif" size="8"/>
 				</textElement>
 				<text><![CDATA[ENTIDADE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1178" y="0" width="78" height="13" uuid="20b6d6dd-19ae-4b23-bf47-d538bd00c897"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[SALDO]]></text>
 			</staticText>
 		</band>
 	</title>
@@ -330,6 +338,13 @@
 					<font fontName="SansSerif" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eaa0103dtentrega}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement x="1178" y="0" width="78" height="13" uuid="a9922380-4a01-46f8-b313-a5e8077d2180"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{saldo}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>

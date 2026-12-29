@@ -354,3 +354,4 @@ class SCF_NaturezasAgrupadas extends RelatorioBase {
 }
 //meta-sis-eyJkZXNjciI6IlNDRiAtIE5hdHVyZXphcyBBZ3J1cGFkYXMiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
 //meta-sis-eyJkZXNjciI6IlNDRiAtIE5hdHVyZXphcyBBZ3J1cGFkYXMiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
+//meta-sis-eyJkZXNjciI6IlNDRiAtIE5hdHVyZXphcyBBZ3J1cGFkYXMiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

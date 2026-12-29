@@ -111,6 +111,7 @@ public class SCF_Documentos extends RelatorioBase{
             return gerarPDF("SCF_Documentos_R1(PDF)", dados);
         }
         if (isAgrupamento == "D" && exportar == 1) {
+            params.put("TITULO_RELATORIO", "Documentos por Departamentos");
             return gerarXLSX("SCF_Documentos_R1(Excel)", dados);
         }
         if (isAgrupamento == "N" && exportar == 0) {
@@ -206,6 +207,8 @@ public class SCF_Documentos extends RelatorioBase{
         if(ordem == 3){
             if(agrup == "D" || agrup == "N" || agrup == "NE" || agrup == "DN"){
                 orderSeq = "daa01011.daa01011valor";
+            }else if(agrup == "DE"){
+                orderSeq = "COALESCE(daa0101.daa0101valor, daa01.daa01valor)";
             }else{
                 orderSeq = "daa01valor";
             }
@@ -219,7 +222,7 @@ public class SCF_Documentos extends RelatorioBase{
                                                 agrup == "V" ? "order by daa01.daa01dtVctoN ASC,daa01id, abb01.abb01parcela ASC, "  + orderSeq :
                                                         agrup == "R" ? "order by abe01Rep.abe01codigo ASC, "  + orderSeq :
                                                                 agrup == "NE" ? "order by abf10.abf10nome, abe01.abe01na , " + orderSeq :
-                                                                        agrup == "DE" ? "order by abb11.abb11codigo, abb11.abb11nome , " + orderSeq :
+                                                                        agrup == "DE" ? "order by abb11.abb11codigo, abb11.abb11nome, abe01.abe01na, abe01.abe01codigo, " + orderSeq :
                                                                                 agrup == "DN" ? "order by abb11.abb11codigo, abb11.abb11nome, abf10.abf10nome, abe01.abe01na,  " + orderSeq :
                                                                                         agrup == "P" ? "order by abf15.abf15codigo ASC, " + orderSeq : "";
 
@@ -299,9 +302,10 @@ public class SCF_Documentos extends RelatorioBase{
         String sql = " SELECT DISTINCT abb01serie, abe01.abe01nome, abb01parcela, abb01quita, daa01id,abe01.abe01codigo, abe01.abe01na, abb01.abb01num, abb01.abb01parcela, abb01.abb01data, " +
                 (agrup == "D" || agrup == "N" || agrup == "NE" || agrup == "DN" ? "abb11.abb11codigo, abb11.abb11nome, abf10.abf10codigo, abf10.abf10nome, " :
                         agrup == "DE" ? "abb11.abb11codigo, abb11.abb11nome, " :  "")+
-                "aah01.aah01codigo, aah01.aah01nome, abe01.abe01ni as cnpj, daa01.daa01dtBaixa AS dtBaixa,  "+
+                "aah01.aah01codigo, aah01.aah01nome, aah01.aah01na, abe01.abe01ni as cnpj, daa01.daa01dtBaixa AS dtBaixa,  "+
                 " daa01.daa01dtVctoN, daa01.daa01dtVctoR, daa01.daa01dtPgto, daa01.daa01dtBaixa,  "+
-                (agrup == "D" || agrup == "N" || agrup == "NE" || agrup == "DN" ? "daa01011.daa01011valor AS valor, " : "daa01valor AS valor, ")+
+                (agrup == "D" || agrup == "N" || agrup == "NE" || agrup == "DN" ? "daa01011.daa01011valor AS valor, " :
+                        agrup == "DE" ? "COALESCE(daa0101.daa0101valor, daa01.daa01valor) AS valor, " : "daa01valor AS valor, ")+
                 " aac10.aac10codigo as codemp, aac10.aac10na as nomeemp, abf15codigo, abf15nome, abf16codigo, abf16nome, " +
                 " abe01Rep.abe01codigo as repcodigo, abe01Rep.abe01na as repna, daa01previsao, daa01json, "+ campoJuros + campoJME +
                 " CASE WHEN daa01.daa01dtBaixa IS NULL THEN COALESCE(CAST(daa01json ->> 'desconto' as numeric(18,6)), 0.000000) ELSE COALESCE(CAST(daa01json ->> 'descontoq' as numeric(18,6)), 0.000000) END AS desconto, "+
@@ -359,7 +363,7 @@ public class SCF_Documentos extends RelatorioBase{
                 "Documentos Pagos";
                 break;
             case 4:
-                "Docmuentos a Receber e Recebidos";
+                "Documentos a Receber e Recebidos";
                 break;
             case 5:
                 "Documentos a Pagar e Pagos";
@@ -379,3 +383,4 @@ public class SCF_Documentos extends RelatorioBase{
 
     }
 }
+//meta-sis-eyJkZXNjciI6IlNDRiAtIERvY3VtZW50b3MiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

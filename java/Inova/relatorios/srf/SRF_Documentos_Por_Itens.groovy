@@ -199,6 +199,7 @@ public class SRF_Documentos_Por_Itens extends RelatorioBase {
             dtEntradaSaidaFin = dtEntradaSaida[1];
         }
 
+        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
         String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -209,7 +210,7 @@ public class SRF_Documentos_Por_Itens extends RelatorioBase {
         String whereES = resumoOperacao == 1 ? " AND  eaa01esMov = 1 " : " AND  eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
         String whereEmpresa = "AND  eaa01gc = :idEmpresa ";
-        String whereMps = mps != null && !mps.contains(-1) ? "AND abm01tipo IN (:mps) " : "";
+        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
@@ -222,11 +223,17 @@ public class SRF_Documentos_Por_Itens extends RelatorioBase {
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens", idsItens) : null;
         Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
-        Parametro parametroMps = mps != null && !mps.contains(-1) ? Parametro.criar("mps", mps) : null;
+        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
 
         String sql = "SELECT abm01tipo, abm01id, abm01codigo, abm01descr,abm01tipo,aah01codigo, abb01num as numNota, abb01data as dataNota, " +
                 "eaa01esdata AS esDataNota, eaa0103id, eaa01id AS eaa01id, eaa0103json, " +
                 "ent.abe01codigo AS codEnt, ent.abe01na AS naEnt, " +
+                // Subconsulta (e não JOIN) para o item não repetir quando atende mais de um pedido
+                "(SELECT MIN(abb01pedido.abb01num) FROM eaa01032 " +
+                "INNER JOIN eaa0103 AS eaa0103pedido ON eaa0103pedido.eaa0103id = eaa01032itemscv " +
+                "INNER JOIN eaa01 AS eaa01pedido ON eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc " +
+                "INNER JOIN abb01 AS abb01pedido ON abb01pedido.abb01id = eaa01pedido.eaa01central " +
+                "WHERE eaa01032itemsrf = eaa0103.eaa0103id) AS numPed, " +
                 "eaa0103qtuso,eaa0103qtcoml, eaa0103unit, eaa0103unit, eaa0103total, eaa0103totdoc, eaa0103totfinanc   " +
                 "FROM eaa01 " +
                 "INNER JOIN abb01 ON abb01id =  eaa01central " +

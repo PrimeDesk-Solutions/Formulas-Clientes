@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="RelatorioProducao" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="567" leftMargin="14" rightMargin="14" topMargin="14" bottomMargin="14" uuid="c070f052-8b7e-5f92-aa6b-8835cc60a6d8">
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.zoom" value="1.331000000000001"/>
+	<property name="ireport.x" value="27"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="LOGO" class="java.awt.Image" isForPrompting="false">
 		<parameterDescription><![CDATA[Logotipo (padrão: imagem embutida no próprio relatório)]]></parameterDescription>
@@ -10,7 +10,7 @@
 	<field name="baa01id" class="java.lang.Long"/>
 	<field name="bab01num" class="java.lang.String"/>
 	<field name="abm01codigo" class="java.lang.String"/>
-	<field name="abm01na" class="java.lang.String"/>
+	<field name="abm01descr" class="java.lang.String"/>
 	<field name="aah01codigo" class="java.lang.String"/>
 	<field name="versaoItem" class="java.lang.String"/>
 	<field name="nomeClienteOrdem" class="java.lang.String"/>
@@ -125,9 +125,9 @@
 						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{abm01na}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{abm01descr}]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement key="P2" mode="Opaque" x="426" y="16" width="23" height="23" forecolor="#000000" backcolor="#D9D9D9" uuid="bca5f248-60d8-4f0b-bb33-a87a5755c7b8"/>
@@ -216,7 +216,7 @@
 						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
-						<font fontName="Arial" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+						<font fontName="Arial" size="10.5" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{nomeClienteOrdem}]]></textFieldExpression>
 				</textField>
@@ -5397,9 +5397,7 @@
 					<text><![CDATA[DATA:]]></text>
 				</staticText>
 				<image scaleImage="RetainShape" hAlign="Center" vAlign="Middle">
-					<reportElement key="logo" x="39" y="9" width="52" height="55" uuid="fb494ee5-3a83-409a-bda5-1cd7e205061f">
-						<printWhenExpression><![CDATA[1 == 2]]></printWhenExpression>
-					</reportElement>
+					<reportElement key="logo" x="39" y="9" width="52" height="55" uuid="fb494ee5-3a83-409a-bda5-1cd7e205061f"/>
 					<imageExpression><![CDATA[$P{LOGO}]]></imageExpression>
 				</image>
 				<rectangle>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SPP_Calculos_Necessidades_MRP_PDF_S2" language="groovy" pageWidth="802" pageHeight="555" orientation="Landscape" columnWidth="802" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="8517a376-598b-466e-ade9-72f054b3bfdd">
 	<property name="ireport.zoom" value="1.7715610000000015"/>
-	<property name="ireport.x" value="306"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA["C:\\SAM-Servidor\\Formulas\\src\\main\\resources\\Inova\\relatorios\\spp\\"]]></defaultValueExpression>
@@ -29,6 +29,7 @@
 	<field name="qtdOrdem" class="java.math.BigDecimal"/>
 	<field name="chaveComponente" class="java.lang.String"/>
 	<field name="chkDetalhamentoOP" class="java.lang.Boolean"/>
+	<field name="numPlano" class="java.lang.Long"/>
 	<group name="COMPONENTES">
 		<groupExpression><![CDATA[$F{chaveComponente}]]></groupExpression>
 		<groupHeader>
@@ -41,14 +42,14 @@
 					<textFieldExpression><![CDATA[$F{mps}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement x="74" y="0" width="193" height="13" uuid="7e1fa196-c516-4ce8-82ca-2bb0842b04c1"/>
+					<reportElement x="82" y="0" width="185" height="13" uuid="7e1fa196-c516-4ce8-82ca-2bb0842b04c1"/>
 					<textElement>
 						<font size="6"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{descrItem}]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement x="18" y="0" width="56" height="13" uuid="cca378f3-b820-4ba2-a799-c6e2a2fcc40a"/>
+					<reportElement x="18" y="0" width="64" height="13" uuid="cca378f3-b820-4ba2-a799-c6e2a2fcc40a"/>
 					<textElement>
 						<font size="6"/>
 					</textElement>
@@ -256,7 +257,7 @@
 				<text><![CDATA[COMPONENTES]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="154" y="24" width="113" height="17" uuid="e4b5b815-c3d8-46bf-8332-61ae461b986f"/>
+				<reportElement x="154" y="24" width="38" height="17" uuid="e4b5b815-c3d8-46bf-8332-61ae461b986f"/>
 				<textElement>
 					<font size="6"/>
 				</textElement>
@@ -265,6 +266,13 @@
 			<line>
 				<reportElement x="1" y="41" width="801" height="1" uuid="c7823103-76a3-42a0-8201-38b5bf07685f"/>
 			</line>
+			<staticText>
+				<reportElement x="192" y="24" width="75" height="17" uuid="4f00c369-6b39-44c4-8e2e-74ac1dbebde7"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<text><![CDATA[PLANO PRODUÇÃO]]></text>
+			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
@@ -286,6 +294,13 @@
 					<font size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{qtdOrdem}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="192" y="0" width="75" height="13" uuid="dc5fe342-7ea3-4d25-b9ef-284d3998fc3f"/>
+				<textElement>
+					<font size="6"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{numPlano}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>

@@ -20,6 +20,9 @@
 	<field name="movimentacao" class="java.lang.String"/>
 	<field name="valorDoc" class="java.math.BigDecimal"/>
 	<field name="valorPago" class="java.math.BigDecimal"/>
+	<variable name="totDocNatureza" class="java.math.BigDecimal" resetType="Group" resetGroup="NATUREZAS" calculation="Sum">
+		<variableExpression><![CDATA[$F{valorDoc}]]></variableExpression>
+	</variable>
 	<variable name="totDoc" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorDoc}]]></variableExpression>
 	</variable>
@@ -30,14 +33,14 @@
 		<groupExpression><![CDATA[$F{codNatureza}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="0" y="0" width="80" height="13" uuid="fb92c6de-3e89-4560-a23e-e49d00e2cd3a"/>
 					<textElement>
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{codNatureza}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="80" y="0" width="193" height="13" uuid="1289bd8d-dd17-4568-af78-9011675b988f"/>
 					<textElement>
 						<font fontName="Arial" size="8"/>
@@ -47,7 +50,28 @@
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band/>
+			<band height="20">
+				<line>
+					<reportElement x="273" y="1" width="529" height="1" uuid="5a0c1f52-7d0b-4a5e-9f3a-0d6c5f1b2a01"/>
+					<graphicElement>
+						<pen lineWidth="0.5"/>
+					</graphicElement>
+				</line>
+				<textField isBlankWhenNull="true">
+					<reportElement x="273" y="3" width="385" height="13" uuid="5a0c1f52-7d0b-4a5e-9f3a-0d6c5f1b2a02"/>
+					<textElement textAlignment="Right">
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{codNatureza} == null ? "Total sem natureza" : "Total Natureza " + $F{codNatureza} + " - " + $F{nomeNatureza}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement x="663" y="3" width="61" height="13" uuid="5a0c1f52-7d0b-4a5e-9f3a-0d6c5f1b2a03"/>
+					<textElement>
+						<font fontName="Arial" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{totDocNatureza}]]></textFieldExpression>
+				</textField>
+			</band>
 		</groupFooter>
 	</group>
 	<background>
@@ -164,14 +188,14 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="121" y="0" width="33" height="13" uuid="073aa387-d956-4bf3-a9ea-28ba2bdc650e"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codCC}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="154" y="0" width="119" height="13" uuid="ca135820-8fc9-4240-97d7-0c47f8dc8def"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -227,7 +251,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{movimentacao}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="663" y="0" width="61" height="13" uuid="c3849443-9ebc-4e5f-8bf1-702cf5cab1d8"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>

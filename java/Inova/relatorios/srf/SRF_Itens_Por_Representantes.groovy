@@ -93,8 +93,8 @@ class SRF_Itens_Por_Representantes extends RelatorioBase {
         params.put("title", "SRF - Itens Por Representantes");
         params.put("empresa", empresa.aac10codigo + "-" + empresa.aac10na);
         params.put("periodo", periodo);
-        params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\Logo Silcon.png");
-        params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\logoPrimeDesk.png");
+        params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\Inova\\relatorios\\srf\\LOGO_INOVA.jpg");
+        params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\Inova\\relatorios\\srf\\logoPrimeDesk.png");
 
 
         if (campoLivre1 != null && campoFixo1 != null) interromper("Selecione apenas 1 valor por campo!");
@@ -169,6 +169,9 @@ class SRF_Itens_Por_Representantes extends RelatorioBase {
             }
         }
 
+        // Controla as linhas que já tiveram a devolução descontada, para não descontar de novo quando a nota tem mais de um representante
+        Set<TableMap> dadosProcessados = Collections.newSetFromMap(new IdentityHashMap<TableMap, Boolean>());
+
         for (representante in representantes) {
             Long idRep = representante.getLong("abe01id");
             String codRep = representante.getString("abe01codigo");
@@ -188,16 +191,19 @@ class SRF_Itens_Por_Representantes extends RelatorioBase {
 
                 Long idItem = dado.getLong("eaa0103id");
 
-                dado.putAll(dado.getTableMap("eaa0103json"));
                 dado.put("codRep", codRep);
                 dado.put("naRep", nomeRep);
                 dado.put("txComis", txComissao);
                 //dado.remove("eaa0103json");
 
-                for (devolucao in listDevolucoesAjustado) {
-                    Long idItemDev = devolucao.getLong("eaa01033itemdoc")
-                    if (idItem == idItemDev) {
-                        comporDevolucoes(dado, devolucao, campos);
+                if (dadosProcessados.add(dado)) {
+                    dado.putAll(dado.getTableMap("eaa0103json"));
+
+                    for (devolucao in listDevolucoesAjustado) {
+                        Long idItemDev = devolucao.getLong("eaa01033itemdoc")
+                        if (idItem == idItemDev) {
+                            comporDevolucoes(dado, devolucao, campos);
+                        }
                     }
                 }
 
@@ -252,7 +258,7 @@ class SRF_Itens_Por_Representantes extends RelatorioBase {
         String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id in (:idsItens) " : "";
         String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND (eaa01rep0 IN (:idsReps) OR eaa01rep1 IN (:idsReps) OR eaa01rep2 IN (:idsReps) OR eaa01rep3 IN (:idsReps) OR eaa01rep4 IN (:idsReps)) " : "";
-        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("WHERE", Eaa01.class);
+        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
@@ -305,10 +311,10 @@ class SRF_Itens_Por_Representantes extends RelatorioBase {
         String wherePcd = idsPcd != null && idsPcd.size() > 0 ? "AND abd01id IN (:idsPcd) " : "";
         String whereDtEmissao = dtEmissao != null ? "AND abb01data BETWEEN :dtEmissIni AND :dtEmissFin " : "";
         String whereDtEntradaSaida = dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0";
+        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id in (:idsItens) " : "";
         String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND (eaa01rep0 IN (:idsReps) OR eaa01rep1 IN (:idsReps) OR eaa01rep2 IN (:idsReps) OR eaa01rep3 IN (:idsReps) OR eaa01rep4 IN (:idsReps)) " : "";
-        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("WHERE", Eaa01.class);
+        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;

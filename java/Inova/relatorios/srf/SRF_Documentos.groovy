@@ -184,17 +184,7 @@ class SRF_Documentos extends RelatorioBase {
     private List<TableMap> obterDadosRelatorio(List<Long> idEntidade, List<Long> idTipoDocumento, LocalDate[] dataEmissao, LocalDate[] dataEntSai, Integer numeroInicial,
                                                Integer numeroFinal, Integer resumoOperacao, Integer nomeEntidade, List<Long> pcd, List<Long> estados, List<Long> municipios, String camposLivre1, String camposLivre2, String camposLivre3, String camposLivre4) {
 
-        def whereData = ""
-        def data = "";
-        if (dataEmissao != null) {
-            data = " abb01data";
-            whereData = dataEmissao[0] != null && dataEmissao[1] != null ? " AND abb01data >= '" + dataEmissao[0] + "' AND abb01data <= '" + dataEmissao[1] + "'" : "";
-        } else {
-            if (dataEntSai != null) {
-                data = " eaa01esData";
-                whereData = dataEntSai[0] != null && dataEntSai[1] != null ? " AND eaa01esData >= '" + dataEntSai[0] + "' AND eaa01esData <= '" + dataEntSai[1] + "'" : "";
-            }
-        }
+        def whereData = montarWhereData(dataEmissao, dataEntSai);
 
         def entidade = "";
         def groupBy = "";
@@ -260,7 +250,7 @@ class SRF_Documentos extends RelatorioBase {
         def dadosRelatorio = getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEntidade, parametroTipoDocumento, parametroCriteriosPcd, parametroEstados, parametroMunicipios, parametroEmpresa);
 
         for (dados in dadosRelatorio) {
-            dados.putAll(dados.getTableMap("eaa0103json"))
+            if(dados.getTableMap("eaa0103json") != null) dados.putAll(dados.getTableMap("eaa0103json"))
             dados.remove("eaa0103json")
         }
 
@@ -270,14 +260,7 @@ class SRF_Documentos extends RelatorioBase {
     private List<Long> obterIdsItensDoc(List<Long> idEntidade, List<Long> idTipoDocumento, LocalDate[] dataEmissao, LocalDate[] dataEntSai, Integer numeroInicial,
                                         Integer numeroFinal, Integer resumoOperacao, Integer nomeEntidade, List<Long> pcd, List<Long> estados, List<Long> municipios, String camposLivre1, String camposLivre2, String camposLivre3, String camposLivre4) {
 
-        def whereData = ""
-        if (dataEmissao != null) {
-            whereData = dataEmissao[0] != null && dataEmissao[1] != null ? " AND abb01data >= '" + dataEmissao[0] + "' AND abb01data <= '" + dataEmissao[1] + "'" : "";
-        } else {
-            if (dataEntSai != null) {
-                whereData = dataEntSai[0] != null && dataEntSai[1] != null ? " AND eaa01esData >= '" + dataEntSai[0] + "' AND eaa01esData <= '" + dataEntSai[1] + "'" : "";
-            }
-        }
+        def whereData = montarWhereData(dataEmissao, dataEntSai);
 
 
         def whereResumoOperacao = null;
@@ -330,6 +313,17 @@ class SRF_Documentos extends RelatorioBase {
                     whereMunicipios
 
         return getAcessoAoBanco().obterListaDeLong(sql, parametroEntidade, parametroTipoDocumento, parametroCriteriosPcd, parametroEstados, parametroMunicipios, parametroEmpresa);
+    }
+
+    private String montarWhereData(LocalDate[] dataEmissao, LocalDate[] dataEntSai) {
+        def whereData = "";
+        if (dataEmissao != null && dataEmissao[0] != null && dataEmissao[1] != null) {
+            whereData += " AND abb01data >= '" + dataEmissao[0] + "' AND abb01data <= '" + dataEmissao[1] + "' ";
+        }
+        if (dataEntSai != null && dataEntSai[0] != null && dataEntSai[1] != null) {
+            whereData += " AND eaa01esData >= '" + dataEntSai[0] + "' AND eaa01esData <= '" + dataEntSai[1] + "' ";
+        }
+        return whereData;
     }
 
     private void somarValores(TableMap valoresDocumento, TableMap valoresTotais, Map<String, String> campos) {
@@ -428,6 +422,7 @@ class SRF_Documentos extends RelatorioBase {
         return "SRF - Documentos";
     }
 }
+//meta-sis-eyJkZXNjciI6IlNSRiAtIERvY3VtZW50b3MiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
 //meta-sis-eyJkZXNjciI6IlNSRiAtIERvY3VtZW50b3MiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
 //meta-sis-eyJkZXNjciI6IlNSRiAtIERvY3VtZW50b3MiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
 //meta-sis-eyJkZXNjciI6IlNSRiAtIERvY3VtZW50b3MiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

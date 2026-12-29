@@ -104,9 +104,6 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
                         saldoAnterior = BigDecimal.ZERO;
                         graus.clear();
                         saldoAnterior = buscarSaldoAnteriorConta(mapDados.getLong("dab01id"), dataPeriodo, null);
-                        if (saldoAnterior == BigDecimal.ZERO) {
-                            saldoAnterior = buscarSaldoInicial(mapDados.getLong("dab01id"), null);
-                        }
                     }
                 }
 
@@ -279,7 +276,7 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
         Parametro parametroContas = Parametro.criar("idContas", idContas);
         Parametro parametroEmpresa = Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
 
-        String sql = "SELECT SUM(dab0101saldo) "+
+        String sql = "SELECT COALESCE(SUM(dab0101saldo), 0) "+
                 "FROM dab01 " +
                 "INNER JOIN dab0101 ON dab0101cc = dab01id "+
                 "WHERE dab0101mes = 0 AND dab0101ano = 0 "+
@@ -298,7 +295,7 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
         Parametro parametroMov = Parametro.criar("mov", mov);
         Parametro parametroDtInicial = Parametro.criar("dtInicial", dtLancamentos[0]);
 
-        String sql = "SELECT SUM(dab1002valor) " +
+        String sql = "SELECT COALESCE(SUM(dab1002valor), 0) " +
                 "FROM dab10 " +
                 "INNER JOIN dab1002 ON dab1002lct = dab10id " +
                 "WHERE TRUE " +
@@ -372,3 +369,6 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
         return resultado.findAll{it != null}
     }
 }
+//meta-sis-eyJkZXNjciI6IlNDRiAtIFJlc3VtbyBkb3MgTGFuw6dhbWVudG9zIFBvciBOYXR1cmV6YSIsInRpcG8iOiJyZWxhdG9yaW8ifQ==
+//meta-sis-eyJkZXNjciI6IlNDRiAtIFJlc3VtbyBkb3MgTGFuw6dhbWVudG9zIFBvciBOYXR1cmV6YSIsInRpcG8iOiJyZWxhdG9yaW8ifQ==
+//meta-sis-eyJkZXNjciI6IlNDRiAtIFJlc3VtbyBkb3MgTGFuw6dhbWVudG9zIHBvciBOYXR1cmV6YSIsInRpcG8iOiJyZWxhdG9yaW8ifQ==

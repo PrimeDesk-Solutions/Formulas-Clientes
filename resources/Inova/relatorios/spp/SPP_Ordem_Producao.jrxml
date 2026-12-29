@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SPP_Ordem_Producao" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f5ef4095-0603-40ce-b276-d5e73ba00771">
-	<property name="ireport.zoom" value="3.1384283767210106"/>
-	<property name="ireport.x" value="1209"/>
-	<property name="ireport.y" value="296"/>
+	<property name="ireport.zoom" value="1.7715610000000057"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="127"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA["C:\\SAM-Servidor\\Formulas\\src\\main\\resources\\Silcon\\relatorios\\spv\\"]]></defaultValueExpression>
 	</parameter>
@@ -31,7 +31,7 @@
 	<field name="idOrdem" class="java.lang.Long"/>
 	<field name="baa01descr" class="java.lang.String"/>
 	<field name="bab01opp" class="java.lang.String"/>
-	<field name="field1" class="java.lang.String"/>
+	<field name="numOrdem" class="java.lang.String"/>
 	<group name="PLANO" isStartNewPage="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{numPlano} + $F{codItemPrincipal}]]></groupExpression>
 		<groupHeader>
@@ -89,10 +89,10 @@
 				</staticText>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 					<reportElement x="2" y="28" width="68" height="26" uuid="1ed7bbd0-6faf-4311-b577-36e4eecf9d81"/>
-					<textElement textAlignment="Center">
-						<font fontName="Arial" size="8"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{numPlano} + "\n" +$F{baa01descr}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{numPlano}]]></textFieldExpression>
 				</textField>
 				<textField pattern="dd/MM/yyyy">
 					<reportElement x="72" y="29" width="67" height="13" uuid="a2c62e30-c79b-43df-8de1-3ae2795275cc"/>
@@ -102,7 +102,7 @@
 					<textFieldExpression><![CDATA[$F{dataPlano}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement x="221" y="1" width="334" height="13" uuid="6af1db32-8480-43e5-8dab-c6c3a559d42f"/>
+					<reportElement x="221" y="1" width="248" height="13" uuid="6af1db32-8480-43e5-8dab-c6c3a559d42f"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8"/>
 					</textElement>
@@ -116,7 +116,7 @@
 					<text><![CDATA[R. Ângela Fattori Delforno, 249 CEP:13251192]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="427" y="21" width="86" height="13" uuid="9abecb60-1807-4bdf-945a-ba939f9bfa21"/>
+					<reportElement x="427" y="21" width="42" height="13" uuid="9abecb60-1807-4bdf-945a-ba939f9bfa21"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8"/>
 					</textElement>
@@ -220,6 +220,10 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$F{bab01opp}]]></textFieldExpression>
 				</textField>
+				<image hAlign="Center" vAlign="Middle">
+					<reportElement x="469" y="1" width="86" height="53" uuid="a92886b7-14f0-4e63-b450-aeb7aaeb663c"/>
+					<imageExpression><![CDATA["C:\\SAM-Servidor\\samdev\\resources\\Inova\\relatorios\\spp\\LOGO_INOVA.jpg"]]></imageExpression>
+				</image>
 			</band>
 		</groupHeader>
 		<groupFooter>
@@ -229,65 +233,104 @@
 	<group name="PLANO_AUX">
 		<groupExpression><![CDATA[$F{numPlano} + $F{codItemPrincipal}]]></groupExpression>
 		<groupHeader>
-			<band height="14">
+			<band height="24">
 				<rectangle>
-					<reportElement x="0" y="0" width="555" height="14" backcolor="#CCCCCC" uuid="f9547baa-ecda-4795-843e-eb8b7342632e"/>
+					<reportElement x="0" y="0" width="555" height="24" backcolor="#CCCCCC" uuid="f9547baa-ecda-4795-843e-eb8b7342632e"/>
 				</rectangle>
 				<staticText>
-					<reportElement x="110" y="0" width="318" height="13" uuid="4d4def07-1b89-4938-9bf1-4ca040f588d1"/>
-					<textElement textAlignment="Center">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<text><![CDATA[Descrição]]></text>
-				</staticText>
-				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="32" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="e8d66020-9fb0-4ce0-ae7c-c38cb446b5d9"/>
-					<graphicElement>
-						<pen lineWidth="1.1"/>
-					</graphicElement>
-				</line>
-				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="109" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="d684a403-0f4c-48b6-ad7e-4bedc9adb39d"/>
-					<graphicElement>
-						<pen lineWidth="1.1"/>
-					</graphicElement>
-				</line>
-				<staticText>
-					<reportElement x="503" y="0" width="53" height="13" uuid="d0c570ff-4180-4a94-9f3d-12c1111db436"/>
-					<textElement textAlignment="Center">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<text><![CDATA[Quantidade]]></text>
-				</staticText>
-				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="502" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="ac733f36-a4d4-4055-8416-596475f92d76"/>
-					<graphicElement>
-						<pen lineWidth="1.1"/>
-					</graphicElement>
-				</line>
-				<staticText>
-					<reportElement x="33" y="0" width="74" height="13" uuid="125f110a-a3b6-4637-a79d-0d6abb771ee9"/>
-					<textElement textAlignment="Center">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<text><![CDATA[Código]]></text>
-				</staticText>
-				<staticText>
-					<reportElement x="0" y="0" width="31" height="13" uuid="a47b3e3c-3bcd-432e-a85d-c5849afc9f6b"/>
-					<textElement textAlignment="Center">
+					<reportElement x="0" y="0" width="32" height="24" uuid="d18c761e-c749-4490-9897-f1b434bfd711"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<text><![CDATA[Seq.]]></text>
 				</staticText>
 				<staticText>
-					<reportElement x="473" y="0" width="29" height="13" uuid="da730a2e-17ae-4ac6-b307-f33004f1722c"/>
-					<textElement textAlignment="Center">
+					<reportElement x="33" y="0" width="76" height="24" uuid="f7b2f668-62cb-416f-b379-0056b4ca87a5"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<text><![CDATA[Código]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="110" y="0" width="302" height="24" uuid="866b517f-e4c3-4f41-b6ea-2b9c4124d5de"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<text><![CDATA[Descrição]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="413" y="0" width="29" height="24" uuid="0f5da22b-dcb2-4bb5-830b-3ed4325ab50e"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<text><![CDATA[Unid.]]></text>
 				</staticText>
+				<staticText>
+					<reportElement x="443" y="0" width="52" height="24" uuid="e4e4e8a2-9b20-4794-9244-d27aeb1eeb9f"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<text><![CDATA[Quantidade]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="496" y="0" width="59" height="12" uuid="51f11cb7-07e9-44d3-a211-8f0bb0af14e2"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<text><![CDATA[Separação]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="496" y="12" width="29" height="12" uuid="60e1f4f0-fd25-4358-89e7-f73c4f4a5bd5"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<text><![CDATA[Falta]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="526" y="12" width="29" height="12" uuid="6e8aaafc-fa94-42ab-bb12-56a3f46e4641"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<text><![CDATA[Status]]></text>
+				</staticText>
 				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="472" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="d0694be2-34a8-4110-9b64-72981c8969d4"/>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="32" y="0" width="1" height="24" isPrintWhenDetailOverflows="true" uuid="4f2949b3-2e91-4ab8-b011-6476451873aa"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="109" y="0" width="1" height="24" isPrintWhenDetailOverflows="true" uuid="847c22de-cae8-4ec5-895a-a684293e9683"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="412" y="0" width="1" height="24" isPrintWhenDetailOverflows="true" uuid="ec002895-cd60-4b80-bf8f-8845be192dc4"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="442" y="0" width="1" height="24" isPrintWhenDetailOverflows="true" uuid="51ef1eef-9e94-4a3f-80b8-92bc551a1f0a"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="495" y="0" width="1" height="24" isPrintWhenDetailOverflows="true" uuid="10fec2fd-bd89-4d6e-97a6-42d1dd07b408"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="525" y="12" width="1" height="12" isPrintWhenDetailOverflows="true" uuid="cd9fedb4-ce53-4e72-aa89-e2e06ee36b0a"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement x="495" y="12" width="60" height="1" uuid="c9dce32a-eff1-4beb-89f3-b2227e4213d3"/>
 					<graphicElement>
 						<pen lineWidth="1.1"/>
 					</graphicElement>
@@ -295,7 +338,7 @@
 			</band>
 		</groupHeader>
 		<groupFooter>
-			<band height="50"/>
+			<band/>
 		</groupFooter>
 	</group>
 	<group name="PROCESSOS">
@@ -306,7 +349,7 @@
 					<reportElement x="0" y="0" width="555" height="14" backcolor="#CCCCCC" uuid="6790cb79-6f57-421d-a875-ad42a382be9c"/>
 				</rectangle>
 				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="502" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="11bdd14f-8395-4f6c-9a33-9889b08e93cd"/>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="442" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="11bdd14f-8395-4f6c-9a33-9889b08e93cd"/>
 					<graphicElement>
 						<pen lineWidth="1.1"/>
 					</graphicElement>
@@ -338,18 +381,37 @@
 					<textFieldExpression><![CDATA[$F{abp10codigo}]]></textFieldExpression>
 				</textField>
 				<textField>
-					<reportElement x="115" y="0" width="264" height="14" uuid="c8e8931e-5b86-4beb-b7c7-31f380325dab"/>
+					<reportElement x="115" y="0" width="250" height="14" uuid="c8e8931e-5b86-4beb-b7c7-31f380325dab"/>
 					<textElement>
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{abp10descr}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="472" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="4a955587-4fb0-4744-9423-7aee9915f384"/>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="412" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="4a955587-4fb0-4744-9423-7aee9915f384"/>
 					<graphicElement>
 						<pen lineWidth="1.1"/>
 					</graphicElement>
 				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="495" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="e550f9a8-913b-4018-a1af-b2ba8cb5f4a6"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="525" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="707dc1ee-bebe-4e11-bf9d-18e5045e5c40"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<textField>
+					<reportElement x="365" y="0" width="47" height="14" uuid="084160d4-ad67-4105-a36f-03f84409d74c"/>
+					<textElement>
+						<font fontName="Arial" size="8"/>
+					</textElement>
+					<textFieldExpression><![CDATA["O.P: " + $F{numOrdem}]]></textFieldExpression>
+				</textField>
 			</band>
 		</groupHeader>
 		<groupFooter>
@@ -364,7 +426,7 @@
 					<reportElement x="0" y="0" width="555" height="14" backcolor="#CCCCCC" uuid="76058355-4317-4e1a-870d-231500e1df65"/>
 				</rectangle>
 				<textField>
-					<reportElement x="115" y="0" width="313" height="13" uuid="85482af9-f229-4ae3-983b-57b73b45ebe1"/>
+					<reportElement x="115" y="0" width="295" height="13" uuid="85482af9-f229-4ae3-983b-57b73b45ebe1"/>
 					<textElement>
 						<font fontName="Arial" size="8"/>
 					</textElement>
@@ -378,7 +440,7 @@
 					<text><![CDATA[Comp.]]></text>
 				</staticText>
 				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="472" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="3fb09499-a880-4f82-a9b1-e09f30845dad"/>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="412" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="3fb09499-a880-4f82-a9b1-e09f30845dad"/>
 					<graphicElement>
 						<pen lineWidth="1.1"/>
 					</graphicElement>
@@ -403,7 +465,19 @@
 					<textFieldExpression><![CDATA[$F{codAcab}]]></textFieldExpression>
 				</textField>
 				<line>
-					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="502" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="3ca671bb-58c0-4558-ada8-067951ac4e32"/>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="442" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="3ca671bb-58c0-4558-ada8-067951ac4e32"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="495" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="8eec3e70-9dcf-4abd-a60d-adcecb5d4058"/>
+					<graphicElement>
+						<pen lineWidth="1.1"/>
+					</graphicElement>
+				</line>
+				<line>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="525" y="0" width="1" height="14" isPrintWhenDetailOverflows="true" uuid="ca81ee95-f823-4406-bed6-34d194cb440d"/>
 					<graphicElement>
 						<pen lineWidth="1.1"/>
 					</graphicElement>
@@ -427,29 +501,35 @@
 		<band splitType="Stretch"/>
 	</columnHeader>
 	<detail>
-		<band height="38" splitType="Stretch">
+		<band height="10" splitType="Stretch">
 			<rectangle>
-				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="555" height="38" isPrintWhenDetailOverflows="true" uuid="378e7480-5fba-4208-8494-4906edaa8f5a"/>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="555" height="10" isPrintWhenDetailOverflows="true" uuid="378e7480-5fba-4208-8494-4906edaa8f5a"/>
 			</rectangle>
 			<subreport>
-				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="555" height="38" uuid="11f310a1-9499-467c-ac67-ede7f6c1b305"/>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="555" height="10" uuid="11f310a1-9499-467c-ac67-ede7f6c1b305"/>
 				<dataSourceExpression><![CDATA[$F{dsComponentes}]]></dataSourceExpression>
 				<subreportExpression><![CDATA[$P{StreamSub1}]]></subreportExpression>
 			</subreport>
 			<line>
-				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="109" y="0" width="1" height="38" isPrintWhenDetailOverflows="true" uuid="8f099094-5f96-4fe9-9b09-2fd1dd85feb0"/>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="109" y="0" width="1" height="10" isPrintWhenDetailOverflows="true" uuid="8f099094-5f96-4fe9-9b09-2fd1dd85feb0"/>
 			</line>
 			<line>
-				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="472" y="0" width="1" height="38" isPrintWhenDetailOverflows="true" uuid="0cec89cb-3eb4-45b6-81aa-e5cf518c2ae0"/>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="412" y="0" width="1" height="10" isPrintWhenDetailOverflows="true" uuid="0cec89cb-3eb4-45b6-81aa-e5cf518c2ae0"/>
 			</line>
 			<line>
-				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="502" y="0" width="1" height="38" isPrintWhenDetailOverflows="true" uuid="4ca3dfb6-649b-45a4-bcc9-ad87d71b7261"/>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="442" y="0" width="1" height="10" isPrintWhenDetailOverflows="true" uuid="4ca3dfb6-649b-45a4-bcc9-ad87d71b7261"/>
 			</line>
 			<line>
-				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="32" y="0" width="1" height="38" isPrintWhenDetailOverflows="true" uuid="ca197ec3-b013-4fec-b8f9-0d184d428e8f"/>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="32" y="0" width="1" height="10" isPrintWhenDetailOverflows="true" uuid="ca197ec3-b013-4fec-b8f9-0d184d428e8f"/>
 				<graphicElement>
 					<pen lineWidth="1.1"/>
 				</graphicElement>
+			</line>
+			<line>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="495" y="0" width="1" height="10" isPrintWhenDetailOverflows="true" uuid="181ec138-a4ed-4e60-87b1-6615b6661c2d"/>
+			</line>
+			<line>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="525" y="0" width="1" height="10" isPrintWhenDetailOverflows="true" uuid="bbb97294-337d-427c-969d-56fb1f7d9e12"/>
 			</line>
 		</band>
 	</detail>

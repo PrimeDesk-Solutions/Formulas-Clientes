@@ -145,6 +145,11 @@ public class SRF_Danfe extends RelatorioBase {
 
         def ie = getAcessoAoBanco().buscarIEEmpresaPorEstado(aac10.aac10id, aac10.aac10municipio.aag0201uf.aag02id);
         dadosNfe.put("aac10ie", ie)
+
+        // Inscrição municipal e CRT: mesma origem usada no XML da NF-e
+        dadosNfe.put("eaa01inscrMunicipal", aac10.getAac10im());
+        String crt = getAcessoAoBanco().obterString("SELECT aaj01nfe FROM Aac13 INNER JOIN Aaj01 ON aac13classTrib = aaj01id WHERE aac13empresa = :aac10id", Parametro.criar("aac10id", aac10.getAac10id()));
+        dadosNfe.put("eaa01crt", crt);
     }
 
     private void comporDadosCentral(TableMap dadosNfe, Eaa01 eaa01) {
@@ -204,7 +209,7 @@ public class SRF_Danfe extends RelatorioBase {
         if(Eaa01json.getBigDecimal_Zero("icms") >= 0) Eaa01json.put("icms", (new BigDecimal(Eaa01json.getBigDecimal_Zero("icms"))).round(2))
         if(Eaa01json.getBigDecimal_Zero("bc_icms_st") >= 0) Eaa01json.put("bc_icms_st", (new BigDecimal(Eaa01json.getBigDecimal_Zero("bc_icms_st"))).round(2))
         if(Eaa01json.getBigDecimal_Zero("icms_st") >= 0) Eaa01json.put("icms_st", (new BigDecimal(Eaa01json.getBigDecimal_Zero("icms_st"))).round(2))
-        if(Eaa01json.getBigDecimal_Zero("frete_dest") >= 0) Eaa01json.put("vlr_frete", (new BigDecimal(Eaa01json.getBigDecimal_Zero("frete_dest"))).round(2))
+        if(Eaa01json.getBigDecimal_Zero("frete_dest") > 0) Eaa01json.put("vlr_frete", (new BigDecimal(Eaa01json.getBigDecimal_Zero("frete_dest"))).round(2))
 
         dadosNfe.put("eaa0102especie", eaa0102.getEaa0102especie());
         String frete = buscarTipoFrete(eaa0102.getEaa0102frete());
@@ -249,11 +254,11 @@ public class SRF_Danfe extends RelatorioBase {
         if(abe01 == null) throw new ValidacaoException("Necessário informar a Entidade do ReDespacho.");
 
         Abe0101 abe0101 = getAcessoAoBanco().buscarRegistroUnicoByCriterion("Abe0101", Criterions.eq("abe01id", abe01id), Criterions.eq("abe0101entrega", 1));
-        if(abe0101 == null) throw new ValidacaoException("A Entidade informada no redespacho não possui um endereço principal.")
+        if(abe0101 == null) throw new ValidacaoException("A Entidade informada no redespacho não possui um endereço de entrega.")
 
         if(abe0101.getAbe0101municipio() == null) throw new ValidacaoException("Não foi encontrado município no cadastro da entidade redespacho.")
         Aag02 uf = getSession().get(Aag02.class, abe0101.getAbe0101municipio().getAag0201uf().getAag02id());
-        if(uf == null) throw new ValidacaoException("Necessário informar a Unidade Federativa do municipio no endereço principal do despacho.")
+        if(uf == null) throw new ValidacaoException("Necessário informar a Unidade Federativa do municipio no endereço de entrega do redespacho.")
 
         dadosNfe.put("eaa0102redespacho_endereco", abe0101.getAbe0101endereco());
         dadosNfe.put("eaa0102redespacho_ie", abe01.getAbe01ie());
@@ -290,7 +295,7 @@ public class SRF_Danfe extends RelatorioBase {
 
     private List<TableMap> buscarItensdaNfe(Long id){
         return getSession().createQuery(" SELECT eaa0103qtComl,eaa0103unit, eaa0103total, eaa0103seq as seq, eaa0103codigo, eaa0103descr, abg01codigo AS eaa0103ncm_codigo, aaj10codigo AS eaa0103cstIcms_codigo, aam06codigo as eaa0103umComl_codigo, aaj15codigo AS eaa0103cfop_codigo,  ",
-                " CAST(eaa0103json ->>'bc_icms' AS numeric(18,6)) AS bc_icms, CAST(eaa0103json ->>'icms' AS numeric(18,6)) AS vlr_icms, CAST(eaa0103json ->>'ipi' AS numeric(18,6)) AS vlr_ipi,CAST(eaa0103json ->>'aliq_icms' AS numeric(18,2)) AS aliq_icms, CAST(eaa0103json ->>'ipi' AS numeric(18,2)) AS vlr_ipi,CAST(eaa0103json ->>'aliq_ipi' AS numeric(18,2)) AS aliq_ipi, ",
+                " CAST(eaa0103json ->>'bc_icms' AS numeric(18,6)) AS bc_icms, CAST(eaa0103json ->>'icms' AS numeric(18,6)) AS vlr_icms, CAST(eaa0103json ->>'aliq_icms' AS numeric(18,2)) AS aliq_icms, CAST(eaa0103json ->>'ipi' AS numeric(18,2)) AS vlr_ipi,CAST(eaa0103json ->>'aliq_ipi' AS numeric(18,2)) AS aliq_ipi, ",
                 "CAST(eaa0103json ->>'qt_convertida' AS numeric(18,2)) AS qtConvertida,CAST(eaa0103json ->>'umv' AS character varying(3)) AS umv,CAST(eaa0103json ->>'unitario_conv' AS numeric(18,2)) AS unitConv,CAST(eaa0103json ->>'peso_liquido' AS numeric(18,2)) AS pesoLiq,CAST(eaa0103json ->>'desconto' AS numeric(18,6)) AS desconto, COALESCE(eaa0103complem, '') as complementoItem,  ",
                 " CAST(eaa0103json ->>'vlr_cbs' AS numeric(18,2)) AS vlr_cbs, CAST(eaa0103json ->>'vlr_ibsuf' AS numeric(18,2)) AS vlr_ibsuf, CAST(eaa0103json ->>'vlr_ibsmun' AS numeric(18,2)) AS vlr_ibsmun, ",
                 " CAST(eaa0103json ->>'imposto_seletivo' AS numeric(18,2)) AS imposto_seletivo, CAST(eaa0103json ->>'cbs_ibs_bc' AS numeric(18,2)) AS cbs_ibs_bc, ",
@@ -414,3 +419,4 @@ public class SRF_Danfe extends RelatorioBase {
         }
     }
 }
+//meta-sis-eyJkZXNjciI6IlNSRiAtIEltcHJlc3PDo28gRG9jdW1lbnRvIChEQU5GZSkiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

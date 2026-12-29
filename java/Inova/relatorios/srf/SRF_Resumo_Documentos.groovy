@@ -270,6 +270,7 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
             dtNascFin = dtNascimento[1];
         }
 
+        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
         String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -280,11 +281,11 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
         String whereDtNasc = dtNascIni != null && dtNascFin != null ? "AND ent.abe01dtnasc BETWEEN :dtNascIni AND :dtNascFin " : "";
         String whereEstados = idsEstados != null && idsEstados.size() > 0 ? "AND aag02id IN (:idsEstados) " : "";
         String whereMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? "AND aag0201id IN (:idsMunicipios) " : "";
-        String whereTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? "AND eaa0102redespacho IN (:idsTransportadora) " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0";
+        String whereTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? "AND eaa0102despacho IN (:idsTransportadora) " : "";
+        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
-        String whereMps = mps != null && !mps.contains(-1) ? "AND abm01tipo IN (:mps) " : "";
+        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
 
 
 
@@ -304,7 +305,7 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
         Parametro parametroTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? Parametro.criar("idsTransportadora", idsTransportadora) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens", idsItens) : null;
         Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
-        Parametro parametroMps = mps != null && !mps.contains(-1) ? Parametro.criar("mps", mps) : null;
+        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
 
         String orderBy = "";
         if (optionResumo == 0) {
@@ -312,11 +313,11 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
         } else if (optionResumo == 1) {
             orderBy = "ORDER BY transp.abe01id";
         } else if (optionResumo == 2) {
-            orderBy = "ORDER BY aag02uf, aag0201nome";
+            orderBy = "ORDER BY aag02uf, aag0201nome, aag0201id";
         } else if (optionResumo == 3) {
             orderBy = "ORDER BY aag02uf";
         } else {
-            orderBy = "ORDER BY abm01codigo";
+            orderBy = "ORDER BY abm01codigo, abm01tipo, abm01id";
         }
 
         String resumo = buscarResumo(optionResumo);
@@ -388,6 +389,7 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
             dtNascFin = dtNascimento[1];
         }
 
+        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
         String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -398,11 +400,11 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
         String whereDtNasc = dtNascIni != null && dtNascFin != null ? "AND ent.abe01dtnasc BETWEEN :dtNascIni AND :dtNascFin " : "";
         String whereEstados = idsEstados != null && idsEstados.size() > 0 ? "AND aag02id IN (:idsEstados) " : "";
         String whereMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? "AND aag0201id IN (:idsMunicipios) " : "";
-        String whereTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? "AND eaa0102redespacho IN (:idsTransportadora) " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0";
+        String whereTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? "AND eaa0102despacho IN (:idsTransportadora) " : "";
+        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
-        String whereMps = mps != null && !mps.contains(-1) ? "AND abm01tipo IN (:mps) " : "";
+        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
 
 
 
@@ -422,7 +424,7 @@ public class SRF_Resumo_Documentos extends RelatorioBase {
         Parametro parametroTransportadora = idsTransportadora != null && idsTransportadora.size() > 0 ? Parametro.criar("idsTransportadora", idsTransportadora) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens", idsItens) : null;
         Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
-        Parametro parametroMps = mps != null && !mps.contains(-1) ? Parametro.criar("mps", mps) : null;
+        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
 
         String sql = "SELECT eaa0103id "+
                 "FROM eaa01 " +

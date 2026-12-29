@@ -124,3 +124,4 @@ public class SCV_Impressao_Pedido_Revenda extends RelatorioBase {
     }
 }
 //meta-sis-eyJkZXNjciI6IlNDViAtIEltcHJlc3PDo28gUGVkaWRvIFZlbmRhIiwidGlwbyI6InJlbGF0b3JpbyJ9
+//meta-sis-eyJkZXNjciI6IlNDViAtIEltcHJlc3PDo28gUGVkaWRvIFJldmVuZGEiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

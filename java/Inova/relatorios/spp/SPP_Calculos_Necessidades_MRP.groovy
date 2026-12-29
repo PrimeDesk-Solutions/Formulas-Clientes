@@ -551,3 +551,4 @@ public class SPP_Calculos_Necessidades_MRP extends RelatorioBase {
         return necessidadeLiq;
     }
 }
+//meta-sis-eyJkZXNjciI6IlNQUCAtIEPDoWxjdWxvcyBOZWNlc3NpZGFkZXMgKE1SUCkiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

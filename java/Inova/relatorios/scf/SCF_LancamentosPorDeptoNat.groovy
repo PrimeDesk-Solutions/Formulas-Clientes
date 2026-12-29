@@ -47,28 +47,19 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
 
 
         List<TableMap> dados = buscarDadosRelatorioAnalitico(idsDeptos, idsNaturezas, dataLcto, agrupamento, entidades, documentos, idsContas);
+        if (dados.size() == 0) interromper("Não foram encontrados dados com os filtros selecionados.");
+
         List<TableMap> dadosSintetico = new ArrayList<>()
 
         if(detalhamento == 1){
             Map<String, BigDecimal> totaisNatureza = new HashMap<>();
-            String depto = ""
 
             for (dado in dados){
-                Long idLcto = dado.getLong("dab10id");
                 String natureza = dado.getString("codNatureza");
                 String departamento = dado.getString("codDepto");
                 String key = agrupamento == 0 ? departamento + "|" + natureza : natureza + "|" + departamento  ;
-                if (depto == dado.getString("codDepto")){
-                    BigDecimal vlrNatureza = dado.getBigDecimal_Zero("valor");
-                    BigDecimal totNatureza = totaisNatureza.containsKey(key) ? totaisNatureza.get(key) : new BigDecimal(0);
-                    BigDecimal soma = totNatureza + vlrNatureza
-                    totaisNatureza.put(key, soma);
-                }else{
-                    totaisNatureza.put(key, new BigDecimal(0));
-                    BigDecimal vlrNatureza = dado.getBigDecimal_Zero("valor");
-                    totaisNatureza.put(key, vlrNatureza)
-                }
-                depto = dado.getString("codDepto")
+                BigDecimal totNatureza = totaisNatureza.containsKey(key) ? totaisNatureza.get(key) : BigDecimal.ZERO;
+                totaisNatureza.put(key, totNatureza + dado.getBigDecimal_Zero("valor"));
             }
 
             Map<String, BigDecimal> hashOrdenado = new TreeMap<>(totaisNatureza); // Ordena o hash pela chave
@@ -116,15 +107,15 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
         }else if(agrupamento == 0 && detalhamento == 1 && impressao == 0){
             return gerarPDF("SCF_Lancamentos_Por_Depto_Nat_Sintetico_PDF", dadosSintetico);
         }else if(agrupamento == 0 && detalhamento == 1 && impressao == 1){
-            return gerarXLSX("SCF_Lancamentos_Por_Depto_Nat_Sintetico_Excel", dados);
+            return gerarXLSX("SCF_Lancamentos_Por_Depto_Nat_Sintetico_Excel", dadosSintetico);
         }else if(agrupamento == 1 && detalhamento == 0 && impressao == 0){
             return gerarPDF("SCF_Lancamentos_Por_Nat_Depto_Analitico_PDF", dados);
         }else if(agrupamento == 1 && detalhamento == 0 && impressao == 1){
             return gerarXLSX("SCF_Lancamentos_Por_Nat_Depto_Analitico_Excel", dados);
         }else if(agrupamento == 1 && detalhamento == 1 && impressao == 0){
-            return gerarPDF("SCF_Lancamentos_Por_Nat_Depto_Sintetico_PDF", dados);
+            return gerarPDF("SCF_Lancamentos_Por_Nat_Depto_Sintetico_PDF", dadosSintetico);
         }else{
-            return gerarXLSX("SCF_Lancamentos_Por_Nat_Depto_Sintetico_Excel", dados);
+            return gerarXLSX("SCF_Lancamentos_Por_Nat_Depto_Sintetico_Excel", dadosSintetico);
         }
     }
     private List<TableMap> buscarDadosRelatorioAnalitico(List<Long> idsDeptos, List<Long> idsNaturezas,
@@ -147,12 +138,12 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
         Parametro parametroContas = idsContas != null && idsContas.size() > 0 ? Parametro.criar("idsContas", idsContas) : null;
 
 
-        String orderBy = agrupamento == 0 ? "ORDER BY abb11codigo" : "ORDER BY abf10codigo"
+        String orderBy = agrupamento == 0 ? "ORDER BY abb11codigo, abf10codigo, dab10data, dab10id" : "ORDER BY abf10codigo, abb11codigo, dab10data, dab10id"
 
         String sql = "SELECT DISTINCT dab10id, abb11codigo AS codDepto, abb11nome AS nomeDepto, dab10data AS dtLcto, " +
                 "dab10historico AS historico,  " +
                 "CASE WHEN dab10mov = 0 THEN 'C' ELSE 'D' END AS movimentacao, abf10codigo AS codNatureza, abf10nome AS descrNat, " +
-                "dab10011valor AS valor " +
+                "CASE WHEN dab10mov = 0 THEN dab10011valor ELSE dab10011valor * -1 END AS valor " +
                 "FROM dab10 " +
                 "LEFT JOIN abb01 ON abb01id = dab10central "+
                 "INNER JOIN dab1001 ON dab1001lct = dab10id " +
@@ -174,6 +165,8 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
 
     }
     private List<TableMap> buscarContasCorrentesLctos(List<Long> idLcto){
+        if (idLcto == null || idLcto.size() == 0) return new ArrayList<>();
+
         String sql = "SELECT dab1002lct, STRING_AGG(dab01codigo, ',') AS codCC, STRING_AGG(dab01nome, ',') AS nomeCC " +
                 "FROM dab1002 "+
                 "INNER JOIN dab01 ON dab01id = dab1002cc "+
@@ -182,38 +175,7 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idLcto", idLcto));
     }
-    private List<TableMap> buscarDadosRelatorioSintetico(List<Long> idsDeptos, List<Long> idsNaturezas, LocalDate[] dataLcto, Integer agrupamento, Integer detalhamento){
-        String whereDeptos = idsDeptos != null && idsDeptos.size() > 0 ? "AND abb11id IN (:idsDeptos) " : "";
-        String whereNat = idsNaturezas != null && idsNaturezas.size() > 0 ? "AND abf10id IN (:idsNaturezas) " : "";
-        String whereDtLcto = dataLcto != null ? "AND dab10data between :dtInicial AND :dtFinal " : "";
-        String whereEmpresa = "WHERE dab10gc = :idEmpresa ";
-
-        Parametro parametroDeptos = idsDeptos != null && idsDeptos.size() > 0 ? Parametro.criar("idsDeptos", idsDeptos) : null;
-        Parametro parametroNat = idsDeptos != null && idsDeptos.size() > 0 ? Parametro.criar("idsDeptos", idsDeptos) : null;
-        Parametro parametroDtInicial = dataLcto != null ? Parametro.criar("dtInicial", dataLcto[0]) : null;
-        Parametro parametroDtFinal = dataLcto != null ? Parametro.criar("dtFinal", dataLcto[2]) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
-
-        String orderBy = agrupamento == 0 ? "ORDER BY abb11codigo" : "ORDER BY abf10codigo"
-
-        String sql = "SELECT DISTINCT abb11codigo AS codDepto, abb11nome AS nomeDepto, " +
-                "CASE WHEN dab10mov = 0 THEN 'C' ELSE 'D' END AS movimentacao, abf10codigo AS codNatureza, abf10nome AS descrNat, " +
-                "dab10011valor AS valor " +
-                "FROM dab10 " +
-                "INNER JOIN dab1001 ON dab1001lct = dab10id " +
-                "INNER JOIN abb11 ON abb11id = dab1001depto " +
-                "INNER JOIN dab1002 ON dab1002lct = dab10id " +
-                "LEFT JOIN dab01 ON dab01id = dab1002cc " +
-                "INNER JOIN dab10011 ON dab10011depto = dab1001id "+
-                "INNER JOIN abf10 ON abf10id = dab10011nat "+
-                whereDeptos+
-                whereNat+
-                whereDtLcto+
-                whereEmpresa +
-                orderBy
-
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroDeptos, parametroNat, parametroDtInicial, parametroDtFinal, parametroEmpresa)
-    }
 }
+//meta-sis-eyJkZXNjciI6IlNDRiAtIExhbsOnYW1lbnRvcyBwb3IgQ2VudHJvIGRlIEN1c3RvcyBlIE5hdCIsInRpcG8iOiJyZWxhdG9yaW8ifQ==
 //meta-sis-eyJkZXNjciI6IlNDRiAtIExhbsOnYW1lbnRvcyBwb3IgQ2VudHJvIGRlIEN1c3RvcyBlIE5hdCIsInRpcG8iOiJyZWxhdG9yaW8ifQ==
 //meta-sis-eyJkZXNjciI6IlNDRiAtIExhbsOnYW1lbnRvcyBwb3IgQ2VudHJvIGRlIEN1c3RvcyBlIE5hdCIsInRpcG8iOiJyZWxhdG9yaW8ifQ==

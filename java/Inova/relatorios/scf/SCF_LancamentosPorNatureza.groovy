@@ -66,7 +66,7 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
             dataFin = dataEmissao[1];
         }
         List<Long> idsGc = obterGCbyEmpresa(idEmpresas, "Da");
-        String whereNumDoc = "WHERE (abb01num BETWEEN :numDocIni AND :numDocFin OR abb01num IS NULL) ";
+        String whereNumDoc = numDocIni != null && numDocFin != null ? "WHERE (abb01num BETWEEN :numDocIni AND :numDocFin OR abb01num IS NULL) " : "WHERE TRUE ";
         String whereGcs = idsGc != null && idsGc.size() > 0 ? " AND dab10gc IN (:idsGc) " : "";
         String whereContas = contasCorrentes != null && contasCorrentes.size() > 0 ? "AND dab01id IN (:contasCorrentes)" : "";
         String whereTipoDoc = tipoDoc != null && tipoDoc.size() > 0 ? "AND aah01id IN (:tipoDoc)" : "";
@@ -75,8 +75,8 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
         String whereEntidade = entidades != null && entidades.size() > 0 ? "AND abe01id IN (:entidades)" : "";
         String whereDataEmissao = dataIni != null && dataFin != null ? "AND dab10data BETWEEN :dataIni AND :dataFin " : "";
 
-        Parametro parametroNumDocIni = Parametro.criar("numDocIni", numDocIni);
-        Parametro parametroNumDocFin = Parametro.criar("numDocFin", numDocFin);
+        Parametro parametroNumDocIni = numDocIni != null && numDocFin != null ? Parametro.criar("numDocIni", numDocIni) : null;
+        Parametro parametroNumDocFin = numDocIni != null && numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
         Parametro parametroEmpresa = idsGc != null && idsGc.size() > 0 ? Parametro.criar("idsGc", idsGc) : null;
         Parametro parametroContas = contasCorrentes != null && contasCorrentes.size() > 0 ? Parametro.criar("contasCorrentes", contasCorrentes) : null;
         Parametro parametroTipoDoc = tipoDoc != null && tipoDoc.size() > 0 ? Parametro.criar("tipoDoc", tipoDoc) : null;
@@ -114,7 +114,7 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
 
     }
     private List<Long> obterGCbyEmpresa(List<Long> empresa, String tabela) {
-        Criterion whereEmpresa = empresa != null ? Criterions.in("aac1001empresa", empresa) : null;
+        Criterion whereEmpresa = empresa != null && empresa.size() > 0 ? Criterions.in("aac1001empresa", empresa) : null;
         Criterion whereTabela = tabela != null ? Criterions.eq("aac1001tabela", tabela) : null;
 
         return getSession().createCriteria(Aac1001.class)
@@ -125,3 +125,4 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
     }
 }
 //meta-sis-eyJkZXNjciI6IlNDRiAtIExhbsOnYW1lbnRvcyBwb3IgTmF0dXJlemEiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
+//meta-sis-eyJkZXNjciI6IlNDRiAtIExhbsOnYW1lbnRvcyBQb3IgTmF0dXJlemEiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

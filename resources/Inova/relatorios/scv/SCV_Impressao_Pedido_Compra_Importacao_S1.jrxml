@@ -92,7 +92,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eaa0103qtComl}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.000000;-#,##0.000000">
 				<reportElement x="348" y="0" width="73" height="15" uuid="9f20662c-86b4-405d-af14-33d268abefb7"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="8"/>

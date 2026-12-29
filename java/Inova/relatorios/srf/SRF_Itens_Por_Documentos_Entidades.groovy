@@ -177,6 +177,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
 
     private List<TableMap> buscarItensDoc(Integer numDocIni, Integer numDocFin, List<Long>idsTipoDoc, List<Long>idsPcd,Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long>idsEntidades,List<Long>idsItens,Long idEmpresa, List<Integer> mps){
 
+        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
         String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -186,7 +187,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
         String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
         String whereES = resumoOperacao == 1 ? " and eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
-        String whereMps = mps.contains(-1) ? "AND abm01tipo IN (:mps) " : "";
+        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
@@ -199,7 +200,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
         Parametro parametroDtEntradaSaidaFin = dtEntradaSaida != null ? Parametro.criar("dtEntradaSaidaFin", dtEntradaSaida[1]) : null;
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens",idsItens) : null;
-        Parametro parametroMps = mps.contains(-1) ? Parametro.criar("mps", mps) : null;
+        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
         Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
 
         String sql = "SELECT ent.abe01id AS idEnt, ent.abe01codigo AS codEnt,ent.abe01na AS naEnt, abm01id, abm01codigo,abm01na,aah01codigo, abb01num as numNota,abb01data as dtNota, "+
@@ -209,7 +210,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
                         "INNER JOIN abd01 ON abd01id = eaa01pcd "+
                         "INNER JOIN eaa0103 ON eaa0103doc = eaa01id "+
                         "INNER JOIN abm01 ON abm01id = eaa0103item "+
-                        "INNER JOIN aam06 ON aam06id = abm01umu "+
+                        "LEFT JOIN aam06 ON aam06id = abm01umu "+
                         "INNER JOIN abb01 ON abb01id = eaa01central  "+
                         "INNER JOIN aah01 ON aah01id = abb01tipo "+
                         "INNER JOIN abe01 AS ent on ent.abe01id = abb01ent "+
@@ -235,6 +236,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
 
     private List<Long> obterIdsItensDoc(Integer numDocIni, Integer numDocFin, List<Long>idsTipoDoc, List<Long>idsPcd,Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long>idsEntidades,List<Long>idsItens,Long idEmpresa, List<Integer> mps){
 
+        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
         String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -244,7 +246,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
         String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
         String whereES = resumoOperacao == 1 ? " and eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
-        String whereMps = mps.contains(-1) ? "AND abm01tipo IN (:mps) " : "";
+        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
@@ -257,7 +259,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
         Parametro parametroDtEntradaSaidaFin = dtEntradaSaida != null ? Parametro.criar("dtEntradaSaidaFin", dtEntradaSaida[1]) : null;
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens",idsItens) : null;
-        Parametro parametroMps = mps.contains(-1) ? Parametro.criar("mps", mps) : null;
+        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
         Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
 
         String sql = "SELECT eaa0103id " +
@@ -265,7 +267,7 @@ public class SRF_Itens_Por_Documentos_Entidades extends RelatorioBase {
                     "INNER JOIN abd01 ON abd01id = eaa01pcd "+
                     "INNER JOIN eaa0103 ON eaa0103doc = eaa01id "+
                     "INNER JOIN abm01 ON abm01id = eaa0103item "+
-                    "INNER JOIN aam06 ON aam06id = abm01umu "+
+                    "LEFT JOIN aam06 ON aam06id = abm01umu "+
                     "INNER JOIN abb01 ON abb01id = eaa01central  "+
                     "INNER JOIN aah01 ON aah01id = abb01tipo "+
                     "INNER JOIN abe01 AS ent on ent.abe01id = abb01ent "+

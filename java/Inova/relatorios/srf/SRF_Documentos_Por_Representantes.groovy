@@ -101,8 +101,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         params.put("title", "SRF - Documento por Representantes");
         params.put("empresa", empresa.aac10codigo + "-" + empresa.aac10na);
         params.put("periodo", periodo);
-        params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\Logo Silcon.png");
-        params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\logoPrimeDesk.png");
+        params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\Inova\\relatorios\\srf\\LOGO_INOVA.jpg");
+        params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\Inova\\relatorios\\srf\\logoPrimeDesk.png");
 
 
 
@@ -178,6 +178,9 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
             }
         }
 
+        // Controla as linhas que já tiveram a devolução descontada, para não descontar de novo quando a nota tem mais de um representante
+        Set<TableMap> dadosProcessados = Collections.newSetFromMap(new IdentityHashMap<TableMap, Boolean>());
+
         for (representante in representantes) {
             Long idRep = representante.getLong("abe01id");
             String codRep = representante.getString("abe01codigo");
@@ -192,11 +195,13 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 Long idRep4 = dado.getLong("eaa01rep4");
                 if(idRep != idRep0 && idRep != idRep1 && idRep != idRep2 && idRep != idRep3 && idRep != idRep4) continue;
                 Long idItem = dado.getLong("eaa0103id");
-                dado.putAll(dado.getTableMap("eaa0103json"));
                 dado.put("codRep", codRep);
                 dado.put("naRep", nomeRep);
                 dado.put("txComis", txComissao);
                 //dado.remove("eaa0103json");
+
+                if (!dadosProcessados.add(dado)) continue;
+                dado.putAll(dado.getTableMap("eaa0103json"));
 
                 for (devolucao in listDevolucoesAjustado) {
                     Long idItemDev = devolucao.getLong("eaa01033itemdoc")
@@ -233,7 +238,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
 
         List<Long> idsGc = obterGCbyEmpresa(idsEmpresa, "Ea");
 
-        String whereNumDoc = "AND abb01nota.abb01num BETWEEN :numDocIni and :numDocFin ";
+        String whereNumDocIni = numDocIni != null ? "AND abb01nota.abb01num >= :numDocIni " : "";
+        String whereNumDocFin = numDocFin != null ? "AND abb01nota.abb01num <= :numDocFin " : "";
         String whereMov = resumoOperacao == 0 ? "AND eaa01nota.eaa01esmov = 0 " : "AND eaa01nota.eaa01esmov = 1 ";
         String whereClasDoc = "AND eaa01nota.eaa01clasdoc = 1 "
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01nota.aah01id IN (:idsTipoDoc) " : "";
@@ -241,7 +247,7 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         String whereDataEmissao = dtEmissao != null ? "AND abb01nota.abb01data BETWEEN :dtEmissaoIni AND :dtEmissaoFin " : "";
         String whereDataEntradaSaida = dtEntradaSaida != null ? "AND eaa01nota.eaa01esdata BETWEEN :esDataIni AND :esDataFin " : "";
         String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND (eaa01nota.eaa01rep0 IN (:idsReps) OR eaa01nota.eaa01rep1 IN (:idsReps) OR eaa01nota.eaa01rep2 IN (:idsReps) OR eaa01nota.eaa01rep3 IN (:idsReps) OR eaa01nota.eaa01rep4 IN (:idsReps)) " : "";
-        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01nota.eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("WHERE", Eaa01.class);
+        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01nota.eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("AND", Eaa01.class, "eaa01nota") + " ";
 
         Parametro parametroNumDocIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumDocFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
@@ -273,7 +279,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 " WHERE eaa01nota.eaa01clasDoc = " + Eaa01.CLASDOC_SRF +
                 " AND eaa01nota.eaa01cancData IS NULL " +
                 " AND eaa01nota.eaa01nfestat <> 5 " +
-                whereNumDoc +
+                whereNumDocIni +
+                whereNumDocFin +
                 whereMov +
                 whereTipoDoc +
                 wherePCD +
@@ -309,7 +316,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
 
         List<Long> idsGc = obterGCbyEmpresa(idsEmpresa, "Ea");
 
-        String whereNumDoc = "AND abb01num BETWEEN :numDocIni and :numDocFin ";
+        String whereNumDocIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
+        String whereNumDocFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereMov = resumoOperacao == 0 ? "AND eaa01esmov = 0 " : "AND eaa01esmov = 1 ";
         String whereClasDoc = "AND eaa01clasdoc = 1 "
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -317,7 +325,7 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         String whereDataEmissao = dtEmissao != null ? "AND abb01data BETWEEN :dtEmissaoIni AND :dtEmissaoFin " : "";
         String whereDataEntradaSaida = dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :esDataIni AND :esDataFin " : "";
         String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND (eaa01rep0 IN (:idsReps) OR eaa01rep1 IN (:idsReps) OR eaa01rep2 IN (:idsReps) OR eaa01rep3 IN (:idsReps) OR eaa01rep4 IN (:idsReps)) " : "";
-        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("WHERE", Eaa01.class);
+        String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
 
         Parametro parametroNumDocIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
@@ -342,7 +350,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 " WHERE eaa01clasDoc = " + Eaa01.CLASDOC_SRF +
                 " AND eaa01cancData IS NULL " +
                 " AND eaa01nfestat <> 5 " +
-                whereNumDoc +
+                whereNumDocIni +
+                whereNumDocFin +
                 whereMov +
                 whereTipoDoc +
                 wherePCD +
