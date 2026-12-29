@@ -127,42 +127,42 @@
 		<groupExpression><![CDATA[$F{abb01num}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField pattern="0000">
+				<textField pattern="0000" isBlankWhenNull="true">
 					<reportElement x="18" y="0" width="41" height="13" uuid="d5853af5-0fc3-40f6-b834-b16d6f86573d"/>
 					<textElement>
 						<font size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{abb01num}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="0" y="0" width="18" height="13" uuid="2a62552b-2024-4073-a364-a1d5aae4fdb8"/>
 					<textElement>
 						<font size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{aah01codigo}]]></textFieldExpression>
 				</textField>
-				<textField pattern="dd/MM/yyyy">
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 					<reportElement x="61" y="0" width="42" height="13" uuid="1358a4b8-9cf4-4c11-844d-236d17c88bf0"/>
 					<textElement>
 						<font size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{abb01data}]]></textFieldExpression>
 				</textField>
-				<textField pattern="dd/MM/yyyy">
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 					<reportElement x="107" y="0" width="45" height="13" uuid="00245706-a613-4e35-93b1-9c05c4af8034"/>
 					<textElement>
 						<font size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{eaa01esdata}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="157" y="0" width="52" height="13" uuid="bfba7f7a-5457-418b-9a8a-5eb4b90077d8"/>
 					<textElement>
 						<font size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{codEnt}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="209" y="0" width="269" height="13" uuid="2e57e3d0-33b9-4329-ba8e-06fa8527f306"/>
 					<textElement>
 						<font size="8"/>
@@ -218,21 +218,21 @@
 	</background>
 	<title>
 		<band height="26" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="235" height="13" uuid="95395110-089d-4401-aa05-dbe637749a86"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{title}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="405" y="0" width="100" height="13" uuid="a6320b54-8cc9-4cb6-81d3-2277c64e6267"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="618" y="13" width="184" height="13" uuid="3566155a-b266-42b5-8e6e-e1dbb3e823aa"/>
 				<textElement>
 					<font size="8"/>
@@ -323,21 +323,21 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="18" y="0" width="70" height="13" uuid="4869c21d-fd74-40cc-a14d-8ea0f60d0b90"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abm01codigo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="18" height="13" uuid="6bcf05fc-0581-4e4b-a8c1-d2887b0fb262"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{mps}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="88" y="0" width="324" height="13" uuid="b1db4e9f-c2e3-44d6-836f-de374fa95841"/>
 				<textElement>
 					<font size="8"/>

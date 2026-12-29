@@ -99,7 +99,7 @@
 				</textElement>
 				<text><![CDATA[Página]]></text>
 			</staticText>
-			<textField pattern="000">
+			<textField pattern="000" isBlankWhenNull="true">
 				<reportElement x="781" y="0" width="20" height="10" uuid="50dc604d-52e9-4341-9c51-e2b3897ecd1f"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
@@ -264,7 +264,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeEntidade}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;(-#,##0.00)">
+			<textField pattern="#,##0.00;(-#,##0.00)" isBlankWhenNull="true">
 				<reportElement x="542" y="0" width="53" height="10" uuid="e21553f2-44b1-44e1-92e4-323b997b845c">
 					<printWhenExpression><![CDATA[$F{nomeCampo1} != null]]></printWhenExpression>
 				</reportElement>
@@ -294,7 +294,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo4}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="59" y="0" width="32" height="10" uuid="b23e8a63-08f4-4e75-8391-1ed57539215c"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -312,7 +312,7 @@
 				</textElement>
 				<text><![CDATA[Emissão]]></text>
 			</staticText>
-			<textField pattern="dd/MM/yyyy HH:mm:ss">
+			<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
 				<reportElement x="37" y="1" width="100" height="10" uuid="fda466dc-cf27-4bfb-a52c-2938b7980922"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -343,7 +343,7 @@
 			<line>
 				<reportElement x="514" y="8" width="288" height="1" uuid="0c41f464-347a-4992-ad87-cdebcc236e2b"/>
 			</line>
-			<textField pattern="#,##0.00;(-#,##0.00)">
+			<textField pattern="#,##0.00;(-#,##0.00)" isBlankWhenNull="true">
 				<reportElement x="542" y="12" width="53" height="10" uuid="c2a7b262-cb20-4b2f-b4cd-625c5c3b470e">
 					<printWhenExpression><![CDATA[$F{nomeCampo1} != null && $P{totalizar1}]]></printWhenExpression>
 				</reportElement>

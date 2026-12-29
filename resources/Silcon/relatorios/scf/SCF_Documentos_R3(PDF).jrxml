@@ -78,7 +78,7 @@
 	</title>
 	<pageHeader>
 		<band height="28" splitType="Stretch">
-			<textField pattern="000">
+			<textField pattern="000" isBlankWhenNull="true">
 				<reportElement x="783" y="10" width="20" height="10" uuid="b523e375-eb2f-4572-af42-792679e242de"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
@@ -137,7 +137,7 @@
 			<line>
 				<reportElement x="0" y="10" width="802" height="1" uuid="232942a3-25d5-47c8-8e6b-053569231948"/>
 			</line>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="144" y="0" width="49" height="10" uuid="77a00968-9f5f-48f5-995a-5b6a114ebe35"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Arial" size="8"/>
@@ -309,7 +309,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{desconto} == null ? new BigDecimal(0) : $F{desconto}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="783" y="0" width="18" height="10" uuid="55194c07-5d86-4731-98b5-3ef5bce2f786"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
@@ -324,7 +324,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{daa01dtBaixa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="193" y="-1" width="44" height="11" uuid="78ae52ec-49c6-4e11-a3ae-bf91bcd3be31"/>
 				<textElement>
 					<font size="8"/>
@@ -338,7 +338,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abf16codigo}+"-"+$F{abf16nome}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="750" y="0" width="33" height="10" uuid="7d06d703-dd4e-4485-90b6-cb81c3a1b1e0"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -362,7 +362,7 @@
 			<line>
 				<reportElement x="0" y="0" width="802" height="1" uuid="52f94754-ddb4-4789-8353-53dab10d3f3d"/>
 			</line>
-			<textField pattern="dd/MM/yyyy HH.mm.ss">
+			<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="true">
 				<reportElement x="47" y="1" width="100" height="10" uuid="fda466dc-cf27-4bfb-a52c-2938b7980922"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>

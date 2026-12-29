@@ -318,7 +318,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codDespacho}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="514" y="0" width="100" height="13" uuid="88ec60d8-7ab2-4227-8a59-294bc9acffe6"/>
 				<textElement>
 					<font size="8"/>

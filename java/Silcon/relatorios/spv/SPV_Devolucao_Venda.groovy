@@ -136,3 +136,4 @@ public class SPV_Devolucao_Venda extends RelatorioBase {
     }
 }
 //meta-sis-eyJkZXNjciI6IlNQViAtIERldm9sdWNhbyBkZSBWZW5kYXMiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
+//meta-sis-eyJkZXNjciI6IlNQViAtIERldm9sdWNhbyBkZSBWZW5kYXMiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

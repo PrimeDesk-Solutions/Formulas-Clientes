@@ -122,3 +122,4 @@ public class CGS_Etiqueta_Modelo1 extends RelatorioBase {
         }
     }
 }
+//meta-sis-eyJkZXNjciI6IkNHUyAtIEV0aXF1ZXRhIE1vZGVsbyAxIiwidGlwbyI6InJlbGF0b3JpbyJ9

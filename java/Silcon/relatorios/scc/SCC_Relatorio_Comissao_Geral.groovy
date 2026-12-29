@@ -1,4 +1,3 @@
-
 package Silcon.relatorios.scc
 
 import br.com.multiorm.ColumnType
@@ -103,8 +102,8 @@ public class SCC_Relatorio_Comissao_Geral extends RelatorioBase {
         params.put("title", "SCC - Relatório Comissão Geral");
         params.put("empresa", empresa.aac10codigo + "-" + empresa.aac10na);
         params.put("periodo", periodo);
-        //params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\Logo Silcon.png");
-        //params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\logoPrimeDesk.png");
+        params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\Logo Silcon.png");
+        params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\logoPrimeDesk.png");
 
 
         if (campoLivre1 != null && campoFixo1 != null) interromper("Selecione apenas 1 valor por campo!");
@@ -368,7 +367,7 @@ public class SCC_Relatorio_Comissao_Geral extends RelatorioBase {
         String wherePCD = idsPcd != null && idsPcd.size() > 0 ? "AND eaa01pcd IN (:idsPcd) " : "";
         String whereDataEmissao = dtEmissao != null ? "AND abb01data BETWEEN :dtEmissaoIni AND :dtEmissaoFin " : "";
         String whereDataEntradaSaida = dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :esDataIni AND :esDataFin " : "";
-        String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND CAST(eaa0103json ->> 'id_representante' AS INTEGER) IN (:idsReps) " : " AND eaa0103json ->> 'id_representante' IS NOT NULL ";
+        String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND eaa0103json ->> 'id_representante' IN (:idsReps) " : " AND eaa0103json ->> 'id_representante' IS NOT NULL ";
         String whereEmpresa = idsGc != null && idsGc.size() > 0 ? "AND eaa01gc IN (:idsGc) " : getSamWhere().getWherePadrao("WHERE", Eaa01.class);
 
         Parametro parametroNumDocIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
@@ -467,3 +466,4 @@ public class SCC_Relatorio_Comissao_Geral extends RelatorioBase {
                 .getList(ColumnType.LONG);
     }
 }
+//meta-sis-eyJkZXNjciI6IlNDQyAtIFJlbGF0w7NyaW8gQ29taXNzw6NvIEdlcmFsIiwidGlwbyI6InJlbGF0b3JpbyJ9

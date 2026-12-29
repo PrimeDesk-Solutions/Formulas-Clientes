@@ -157,14 +157,14 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="61" height="13" uuid="0725f28c-6837-4fdf-af4b-ad689a661853"/>
 				<textElement>
 					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codCFOP}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="61" y="0" width="571" height="13" uuid="f5aa4784-172b-49af-8e7e-ce42fb1890c8"/>
 				<textElement>
 					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>

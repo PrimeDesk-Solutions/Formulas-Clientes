@@ -37,7 +37,7 @@
 				<line>
 					<reportElement x="639" y="0" width="163" height="1" uuid="45d1e87f-4523-42c7-9b68-cb8e7efa6c74"/>
 				</line>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="739" y="1" width="63" height="13" uuid="7e47396e-7a9a-462b-af7a-345f3a94911e"/>
 					<textElement textAlignment="Right">
 						<font size="8"/>
@@ -51,14 +51,14 @@
 		<groupExpression><![CDATA[$F{codDepto}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="0" y="0" width="35" height="13" uuid="67e4355b-f44e-4e27-97b1-74e3db4f3ad9"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{codDepto}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="35" y="0" width="204" height="13" uuid="ad870a4e-c58f-48e9-ab97-eae833019aa7"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -72,7 +72,7 @@
 				<line>
 					<reportElement x="639" y="0" width="163" height="1" uuid="ffcfe283-8e1f-4f5f-be1d-000bfb906552"/>
 				</line>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="739" y="1" width="63" height="13" uuid="c898c0ef-7d0f-4d25-bc62-9b194e9f6bf3"/>
 					<textElement textAlignment="Right">
 						<font size="8"/>
@@ -94,21 +94,21 @@
 	</background>
 	<title>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="225" height="13" uuid="54ed2ba6-4875-4863-b857-f93d3d394ab2"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{TITULO}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="283" y="0" width="304" height="13" uuid="162a913c-835c-407b-89c2-44805aaf5a17"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{EMPRESA}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="768" y="0" width="34" height="13" uuid="f64fb453-95e9-4eaa-bfbd-3cde517f6767"/>
 				<textElement>
 					<font size="8"/>
@@ -178,42 +178,42 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="61" y="0" width="49" height="13" uuid="b9fe0fba-3667-4883-8eeb-fb539f64ae13"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{dtLcto}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="110" y="0" width="23" height="13" uuid="4916d061-bdab-4042-a978-24ef6044c5bd"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codCC}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="133" y="0" width="74" height="13" uuid="ce8c9135-0024-469a-b537-1ec37e1bc08c"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCC}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="207" y="0" width="403" height="13" uuid="8ecc43f6-350c-4d9d-9166-0736b829c8d2"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{historico}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="610" y="0" width="49" height="13" uuid="3273253c-c1a5-4eba-b54b-f81138ff00f7"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{movimentacao}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="739" y="0" width="63" height="13" uuid="f68b81c7-55ce-4cac-919d-6d37268e3e49"/>
 				<textElement textAlignment="Right">
 					<font size="8"/>
@@ -227,7 +227,7 @@
 	</columnFooter>
 	<pageFooter>
 		<band height="16" splitType="Stretch">
-			<textField pattern="dd/MM/yyyy HH:mm:ss">
+			<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
 				<reportElement x="48" y="3" width="100" height="13" uuid="47256199-899f-4750-a891-d91abe3f02de"/>
 				<textElement>
 					<font size="8"/>

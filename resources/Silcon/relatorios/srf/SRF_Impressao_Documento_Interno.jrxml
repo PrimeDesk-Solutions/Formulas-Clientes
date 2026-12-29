@@ -9,10 +9,11 @@
 	<parameter name="parameter4" class="java.lang.String"/>
 	<parameter name="parameter5" class="java.lang.String"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["C:\\SAM-Servidor\\src\\main\\resources\\Silcon\\relatorios\\srf\\"]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
 	</parameter>
 	<parameter name="StreamSub1" class="java.lang.Object"/>
 	<parameter name="TIPODOCUMENTO" class="java.lang.String"/>
+	<parameter name="LOGO_EMPRESA" class="java.lang.String"/>
 	<field name="numDoc" class="java.lang.Integer"/>
 	<field name="codTipoDoc" class="java.lang.String"/>
 	<field name="nomeTipoDoc" class="java.lang.String"/>
@@ -215,7 +216,7 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 					</textElement>
 					<text><![CDATA[Condição de Pagamento:]]></text>
 				</staticText>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="0" y="18" width="206" height="20" uuid="e694f934-60f9-4087-9b64-31c4b71e62a1"/>
 					<textElement>
 						<font fontName="Arial" size="8"/>
@@ -243,21 +244,21 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 					</textElement>
 					<text><![CDATA[Total R$]]></text>
 				</staticText>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="486" y="1" width="68" height="14" uuid="a2ab034e-3f14-4215-a929-37ad914262aa"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{totalItem}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="486" y="16" width="68" height="15" uuid="ae76fda8-99e9-4a0f-8983-83c3423733ea"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{desconto}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="486" y="31" width="68" height="15" uuid="cd41618d-2d42-4916-bef7-bf2aaa72d1c6"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8"/>
@@ -667,44 +668,44 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 	</title>
 	<pageHeader>
 		<band height="264" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="91" y="10" width="100" height="23" uuid="de618210-a8c7-4431-a3ed-e8a0f738ed2a"/>
 				<textElement>
 					<font fontName="Arial" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeTipoDoc}.toUpperCase()]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="235" y="0" width="174" height="13" uuid="a44f1eca-5a7b-4d4f-a37a-4670116fb2f3"/>
 				<textElement>
 					<font fontName="Arial"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="235" y="23" width="174" height="13" uuid="2be5a655-6d20-485e-9b28-845398fd4cfc"/>
 				<textElement>
 					<font fontName="Arial"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{telefoneEmpresa}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="456" y="0" width="100" height="13" uuid="78b1be54-4f37-4ac8-aa36-df8aee939325"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new Date()]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="456" y="14" width="100" height="13" uuid="18b0a7ad-adb4-4c20-a7cb-8e0e203d3c5e"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
 			</textField>
-			<image>
+			<image onErrorType="Blank">
 				<reportElement x="1" y="0" width="78" height="69" uuid="3150c2f4-6cdf-441f-8f59-67a909cf2b4a"/>
-				<imageExpression><![CDATA["C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\Logo Silcon.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{LOGO_EMPRESA}]]></imageExpression>
 			</image>
 			<line>
 				<reportElement x="6" y="89" width="477" height="1" uuid="bfe77b20-dbae-443b-8bb1-7c3f4819ee9d"/>
@@ -716,7 +717,7 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 				</textElement>
 				<text><![CDATA[Nº]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="35" y="70" width="100" height="20" uuid="eb87bfca-823e-48cd-a13e-4e6eea485b1b"/>
 				<textElement>
 					<font fontName="Arial" size="12"/>
@@ -730,7 +731,7 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 				</textElement>
 				<text><![CDATA[Impressão:]]></text>
 			</staticText>
-			<textField pattern="dd/MM/yyyy HH:mm:ss">
+			<textField pattern="dd/MM/yyyy HH:mm:ss" isBlankWhenNull="true">
 				<reportElement x="371" y="69" width="112" height="13" uuid="6a16b90f-a588-4fe9-a150-f4b941ea873b"/>
 				<textElement>
 					<font fontName="Arial"/>
@@ -817,7 +818,7 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cepEntidade}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="365" y="109" width="163" height="15" uuid="15a70344-f163-4f8e-a3b4-909ac5864202"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -860,7 +861,7 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{usuario}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="410" y="139" width="132" height="15" uuid="ef07d990-6dbc-490b-92fe-d1c237b2e2bf"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -1031,13 +1032,13 @@ DATA ____/____/____            R.G. ____________________________]]></text>
 				</textElement>
 				<text><![CDATA[Comprador:]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="57" y="109" width="276" height="15" uuid="c29b34af-ca62-4490-914e-fc28cf9d8f4d"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[($F{enderecoEntidade} != null ? $F{enderecoEntidade} + ", " : "")+
-($F{numEndEntidade}.equals("0") ? "S/N" : $F{numEndEntidade} )]]></textFieldExpression>
+($F{numEndEntidade} == null ? "" : $F{numEndEntidade}.equals("0") ? "S/N" : $F{numEndEntidade})]]></textFieldExpression>
 			</textField>
 			<rectangle radius="5">
 				<reportElement x="475" y="212" width="82" height="26" uuid="ee29cfae-a80b-4f7e-bb3b-26c29a0aa824"/>

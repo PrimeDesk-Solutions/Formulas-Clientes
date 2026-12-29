@@ -31,22 +31,22 @@
 	<field name="abb01num" class="java.lang.String"/>
 	<field name="codTipoDoc" class="java.lang.String"/>
 	<field name="nomeTipoDoc" class="java.lang.String"/>
-	<variable name="totalGeral1" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral1" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo1}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral2" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral2" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo2}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral3" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral3" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo3}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral4" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral4" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo4}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral5" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral5" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo5}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral6" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral6" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo6}]]></variableExpression>
 	</variable>
 	<variable name="totalEnt1" class="java.math.BigDecimal" resetType="Group" resetGroup="Entidades" calculation="Sum">
@@ -191,21 +191,21 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="80" height="13" uuid="559fd417-8fd2-45b6-9232-f077244c2b46"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="80" y="0" width="196" height="13" uuid="4a9b91a8-fba3-4200-a2f8-6a566a8d7796"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{naEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="416" y="0" width="40" height="13" uuid="f25a92d4-c859-4bc1-bf70-ed86f8ce456d"/>
 				<textElement>
 					<font size="8"/>
@@ -247,14 +247,14 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo1}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="276" y="0" width="69" height="13" uuid="ecc078fc-9752-41c1-a749-d4262afd09ea"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codTipoDoc}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="345" y="0" width="71" height="13" uuid="b645ed77-e349-417c-840b-b7ea5650a410"/>
 				<textElement>
 					<font size="8"/>

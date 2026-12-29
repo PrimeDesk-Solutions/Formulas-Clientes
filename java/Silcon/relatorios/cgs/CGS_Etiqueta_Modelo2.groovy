@@ -99,3 +99,4 @@ public class CGS_Etiqueta_Modelo2 extends RelatorioBase {
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumInicial, parametroNumFinal, parametroDataIni, parametroDataFin, parametroImpressao, parametroMPS, parametroItens )
     }
 }
+//meta-sis-eyJkZXNjciI6IkNHUyAtIEV0aXF1ZXRhIE1vZGVsbyAyIiwidGlwbyI6InJlbGF0b3JpbyJ9

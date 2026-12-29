@@ -134,21 +134,21 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="163" y="0" width="45" height="13" uuid="76bb9b01-c0da-407f-b24c-e53cb73eb39a"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abm01codigo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="208" y="0" width="79" height="13" uuid="d7a9bb9c-6251-4a5f-90b8-27bb4eebafd1"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abm01na}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="139" y="0" width="24" height="13" uuid="c9eb6a38-f0b9-453d-866d-c07cedb4904a"/>
 				<textElement>
 					<font size="8"/>
@@ -176,21 +176,21 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo3}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="287" y="0" width="32" height="13" uuid="06f51664-37c3-4964-a4bc-3c72f185bbd6"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aam06codigo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="62" height="13" uuid="022e9401-495d-48c3-b727-62a058cb2143"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codRep}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="62" y="0" width="77" height="13" uuid="c86bc46b-01df-4818-9e6e-748e363ed1e1"/>
 				<textElement>
 					<font size="8"/>

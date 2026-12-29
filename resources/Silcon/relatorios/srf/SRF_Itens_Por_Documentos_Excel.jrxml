@@ -141,21 +141,21 @@
 				</textElement>
 				<text><![CDATA[REPRESENTANTE]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1217" y="0" width="75" height="13" uuid="dfeb96bc-b944-489c-a9a1-0b606c01f2fb"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCampo1}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1385" y="0" width="77" height="13" uuid="5e8d837a-4514-4f84-a3bc-3a2783a20e2c"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCampo3}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1292" y="0" width="93" height="13" uuid="a2af593d-12a9-444b-ab1a-8b594474fecf"/>
 				<textElement>
 					<font size="8"/>
@@ -218,21 +218,21 @@
 				</textElement>
 				<text><![CDATA[TAB. PREÇO ]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1462" y="0" width="77" height="13" uuid="b172c0ce-ec0b-465e-a92e-45a7de358033"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCampo4}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1539" y="0" width="77" height="13" uuid="9b837dd1-f0b4-475e-b344-cd344033fb07"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCampo5}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1616" y="0" width="186" height="13" uuid="17253367-63ee-4e9a-821c-2970815541c5"/>
 				<textElement>
 					<font size="8"/>

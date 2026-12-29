@@ -11,7 +11,7 @@
 	<parameter name="StreamSub1" class="java.lang.Object"/>
 	<parameter name="StreamSub2" class="java.lang.Object"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["C:\\SAM-Servidor\\src\\main\\resources\\Silcon\\relatorios\\srf\\"]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
 	</parameter>
 	<parameter name="parameter1" class="java.lang.String"/>
 	<parameter name="nomeEmpresa" class="java.lang.String"/>
@@ -95,21 +95,21 @@ $F{chaveDoc}.substring( 40, 44 )]]></initialValueExpression>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{cargaTrib}]]></textFieldExpression>
 				</textField>
-				<textField pattern="00000" isBlankWhenNull="false">
+				<textField pattern="00000" isBlankWhenNull="true">
 					<reportElement key="textField" positionType="Float" x="43" y="98" width="27" height="11" uuid="e54d31be-998a-413b-a2bb-63011f67311a"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{numDoc}]]></textFieldExpression>
 				</textField>
-				<textField pattern="" isBlankWhenNull="false">
+				<textField pattern="" isBlankWhenNull="true">
 					<reportElement key="textField-1" positionType="Float" x="169" y="98" width="46" height="11" uuid="1cff3eae-2823-4e37-a675-1ce8ddd1ba22"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{horaAutorizacao}]]></textFieldExpression>
 				</textField>
-				<textField pattern="dd/MM/yyyy" isBlankWhenNull="false">
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 					<reportElement key="textField-2" positionType="Float" x="112" y="98" width="55" height="11" uuid="901ae95d-4969-4c8c-ae93-6ff01b412f95"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -134,7 +134,7 @@ $F{chaveDoc}.substring( 40, 44 )]]></initialValueExpression>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{serie}]]></textFieldExpression>
 				</textField>
-				<textField pattern="dd/MM/yyyy" isBlankWhenNull="false">
+				<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 					<reportElement key="textField-2" positionType="Float" x="110" y="111" width="100" height="9" uuid="3dd251fb-2f75-40c0-b64e-6a714e211fa0"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
@@ -276,7 +276,7 @@ $F{chaveDoc}.substring( 40, 44 )]]></initialValueExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eaa0102pvCPF}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1" y="0" width="214" height="10" uuid="26987240-8ef3-4915-9ef2-6577cd872818"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="8"/>
@@ -301,21 +301,21 @@ $F{chaveDoc}.substring( 40, 44 )]]></initialValueExpression>
 					<printWhenExpression><![CDATA[new Boolean($F{eaa0102pvCPF} != null && $F{eaa0102pvCPF}.length() > 0)]]></printWhenExpression>
 				</reportElement>
 			</line>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="10" width="214" height="10" uuid="acb73ad3-8dd9-4250-85d8-c597fb417e12"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{enderecoEmpresa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="20" width="214" height="10" uuid="97aa63b0-9145-472d-b5f6-162e59ddb244"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{ufEmpresa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="2" y="30" width="212" height="10" uuid="01d83b9b-383e-431c-a85c-1feeccf01dc1"/>
 				<textElement textAlignment="Center">
 					<font fontName="Arial" size="7"/>
@@ -332,7 +332,7 @@ $F{chaveDoc}.substring( 40, 44 )]]></initialValueExpression>
 				</textElement>
 				<text><![CDATA[Subtotal]]></text>
 			</staticText>
-			<textField pattern="##0.00" isBlankWhenNull="false">
+			<textField pattern="##0.00" isBlankWhenNull="true">
 				<reportElement key="textField" positionType="Float" x="113" y="90" width="86" height="11" uuid="fb9d61e8-208e-4b76-9ed6-b0bca74f829f"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
@@ -346,7 +346,7 @@ $F{chaveDoc}.substring( 40, 44 )]]></initialValueExpression>
 				</textElement>
 				<text><![CDATA[Total R$]]></text>
 			</staticText>
-			<textField pattern="##0.00" isBlankWhenNull="false">
+			<textField pattern="##0.00" isBlankWhenNull="true">
 				<reportElement key="textField" positionType="Float" x="113" y="101" width="86" height="11" uuid="47f0b5aa-932f-4435-af9e-235a539e409a"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>

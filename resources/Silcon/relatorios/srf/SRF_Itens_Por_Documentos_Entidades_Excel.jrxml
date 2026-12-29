@@ -59,21 +59,21 @@
 				</textElement>
 				<text><![CDATA[EMISSÃO]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="514" y="0" width="66" height="13" uuid="0e3c1a27-da52-41d3-bfec-02782c6a0962"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCampo1}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="580" y="0" width="70" height="13" uuid="28c892da-35af-40d1-bd8f-a439f561a9c7"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeCampo2}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="650" y="0" width="103" height="13" uuid="ddf47cb7-0f8c-4a51-9e42-ae0fc6f071a1"/>
 				<textElement>
 					<font size="8"/>
@@ -118,77 +118,77 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="311" y="0" width="47" height="13" uuid="4e914dff-f03d-47ed-b49d-6a9b681dfb59"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aah01codigo}]]></textFieldExpression>
 			</textField>
-			<textField pattern="0000">
+			<textField pattern="0000" isBlankWhenNull="true">
 				<reportElement x="358" y="0" width="52" height="13" uuid="41cb36ab-7591-4bad-b268-5738a5dfb7b6"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{numNota}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="410" y="0" width="104" height="13" uuid="987b6c9d-b217-4c62-a7e4-6740a49b22ee"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{dtNota}]]></textFieldExpression>
 			</textField>
-			<textField pattern="###0.00;-###0.00">
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement x="514" y="0" width="66" height="13" uuid="1a71e49a-df70-4ae3-8c93-717a50d07043"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo1}]]></textFieldExpression>
 			</textField>
-			<textField pattern="###0.00;-###0.00">
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement x="580" y="0" width="70" height="13" uuid="8039c8c3-0f0f-4b90-bbff-9ef2b5c70989"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo2}]]></textFieldExpression>
 			</textField>
-			<textField pattern="###0.00;-###0.00">
+			<textField pattern="###0.00;-###0.00" isBlankWhenNull="true">
 				<reportElement x="650" y="0" width="103" height="13" uuid="10a35547-cc3b-4019-9869-9cd69afff4bd"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo3}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="3" y="0" width="61" height="13" uuid="fa0c5c8a-6a7e-464d-b3ae-7d9f47e84172"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="64" y="0" width="86" height="13" uuid="2e595a0e-0471-491d-b039-853e69f270f0"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{naEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="150" y="0" width="20" height="13" uuid="3012688f-531c-42b1-9515-7e3506d516d9"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{mps}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="218" y="0" width="93" height="13" uuid="0e79f2c4-0b25-489d-beda-8e4f97521ae2"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abm01na}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="170" y="0" width="48" height="13" uuid="526510ab-a5ad-4c60-b902-99e0bad36e41"/>
 				<textElement>
 					<font size="8"/>

@@ -244,7 +244,7 @@
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="5"/>
 				</textElement>
-				<textFieldExpression><![CDATA["NCM " + $F{eaa0103ncm_codigo} + ($F{eaa0103cClassTrib} != null ? "  cClassTrib " + $F{eaa0103cClassTrib} : "")]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($F{eaa0103ncm_codigo} != null ? "NCM " + $F{eaa0103ncm_codigo} : "") + ($F{eaa0103cClassTrib} != null ? "  cClassTrib " + $F{eaa0103cClassTrib} : "")]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement x="98" y="1" width="15" height="6" forecolor="#595959" uuid="c9662bbd-763d-40b0-869d-68870365e28e"/>

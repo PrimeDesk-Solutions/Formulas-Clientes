@@ -1,45 +1,46 @@
-package Silcon.relatorios.scf
+package Silcon.relatorios.scf;
 
 import br.com.multitec.utils.collections.TableMap;
+import sam.model.entities.aa.Aac10;
+import sam.model.entities.da.Dad01;
+import sam.server.samdev.relatorio.DadosParaDownload;
 import sam.server.samdev.relatorio.RelatorioBase;
-import sam.server.samdev.relatorio.DadosParaDownload
-import sam.server.samdev.relatorio.TableMapDataSource
+import sam.server.samdev.relatorio.TableMapDataSource;
 import sam.server.samdev.utils.Parametro;
-
-import java.util.Map;
-import java.util.HashMap;
 
 public class SCF_Cashback_Clientes extends RelatorioBase {
     @Override
     public String getNomeTarefa() {
         return "SCF - Cashback Clientes";
     }
+
     @Override
     public Map<String, Object> criarValoresIniciais() {
         Map<String, Object> filtrosDefault = new HashMap<>();
         return filtrosDefault;
     }
+
     @Override
     public DadosParaDownload executar() {
         List<Long> idsEntidades = getListLong("entidades");
         Boolean exibirLancamentos = getBoolean("lancamentos");
-        Long id = getLong("id") // ID retornado da tarefa SCF0210
+        Long id = getLong("id"); // ID retornado da tarefa SCF0210
+        Aac10 empresa = obterEmpresaAtiva();
 
-        if(id != null) exibirLancamentos = true;
+        if (id != null) exibirLancamentos = true;
 
         List<TableMap> dados = id == null ? buscarDadosRelatorio(idsEntidades) : buscarDadosById(id);
 
-        List<TableMap> listLctos = new ArrayList();
+        List<TableMap> listLctos = new ArrayList<>();
 
-        for(dado in dados){
+        for (dado in dados) {
             Long idCashback = dado.getLong("dad01id");
 
-            if(exibirLancamentos){
+            if (exibirLancamentos) {
                 List<TableMap> lctos = buscarLancamentosCashback(idCashback);
-                for(lcto in lctos){
-
+                for (lcto in lctos) {
                     lcto.put("mov", lcto.getInteger("dad0101es") == 0 ? "0-Entrada" : "1-Saída");
-                    lcto.put("dad0101valor", lcto.getInteger("dad0101es") == 0 ? lcto.getBigDecimal_Zero("dad0101valor") : lcto.getBigDecimal_Zero("dad0101valor") * -1)
+                    lcto.put("dad0101valor", lcto.getInteger("dad0101es") == 0 ? lcto.getBigDecimal_Zero("dad0101valor") : lcto.getBigDecimal_Zero("dad0101valor") * -1);
                     lcto.put("key", idCashback);
                     listLctos.add(lcto);
                 }
@@ -48,9 +49,10 @@ public class SCF_Cashback_Clientes extends RelatorioBase {
             }
         }
 
-        if(exibirLancamentos){
+        params.put("EMPRESA", empresa.getAac10codigo() + " - " + empresa.getAac10na());
+
+        if (exibirLancamentos) {
             params.put("TITULO", "SCF - Cashback Clientes (Analítico)");
-            params.put("EMPRESA", obterEmpresaAtiva().getAac10codigo() + " - " + obterEmpresaAtiva().getAac10na())
 
             // Cria os sub-relatórios
             TableMapDataSource dsPrincipal = new TableMapDataSource(dados);
@@ -61,45 +63,42 @@ public class SCF_Cashback_Clientes extends RelatorioBase {
         }
 
         params.put("TITULO", "SCF - Cashback Clientes (Sintético)");
-        params.put("EMPRESA", obterEmpresaAtiva().getAac10codigo() + " - " + obterEmpresaAtiva().getAac10na());
 
         return gerarPDF("SCF_Cashback_Clientes_Sintetico", dados);
     }
-    private List<TableMap> buscarDadosRelatorio(List<Long> idsEntidades){
-        String whereEntidades = idsEntidades != null && idsEntidades.size() > 0 ? "WHERE dad01ent IN (:idsEntidades) " : "";
+
+    private List<TableMap> buscarDadosRelatorio(List<Long> idsEntidades) {
+        String whereEntidades = idsEntidades != null && idsEntidades.size() > 0 ? "AND dad01ent IN (:idsEntidades) " : "";
         Parametro parametroEntidades = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
-
-        String sql = "SELECT abe01codigo, abe01nome, dad01saldo, dad01id, dad01obs " +
-                        "FROM dad01 " +
-                        "INNER JOIN abe01 ON abe01id = dad01ent " +
-                        whereEntidades +
-                        "ORDER BY abe01codigo";
-
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEntidades);
-
-    }
-    private List<TableMap> buscarLancamentosCashback(Long idCashback){
-        String sql = "SELECT dad0101data, dad0101hist, dad0101es, " +
-                    "dad0101valor, abb01num " +
-                    "FROM dad0101 " +
-                    "INNER JOIN abb01 ON abb01id = dad0101central " +
-                    "WHERE dad0101cb = :idCashback " +
-                    "ORDER BY dad0101data"
-
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idCashback", idCashback));
-    }
-    private List<TableMap> buscarDadosById(Long id){
-        String whereId = "WHERE dad01id = :id ";
-
-        Parametro parametroId = Parametro.criar("id", id);
 
         String sql = "SELECT abe01codigo, abe01nome, dad01saldo, dad01id, dad01obs " +
                 "FROM dad01 " +
                 "INNER JOIN abe01 ON abe01id = dad01ent " +
-                whereId +
+                getSamWhere().getWherePadrao("WHERE", Dad01.class) + " " +
+                whereEntidades +
                 "ORDER BY abe01codigo";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroId);
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEntidades);
+    }
+
+    private List<TableMap> buscarLancamentosCashback(Long idCashback) {
+        String sql = "SELECT dad0101data, dad0101hist, dad0101es, dad0101valor, abb01num " +
+                "FROM dad0101 " +
+                "INNER JOIN abb01 ON abb01id = dad0101central " +
+                "WHERE dad0101cb = :idCashback " +
+                "ORDER BY dad0101data, dad0101id";
+
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idCashback", idCashback));
+    }
+
+    private List<TableMap> buscarDadosById(Long id) {
+        String sql = "SELECT abe01codigo, abe01nome, dad01saldo, dad01id, dad01obs " +
+                "FROM dad01 " +
+                "INNER JOIN abe01 ON abe01id = dad01ent " +
+                "WHERE dad01id = :id " +
+                "ORDER BY abe01codigo";
+
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("id", id));
     }
 }
 //meta-sis-eyJkZXNjciI6IlNDRiAtIENhc2hiYWNrIENsaWVudGVzIiwidGlwbyI6InJlbGF0b3JpbyJ9

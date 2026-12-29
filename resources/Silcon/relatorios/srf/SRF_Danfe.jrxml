@@ -6,10 +6,11 @@
 	<property name="ireport.y" value="48"/>
 	<style name="style1" hAlign="Center"/>
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["C:\\FontesSam4\\formulas-multitec\\src\\main\\resources\\multitec\\relatorios\\srf\\"]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[""]]></defaultValueExpression>
 	</parameter>
 	<parameter name="StreamSub1" class="java.lang.Object"/>
 	<parameter name="empresaAtiva" class="java.lang.Long"/>
+	<parameter name="LOGO_EMPRESA" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[]]>
 	</queryString>
@@ -2176,9 +2177,9 @@
 					<pen lineWidth="0.4"/>
 				</graphicElement>
 			</rectangle>
-			<image>
+			<image onErrorType="Blank">
 				<reportElement x="2" y="2" width="66" height="35" uuid="2a2c0cf7-e384-40bf-bd57-f6d9039e73d8"/>
-				<imageExpression><![CDATA["C:\\SAM-Servidor\\samdev\\resources\\Silcon\\relatorios\\srf\\Logo Silcon.png"]]></imageExpression>
+				<imageExpression><![CDATA[$P{LOGO_EMPRESA}]]></imageExpression>
 			</image>
 			<textField isBlankWhenNull="true">
 				<reportElement x="70" y="2" width="102" height="35" uuid="f9b83501-b15d-4c73-8a52-16cec2985eb0"/>

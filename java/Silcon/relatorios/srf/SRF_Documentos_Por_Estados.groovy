@@ -1,22 +1,18 @@
-package Silcon.relatorios.srf
+package Silcon.relatorios.srf;
 
-import br.com.multiorm.Query
-import br.com.multitec.utils.collections.TableMap;
-import sam.server.samdev.relatorio.RelatorioBase;
-import sam.server.samdev.relatorio.DadosParaDownload
-import sam.server.samdev.utils.Parametro
-import br.com.multitec.utils.Utils;
 import java.time.LocalDate
-import sam.model.entities.aa.Aac10;
+import java.time.format.DateTimeFormatter
+
+import br.com.multitec.utils.Utils
+import br.com.multitec.utils.collections.TableMap
+import sam.model.entities.aa.Aac10
 import sam.model.entities.ea.Eaa01
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter;
-import java.util.Map;
-import java.util.HashMap;
-import sam.server.samdev.relatorio.TableMapDataSource
-
+import sam.server.samdev.relatorio.DadosParaDownload
+import sam.server.samdev.relatorio.RelatorioBase
+import sam.server.samdev.utils.Parametro
 
 public class SRF_Documentos_Por_Estados extends RelatorioBase {
+
     @Override
     public String getNomeTarefa() {
         return "SRF - Documentos Por Estados";
@@ -24,7 +20,7 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
 
     @Override
     public Map<String, Object> criarValoresIniciais() {
-        Map<String, Object> filtrosDefault = new HashMap()
+        Map<String, Object> filtrosDefault = new HashMap();
         filtrosDefault.put("total1", true);
         filtrosDefault.put("total2", true);
         filtrosDefault.put("total3", true);
@@ -39,7 +35,7 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         filtrosDefault.put("tipoOperacao", "0");
         filtrosDefault.put("impressao", "0");
         filtrosDefault.put("resumo", "0");
-        filtrosDefault.put("resumoOperacao", "0")
+        filtrosDefault.put("resumoOperacao", "0");
         return Utils.map("filtros", filtrosDefault);
     }
 
@@ -50,8 +46,8 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         List<Long> idsTipoDoc = getListLong("tipo");
         List<Long> idsPcd = getListLong("pcd");
         Integer resumoOperacao = getInteger("resumoOperacao");
-        LocalDate[] dtEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dtEntradaSaida = getIntervaloDatas("dataEntradaSaida");
+        LocalDate[] dtEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dtEntradaSaida = obterPeriodo("dataEntradaSaida");
         List<Long> idsEntidades = getListLong("entidade");
         List<Long> estados = getListLong("estados");
         boolean totalizar1 = getBoolean("total1");
@@ -77,11 +73,11 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         Long idEmpresa = empresa.aac10id;
         boolean devolucoes = getBoolean("chkDevolucao");
 
-        String periodo = ""
+        String periodo = "";
         if (dtEmissao != null) {
-            periodo = "Período Emissão: " + dtEmissao[0].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString() + " à " + dtEmissao[1].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString()
+            periodo = "Período Emissão: " + dtEmissao[0].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString() + " à " + dtEmissao[1].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString();
         } else if (dtEntradaSaida) {
-            periodo = "Período Entrada/Saída: " + dtEntradaSaida[0].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString() + " à " + dtEntradaSaida[1].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString()
+            periodo = "Período Entrada/Saída: " + dtEntradaSaida[0].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString() + " à " + dtEntradaSaida[1].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString();
         }
 
         params.put("totalizar1", totalizar1);
@@ -101,7 +97,6 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         if (campoLivre5 != null && campoFixo5 != null) interromper("Selecione apenas 1 valor por campo!");
         if (campoLivre6 != null && campoFixo6 != null) interromper("Selecione apenas 1 valor por campo!");
 
-
         Map<String, String> campos = new HashMap();
 
         campos.put("1", campoLivre1 != null ? campoLivre1 : campoFixo1 != null ? campoFixo1 : null);
@@ -111,29 +106,32 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         campos.put("5", campoLivre5 != null ? campoLivre5 : campoFixo5 != null ? campoFixo5 : null);
         campos.put("6", campoLivre6 != null ? campoLivre6 : campoFixo6 != null ? campoFixo6 : null);
 
-
         List<TableMap> dados = buscarDocumentos(numDocIni, numDocFin, idsTipoDoc, idsPcd, resumoOperacao, dtEmissao, dtEntradaSaida, idsEntidades, idEmpresa, estados);
 
-        if (dados.size() == 0) interromper("Não foram encontrado dados com os filtros selecionados.");
+        if (dados.size() == 0) interromper("Não foram encontrados dados com os filtros selecionados.");
 
-        List<Long> idsItensDoc = obterIdsItensDoc(numDocIni, numDocFin, idsTipoDoc, idsPcd, resumoOperacao, dtEmissao, dtEntradaSaida, idsEntidades, idEmpresa, estados);
+        List<Long> idsItensDoc = new ArrayList<>();
         List<TableMap> dadosRelatorio = new ArrayList();
         List<TableMap> listDevolucoesGeral = new ArrayList();
-        List<TableMap> listDevolucoesAjustado = new ArrayList<>()
+        List<TableMap> listDevolucoesAjustado = new ArrayList<>();
         def idControle = null;
         def idControleDevolucao = null;
         TableMap dadosTmp = new TableMap();
-        TableMap dadosTmpDev = new TableMap()
+        TableMap dadosTmpDev = new TableMap();
         TableMap valoresTotais = new TableMap();
         TableMap valoresTotaisDevolucao = new TableMap();
 
-
-        //		 Agrupa as devoluções
+        // Agrupa as devoluções
         if (devolucoes) {
+            for (dado in dados) {
+                Long idItemDoc = dado.getLong("eaa0103id");
+                idsItensDoc.add(idItemDoc);
+            }
+
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
-                    devolucao.putAll(devolucao.getTableMap("eaa0103json"));
+                    if (devolucao.getTableMap("eaa0103json") != null) devolucao.putAll(devolucao.getTableMap("eaa0103json"));
                     devolucao.remove("eaa0103json");
                     if (idControleDevolucao == null) {
                         dadosTmpDev.putAll(devolucao);
@@ -147,12 +145,12 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
                         tmpDev.putAll(valoresTotaisDevolucao);
                         listDevolucoesAjustado.add(tmpDev);
 
-                        dadosTmpDev = new TableMap()
+                        dadosTmpDev = new TableMap();
                         dadosTmpDev.putAll(devolucao);
                         valoresTotaisDevolucao = new TableMap();
                         idControleDevolucao = devolucao.getLong("eaa01033itemdoc");
 
-                        somarValores(devolucao, valoresTotaisDevolucao, campos)
+                        somarValores(devolucao, valoresTotaisDevolucao, campos);
                     }
                 }
 
@@ -163,15 +161,13 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
             }
         }
 
-
-
         for (dado in dados) {
             Long idItem = dado.getLong("eaa0103id");
-            dado.putAll(dado.getTableMap("eaa0103json"));
+            if (dado.getTableMap("eaa0103json") != null) dado.putAll(dado.getTableMap("eaa0103json"));
             dado.remove("eaa0103json");
 
             for (devolucao in listDevolucoesAjustado) {
-                Long idItemDev = devolucao.getLong("eaa01033itemdoc")
+                Long idItemDev = devolucao.getLong("eaa01033itemdoc");
                 if (idItem == idItemDev) {
                     comporDevolucoes(dado, devolucao, campos);
                 }
@@ -192,7 +188,7 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
 
                 dadosTmp = new TableMap();
                 dadosTmp.putAll(dado);
-                valoresTotais = new TableMap()
+                valoresTotais = new TableMap();
                 idControle = dado.getLong("eaa01id");
                 somarValores(dado, valoresTotais, campos);
             }
@@ -203,16 +199,23 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         tmp.putAll(valoresTotais);
         comporValores(tmp, campos);
 
-        dadosRelatorio.add(tmp)
-
+        dadosRelatorio.add(tmp);
 
         if (impressao == 0) return gerarPDF("SRF_Documentos_Por_Estados_PDF", dadosRelatorio);
         return gerarXLSX("SRF_Documentos_Por_Estados_Excel", dadosRelatorio);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
 
-    private buscarDocumentos(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, Long idEmpresa, List<Long> estados) {
-        // Data Emissao
+    private List<TableMap> buscarDocumentos(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, Long idEmpresa, List<Long> estados) {
+        // Data Emissão
         LocalDate dtEmissIni = null;
         LocalDate dtEmissFin = null;
         if (dtEmissao != null) {
@@ -220,7 +223,7 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
             dtEmissFin = dtEmissao[1];
         }
 
-        // Data Entrada/Saida
+        // Data Entrada/Saída
         LocalDate dtEntradaSaidaIni = null;
         LocalDate dtEntradaSaidaFin = null;
         if (dtEntradaSaida != null) {
@@ -233,11 +236,11 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
         String wherePcd = idsPcd != null && idsPcd.size() > 0 ? "AND abd01id IN (:idsPcd) " : "";
         String whereDtEmissao = dtEmissIni != null && dtEmissFin != null ? "AND abb01data BETWEEN :dtEmissIni AND :dtEmissFin " : "";
-        String whereDtEntradaSaida = dtEntradaSaidaIni != null && dtEntradaSaidaFin != null ? "AND eaa01esdata between :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
+        String whereDtEntradaSaida = dtEntradaSaidaIni != null && dtEntradaSaidaFin != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
         String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
-        String whereEstados = estados != null && estados.size() > 0 ? " AND aag02id IN (:estados) " : "";
+        String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
+        String whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
+        String whereEstados = estados != null && estados.size() > 0 ? "AND aag02id IN (:estados) " : "";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
@@ -248,28 +251,25 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
         Parametro parametroDtEntradaSaidaIni = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaIni", dtEntradaSaida[0]) : null;
         Parametro parametroDtEntradaSaidaFin = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaFin", dtEntradaSaida[1]) : null;
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
         Parametro parametroEstados = estados != null && estados.size() > 0 ? Parametro.criar("estados", estados) : null;
 
-        String sql = "SELECT abb01num,abb01data, eaa01esdata, eaa0103id, eaa01id, aag02uf, aag02nome, " +
-                "ent.abe01codigo AS codEnt, ent.abe01nome AS naEnt,aah01codigo,aah01nome, abe30nome,abe40nome, " +
-                "eaa0103qtuso,eaa0103qtcoml, eaa0103unit, eaa0103unit,eaa0103total,eaa0103totdoc, eaa0103totfinanc, eaa0103json " +
-                " FROM eaa01  " +
-                " INNER JOIN abb01 ON abb01id = eaa01central  " +
-                " INNER JOIN abd01 ON abd01id = eaa01pcd  " +
-                " INNER JOIN abe01 AS ent on ent.abe01id = abb01ent  " +
-                " INNER JOIN eaa0102 ON eaa0102doc = eaa01id  " +
-                " LEFT JOIN eaa0101 ON eaa0101doc = eaa01id AND eaa0101principal = 1 "+
-                " LEFT JOIN aag0201 ON aag0201id = eaa0101municipio " +
-                " LEFT JOIN aag02 ON aag02id = aag0201uf " +
-                " INNER JOIN eaa0103 on eaa0103doc = eaa01id  " +
-                " INNER JOIN aah01 ON aah01id = abb01tipo  " +
-                " LEFT JOIN abe30 ON abe30id = eaa01cp  " +
-                " LEFT JOIN abe40 ON abe40id = eaa01tp  " +
-                " INNER JOIN abe0101 ON abe0101ent = ent.abe01id and abe0101principal = 1  " +
-                " WHERE eaa01clasDoc = " + Eaa01.CLASDOC_SRF +
-                " AND eaa01cancData IS NULL " +
-                " AND eaa01nfestat <> 5 " +
+        String sql = "SELECT abb01num, abb01data, eaa01esdata, eaa0103id, eaa01id, aag02uf, aag02nome, " +
+                "ent.abe01codigo AS codent, ent.abe01nome AS naent, aah01codigo, aah01nome, abe30nome, abe40nome, " +
+                "eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103total, eaa0103totdoc, eaa0103totfinanc, eaa0103json " +
+                "FROM eaa01 " +
+                "INNER JOIN abb01 ON abb01id = eaa01central " +
+                "INNER JOIN abd01 ON abd01id = eaa01pcd " +
+                "INNER JOIN abe01 AS ent ON ent.abe01id = abb01ent " +
+                "LEFT JOIN eaa0101 ON eaa0101doc = eaa01id AND eaa0101principal = 1 " +
+                "LEFT JOIN aag0201 ON aag0201id = eaa0101municipio " +
+                "LEFT JOIN aag02 ON aag02id = aag0201uf " +
+                "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
+                "INNER JOIN aah01 ON aah01id = abb01tipo " +
+                "LEFT JOIN abe30 ON abe30id = eaa01cp " +
+                "LEFT JOIN abe40 ON abe40id = eaa01tp " +
+                "WHERE eaa01clasdoc = " + Eaa01.CLASDOC_SRF + " " +
+                "AND eaa01cancdata IS NULL " +
+                "AND eaa01nfestat <> 5 " +
                 whereEmpresa +
                 whereNumIni +
                 whereNumFin +
@@ -278,101 +278,27 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
                 whereDtEmissao +
                 whereDtEntradaSaida +
                 whereEntidade +
-                whereES +
+                whereMovimento +
                 whereEstados +
-                "ORDER BY aag02uf"
+                "ORDER BY aag02uf, abb01num, eaa01id";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade, parametroEstados);
-
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade, parametroEstados);
     }
-
-    private List<Long> obterIdsItensDoc(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, Long idEmpresa, List<Long> estados) {
-        // Data Emissao
-        LocalDate dtEmissIni = null;
-        LocalDate dtEmissFin = null;
-        if (dtEmissao != null) {
-            dtEmissIni = dtEmissao[0];
-            dtEmissFin = dtEmissao[1];
-        }
-
-        // Data Entrada/Saida
-        LocalDate dtEntradaSaidaIni = null;
-        LocalDate dtEntradaSaidaFin = null;
-        if (dtEntradaSaida != null) {
-            dtEntradaSaidaIni = dtEntradaSaida[0];
-            dtEntradaSaidaFin = dtEntradaSaida[1];
-        }
-
-        String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
-        String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
-        String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
-        String wherePcd = idsPcd != null && idsPcd.size() > 0 ? "AND abd01id IN (:idsPcd) " : "";
-        String whereDtEmissao = dtEmissIni != null && dtEmissFin != null ? "AND abb01data BETWEEN :dtEmissIni AND :dtEmissFin " : "";
-        String whereDtEntradaSaida = dtEntradaSaidaIni != null && dtEntradaSaidaFin != null ? "AND eaa01esdata between :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
-        String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
-        String whereEstados = estados != null && estados.size() > 0 ? " AND aag02id IN (:estados) " : "";
-
-
-        Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
-        Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
-        Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idsTipoDoc", idsTipoDoc) : null;
-        Parametro parametroPcd = idsPcd != null && idsPcd.size() > 0 ? Parametro.criar("idsPcd", idsPcd) : null;
-        Parametro parametroDtEmissaoIni = dtEmissao != null && dtEmissao.size() > 0 ? Parametro.criar("dtEmissIni", dtEmissao[0]) : null;
-        Parametro parametroDtEmissaoFin = dtEmissao != null && dtEmissao.size() > 0 ? Parametro.criar("dtEmissFin", dtEmissao[1]) : null;
-        Parametro parametroDtEntradaSaidaIni = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaIni", dtEntradaSaida[0]) : null;
-        Parametro parametroDtEntradaSaidaFin = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaFin", dtEntradaSaida[1]) : null;
-        Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
-        Parametro parametroEstados = estados != null && estados.size() > 0 ? Parametro.criar("estados", estados) : null;
-
-
-        String sql = "SELECT DISTINCT eaa0103id" +
-                " FROM eaa01  " +
-                " INNER JOIN abb01 ON abb01id = eaa01central  " +
-                " INNER JOIN abd01 ON abd01id = eaa01pcd  " +
-                " INNER JOIN abe01 AS ent on ent.abe01id = abb01ent  " +
-                " INNER JOIN eaa0102 ON eaa0102doc = eaa01id  " +
-                " LEFT JOIN eaa0101 ON eaa0101doc = eaa01id AND eaa0101principal = 1 "+
-                " LEFT JOIN aag0201 ON aag0201id = eaa0101municipio " +
-                " LEFT JOIN aag02 ON aag02id = aag0201uf " +
-                " INNER JOIN eaa0103 AS eaa0103doc on eaa0103doc = eaa01id  " +
-                " INNER JOIN aah01 ON aah01id = abb01tipo  " +
-                " INNER JOIN abe30 ON abe30id = eaa01cp  " +
-                " LEFT JOIN abe40 ON abe40id = eaa01tp  " +
-                " INNER JOIN abe0101 ON abe0101ent = ent.abe01id and abe0101principal = 1  " +
-                " WHERE eaa01clasDoc = " + Eaa01.CLASDOC_SRF +
-                " AND eaa01cancData IS NULL " +
-                " AND eaa01nfestat <> 5 " +
-                whereEmpresa +
-                whereNumIni +
-                whereNumFin +
-                whereTipoDoc +
-                wherePcd +
-                whereDtEmissao +
-                whereDtEntradaSaida +
-                whereEntidade +
-                whereEstados +
-                whereES;
-
-        return getAcessoAoBanco().obterListaDeLong(sql, parametroEmpresa, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade, parametroEstados);
-
-    }
-
 
     private List<TableMap> obterDevolucao(List<Long> idsItem) {
-        def whereItem = " WHERE eaa01033itemdoc IN (:item) "
+        def whereItem = " WHERE eaa01033itemdoc IN (:item) ";
 
-        def sql = " SELECT eaa01033itemdoc, eaa01033qtComl, eaa01033qtUso, eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103totfinanc, eaa0103total, eaa0103totdoc, eaa0103totdoc, eaa0103json " +
-                " FROM eaa01033 " +
-                " INNER JOIN eaa0103 on eaa0103id = eaa01033item  " +
+        def sql = "SELECT eaa01033itemdoc, eaa01033qtcoml, eaa01033qtuso, eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103totfinanc, eaa0103total, eaa0103totdoc, eaa0103json " +
+                "FROM eaa01033 " +
+                "INNER JOIN eaa0103 ON eaa0103id = eaa01033item " +
+                "INNER JOIN eaa01 ON eaa01id = eaa0103doc " +
                 whereItem +
-                " AND (eaa01033qtComl > 0 OR eaa01033qtUso > 0) " +
-                " ORDER BY eaa01033itemdoc ";
+                "AND (eaa01033qtcoml > 0 OR eaa01033qtuso > 0) " +
+                "AND eaa01cancdata IS NULL AND eaa01nfestat <> 5 " + // Desconsidera devoluções canceladas
+                "ORDER BY eaa01033itemdoc";
 
-        def p1 = criarParametroSql("item", idsItem)
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, p1)
+        def parametroItem = criarParametroSql("item", idsItem);
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroItem);
     }
 
     private void somarValores(TableMap valoresDocumento, TableMap valoresTotais, Map<String, String> campos) {
@@ -386,20 +312,20 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
                         BigDecimal valorTotal = valoresTotais.getBigDecimal(nomeCampo) == null ? new BigDecimal(0) : valoresTotais.getBigDecimal(nomeCampo);
                         BigDecimal valorItem = valoresDocumento.getBigDecimal(nomeCampo) == null ? new BigDecimal(0) : valoresDocumento.getBigDecimal(nomeCampo);
                         BigDecimal soma = valorTotal + valorItem;
-                        valoresTotais.put(nomeCampo, soma)
+                        valoresTotais.put(nomeCampo, soma);
                     }
                 }
             }
         }
-
     }
+
     private void comporValores(TableMap dado, HashMap<String, String> campos) {
         for (campo in campos) {
             if (campo.value != null) {
                 String nomeCampo = buscarNomeCampoFixo(campo.value);
                 if (nomeCampo != null) {
                     dado.put("nomeCampo" + campo.key, campo.value);
-                    dado.put("valorCampo" + campo.key, dado.getBigDecimal_Zero(nomeCampo))
+                    dado.put("valorCampo" + campo.key, dado.getBigDecimal_Zero(nomeCampo));
                 } else {
                     nomeCampo = buscarNomeCampoLivre(campo.value);
                     dado.put("nomeCampo" + campo.key, nomeCampo);
@@ -408,6 +334,7 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
             }
         }
     }
+
     private void comporDevolucoes(TableMap valores, TableMap devolucao, Map<String, String> campos) {
         for (campo in campos) {
             if (campo != null) {
@@ -420,35 +347,29 @@ public class SRF_Documentos_Por_Estados extends RelatorioBase {
             }
         }
     }
-    private buscarNomeCampoFixo(String campo) {
+
+    private String buscarNomeCampoFixo(String campo) {
         switch (campo) {
             case "Qtde. de Uso":
-                return "eaa0103qtuso"
-                break
+                return "eaa0103qtuso";
             case "Qtde. Comercial":
-                return "eaa0103qtcoml"
-                break
+                return "eaa0103qtcoml";
             case "Preço Unitário":
-                return "eaa0103unit"
-                break
+                return "eaa0103unit";
             case "Total do Item":
-                return "eaa0103total"
-                break
+                return "eaa0103total";
             case "Total Documento":
-                return "eaa0103totdoc"
-                break
+                return "eaa0103totdoc";
             case "Total Financeiro":
-                return "eaa0103totfinanc"
-                break
+                return "eaa0103totfinanc";
             default:
-                return null
-                break
+                return null;
         }
     }
 
     public String buscarNomeCampoLivre(String campo) {
-        def sql = " SELECT aah02descr FROM aah02 WHERE aah02nome = :nome "
-        return getAcessoAoBanco().obterString(sql, criarParametroSql("nome", campo))
-
+        def sql = "SELECT aah02descr FROM aah02 WHERE aah02nome = :nome";
+        return getAcessoAoBanco().obterString(sql, criarParametroSql("nome", campo));
     }
 }
+//meta-sis-eyJkZXNjciI6IlNSRiAtIERvY3VtZW50b3MgUG9yIEVzdGFkb3MiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

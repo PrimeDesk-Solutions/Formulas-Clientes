@@ -42,18 +42,14 @@
 		<variableExpression><![CDATA[$F{valor}]]></variableExpression>
 		<initialValueExpression><![CDATA[new BigDecimal(0)]]></initialValueExpression>
 	</variable>
-	<variable name="somaNaturezas" class="java.math.BigDecimal" resetType="Group" resetGroup="natureza" calculation="Sum">
-		<variableExpression><![CDATA[$F{valor}]]></variableExpression>
-		<initialValueExpression><![CDATA[new BigDecimal(0)]]></initialValueExpression>
-	</variable>
 	<variable name="somaDepts" class="java.math.BigDecimal" resetType="Group" resetGroup="centroCusto" calculation="Sum">
 		<variableExpression><![CDATA[$F{valor}]]></variableExpression>
 		<initialValueExpression><![CDATA[new BigDecimal(0)]]></initialValueExpression>
 	</variable>
-	<variable name="totDesc" class="java.math.BigDecimal" resetType="Group" resetGroup="natureza" calculation="Sum">
+	<variable name="totDesc" class="java.math.BigDecimal" resetType="Group" resetGroup="centroCusto" calculation="Sum">
 		<variableExpression><![CDATA[$F{desconto}]]></variableExpression>
 	</variable>
-	<variable name="totLiquido" class="java.math.BigDecimal" resetType="Group" resetGroup="natureza" calculation="Sum">
+	<variable name="totLiquido" class="java.math.BigDecimal" resetType="Group" resetGroup="centroCusto" calculation="Sum">
 		<variableExpression><![CDATA[$F{liquido}]]></variableExpression>
 	</variable>
 	<group name="centroCusto">
@@ -110,19 +106,6 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{somaDepts}]]></textFieldExpression>
 				</textField>
-			</band>
-		</groupFooter>
-	</group>
-	<group name="natureza">
-		<groupExpression><![CDATA[$F{abf10codigo}]]></groupExpression>
-		<groupHeader>
-			<band>
-				<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-			</band>
-		</groupHeader>
-		<groupFooter>
-			<band>
-				<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
 			</band>
 		</groupFooter>
 	</group>
@@ -235,15 +218,6 @@
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<text><![CDATA[VALOR]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="29" y="10" width="71" height="10" isRemoveLineWhenBlank="true" uuid="41b9404e-f999-468e-b817-d075496c9200">
-					<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="8"/>
-				</textElement>
-				<text><![CDATA[NATUREZA]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="249" y="10" width="32" height="10" uuid="61267bfd-7eb8-4155-bbb6-4f337f013122">
