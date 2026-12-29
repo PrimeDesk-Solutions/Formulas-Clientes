@@ -63,50 +63,26 @@ public class SSRF_ResumoDocumentosAnuais extends RelatorioBase {
         }
 
         if(campoFixo != null && campoLivre != null) interromper("Insira apenas um valor de campo por filtro")
-        List<TableMap> dados = buscarDocumentos(numDocIni,numDocFin,idsTipoDoc,idsPcd,resumoOperacao,idsEntidades,
-        representantes,idsMunicipios,ano,idEmpresa,opcaoResumo);
-       
-       for(dado in dados){
+        if(campoFixo == null && campoLivre == null) interromper("Informe o campo que será totalizado.")
+        if(ano == null) interromper("Informe o ano.")
 
-            Long idFiltro = resumo == 0 ? dado.getLong("abe01id") : dado.getLong("abm01id")
-            TableMap tmCamposLivres = new TableMap();
-            TableMap tmCamposLivresDevolvido = new TableMap();
-            TableMap tmCamposFixoDev = new TableMap();
+        // Notas do ano, já somadas por mês
+        List<TableMap> valoresNotas = buscarValoresPorMes(false,campoFixo,campoLivre,numDocIni,numDocFin,idsTipoDoc,idsPcd,resumoOperacao,idsEntidades,
+                representantes,idsMunicipios,ano,idEmpresa,opcaoResumo);
 
-            TableMap total = new TableMap();
+        // Devoluções feitas no ano, no mês em que ocorreram
+        List<TableMap> valoresDevolucoes = devolucao ? buscarValoresPorMes(true,campoFixo,campoLivre,numDocIni,numDocFin,idsTipoDoc,idsPcd,resumoOperacao,idsEntidades,
+                representantes,idsMunicipios,ano,idEmpresa,opcaoResumo) : new ArrayList<TableMap>();
 
+        Map<Long, TableMap> linhas = new HashMap();
+        for(valor in valoresNotas) somarMes(linhas,valor,1);
+        for(valor in valoresDevolucoes) somarMes(linhas,valor,-1);
 
-            for(int i = 1; i <= 12; i++){
+        if(linhas.isEmpty()) interromper("Não foram encontrados dados com os filtros selecionados.");
 
-                if(campoFixo != null){
-                    buscarTotalPorMes(dado,idFiltro,campoFixo,i,resumoOperacao,ano,idEmpresa,opcaoResumo);
-                }
-
-                if(campoLivre != null){
-                	 buscarTotalLivreMes(idFiltro,campoLivre,i,tmCamposLivres,ano,resumoOperacao,idEmpresa,opcaoResumo);  
-
-                }
-               
-                if(devolucao){
-                    if(campoLivre != null){
-                        obterDevolucaoLivre(idFiltro,campoLivre,i,tmCamposLivresDevolvido,resumoOperacao,ano,idEmpresa,opcaoResumo);
-                        total.put("valor"+i,tmCamposLivres.getBigDecimal_Zero("valor"+i) - tmCamposLivresDevolvido.getBigDecimal_Zero("valor"+i))
-                        dado.putAll(total);
-                    }
-                   if(campoFixo != null){
-                        obterDevolucaoFixos(idFiltro,campoFixo,campoLivre,i,tmCamposFixoDev,resumoOperacao,ano,idEmpresa,opcaoResumo);
-                        total.put("valor"+i,dado.getBigDecimal_Zero("valor"+i) - tmCamposFixoDev.getBigDecimal_Zero("valor"+i));
-                        dado.putAll(total);
-                    }
-                   
-                }
-                if(campoLivre != null){
-                    dado.putAll(tmCamposLivres)
-                }
-                total.put("total",total.getBigDecimal_Zero("total") + dado.getBigDecimal_Zero("valor"+i))
-            }   
-            dado.putAll(total)
-       }
+        String campoCodigo = opcaoResumo == 0 ? "abe01codigo" : "abm01codigo";
+        List<TableMap> dados = new ArrayList(linhas.values());
+        dados.sort{ linhaA, linhaB -> (linhaA.getString(campoCodigo) ?: "") <=> (linhaB.getString(campoCodigo) ?: "") }
 
        if(opcaoResumo == 0){
             params.put("title","Resumo por Entidades");
@@ -121,219 +97,92 @@ public class SSRF_ResumoDocumentosAnuais extends RelatorioBase {
         
         
 	}
-    private List<TableMap> buscarDocumentos(Integer numDocIni,Integer numDocFin,List<Long>idsTipoDoc,List<Long>idsPcd,Integer resumoOperacao,List<Long>idsEntidades,
-        List<Long> representantes,List<Long> idsMunicipios,Integer ano,Long idEmpresa, Integer opcaoResumo){
-            String whereNumIni = numDocIni != null ? "where abb01num >= :numDocIni " : "";
-            String whereNumFin = numDocFin != null ? "and abb01num <= :numDocFin " : "";
-            String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "and aah01id in (:idsTipoDoc) " : "";
-            String wherePcd = idsPcd != null && idsPcd.size() > 0 ? "and abd01id in (:idsPcd) " : "";
-            String whereES = resumoOperacao == 1 ? " and eaa01esMov = 1 " : " and eaa01esMov = 0";
-            String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "and abe01id in (:idsEntidades) " : "";
-            String whereReps = representantes != null && representantes.size() > 0 ? "abe01id in (:representantes) " : ""
-            String whereMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? "and aag0201id in (:idsMunicipios) " : "";
-            String whereEmpresa = "and eaa01gc = :idEmpresa ";
-            String whereAno = "and extract(year from abb01data) = :ano ";
-  		  String whereClassDoc = " and eaa01clasDoc = 1 "
+    // Acumula o valor no mês e no total da linha (entidade ou item)
+    private void somarMes(Map<Long, TableMap> linhas, TableMap valor, Integer sinal){
+        Long idFiltro = valor.getLong("idFiltro");
+        TableMap linha = linhas.get(idFiltro);
 
-
-            Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
-            Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
-            Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idsTipoDoc",idsTipoDoc) : null;
-            Parametro parametroPcd = idsPcd != null && idsPcd.size() > 0 ? Parametro.criar("idsPcd", idsPcd) : null;
-            Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
-            Parametro parametroReps = representantes != null && representantes.size() > 0 ? Parametro.criar("representantes", representantes) : null;
-            Parametro parametroMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? Parametro.criar("idsMunicipios", idsMunicipios) : null;
-            Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
-            Parametro parametroAno = Parametro.criar("ano",ano);
-
-            String resumo = opcaoResumo == 0 ? "abe01codigo,abe01na,abe01id " : "abm01id,abm01tipo, aam06codigo, abm01codigo,abm01descr,abm01id ";
-
-           
-            String sql = "select "+resumo+
-                            "from eaa01 " +
-                            "inner join abb01 on abb01id = eaa01central "+
-                            "inner join eaa0103 on eaa0103doc = eaa01id "+
-                            "inner join abm01 on abm01id = eaa0103item "+
-                            "inner join aam06 on aam06id = abm01umu "+
-                            "inner join abe01 on abe01id = abb01ent "+
-                            whereNumIni +
-                            whereNumFin +
-                            whereTipoDoc +
-                            wherePcd +
-                            whereES+
-                            whereEntidade+
-                            whereReps+
-                            whereMunicipios+
-                            whereEmpresa+
-                            whereAno+
-                            whereClassDoc+
-                            "group by "+ resumo;
-            
-            return getAcessoAoBanco().buscarListaDeTableMap(sql,parametroNumIni,parametroNumFin,parametroTipoDoc,parametroPcd,parametroEntidade,parametroReps,parametroMunicipios,parametroEmpresa,parametroAno);
+        if(linha == null){
+            linha = new TableMap();
+            linha.putAll(valor);
+            for(int i = 1; i <= 12; i++) linha.put("valor"+i, new BigDecimal(0));
+            linha.put("total", new BigDecimal(0));
+            linhas.put(idFiltro, linha);
         }
 
-        private TableMap buscarTotalPorMes(TableMap dado,Long idFiltro,String campoFixo,Integer numMes,Integer oper, Integer ano,Long idEmpresa,Integer opcaoResumo){
-            
-            String whereResumo = opcaoResumo == 0 ? "WHERE abe01id = :idFiltro " : "WHERE abm01id = :idFiltro ";
-            String whereMes = "and extract(month from abb01data) = :numMes ";
-            String whereES = oper == 1 ? " and eaa01esMov = 1 " : " and eaa01esMov = 0";
-            String whereAno = "and extract(year from abb01data) = :ano ";
-            String whereEmpresa = "and eaa01gc = :idEmpresa ";
-            String whereClassDoc = " and eaa01clasDoc = 1 "
+        String campoMes = "valor" + valor.getInteger("mes");
+        BigDecimal vlr = valor.getBigDecimal_Zero("valorMes") * sinal;
+        linha.put(campoMes, linha.getBigDecimal_Zero(campoMes) + vlr);
+        linha.put("total", linha.getBigDecimal_Zero("total") + vlr);
+    }
 
+    private List<TableMap> buscarValoresPorMes(boolean devolucoes,String campoFixo,String campoLivre,Integer numDocIni,Integer numDocFin,List<Long> idsTipoDoc,List<Long> idsPcd,Integer resumoOperacao,
+        List<Long> idsEntidades,List<Long> representantes,List<Long> idsMunicipios,Integer ano,Long idEmpresa,Integer opcaoResumo){
 
+        // Filtros da nota. Nas devoluções valem para a nota de origem, e não para a nota de devolução
+        String whereNota = "and nota.eaa01clasDoc = 1 " +
+                "and nota.eaa01cancData is null " +
+                "and nota.eaa01nfestat <> 5 " +
+                "and nota.eaa01gc = :idEmpresa " +
+                (resumoOperacao == 1 ? "and nota.eaa01esMov = 1 " : "and nota.eaa01esMov = 0 ") +
+                (numDocIni != null ? "and abb01nota.abb01num >= :numDocIni " : "") +
+                (numDocFin != null ? "and abb01nota.abb01num <= :numDocFin " : "") +
+                (idsTipoDoc != null && idsTipoDoc.size() > 0 ? "and abb01nota.abb01tipo in (:idsTipoDoc) " : "") +
+                (idsPcd != null && idsPcd.size() > 0 ? "and nota.eaa01pcd in (:idsPcd) " : "") +
+                (representantes != null && representantes.size() > 0 ? "and (nota.eaa01rep0 in (:representantes) or nota.eaa01rep1 in (:representantes) or nota.eaa01rep2 in (:representantes) or nota.eaa01rep3 in (:representantes) or nota.eaa01rep4 in (:representantes)) " : "");
 
-            Parametro parametroResumo = Parametro.criar("idFiltro",idFiltro);
-            Parametro parametroMes = Parametro.criar("numMes",numMes);
-            Parametro parametroAno = Parametro.criar("ano",ano);
-            Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
+        String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "and abe01id in (:idsEntidades) " : "";
+        String whereMunicipios = idsMunicipios != null && idsMunicipios.size() > 0 ? "and exists (select 1 from abe0101 where abe0101ent = abe01id and abe0101principal = 1 and abe0101municipio in (:idsMunicipios)) " : "";
 
+        String campoValor = campoFixo != null ? "eaa0103."+buscarNomeCampoFixo(campoFixo) : "cast(eaa0103.eaa0103json ->> '"+campoLivre.replace("'","''")+"' as numeric(18,2))";
+        String camposResumo = opcaoResumo == 0 ? "abe01id, abe01codigo, abe01na " : "abm01id, abm01codigo, abm01descr ";
+        String idResumo = opcaoResumo == 0 ? "abe01id" : "abm01id";
+        String tabela = devolucoes ? "doc" : "nota";
 
-            String vlrCampoFixo = buscarNomeCampoFixo(campoFixo);
+        String sql = "select "+idResumo+" as idFiltro, "+camposResumo+", " +
+                "cast(extract(month from abb01"+tabela+".abb01data) as integer) as mes, " +
+                "cast(sum("+campoValor+") as numeric(18,2)) as valorMes " +
+                "from eaa01 as "+tabela+" " +
+                "inner join abb01 as abb01"+tabela+" on abb01"+tabela+".abb01id = "+tabela+".eaa01central " +
+                "inner join eaa0103 on eaa0103doc = "+tabela+".eaa01id " +
+                "inner join abm01 on abm01id = eaa0103item " +
+                "inner join abe01 on abe01id = abb01"+tabela+".abb01ent " +
+                "where extract(year from abb01"+tabela+".abb01data) = :ano ";
 
-
-            String sql = "SELECT CAST(SUM("+vlrCampoFixo+") as numeric(18,2)) as "+"valor"+numMes+" "+
-                            "FROM eaa01 "+
-                            "INNER JOIN abb01 ON abb01id = eaa01central "+
-                            "INNER JOIN abe01 on abe01id = abb01ent "+
-                            "INNER JOIN eaa0103 ON eaa0103doc = eaa01id "+
-                            "INNER JOIN abm01 on abm01id = eaa0103item "+
-                            whereResumo+
-                            whereMes +
-                            whereES +
-                            whereAno+
-                            whereClassDoc;
-                           
-
-            TableMap registros = getAcessoAoBanco().buscarUnicoTableMap(sql,parametroResumo,parametroMes,parametroAno,parametroEmpresa);
-            dado.putAll(registros);
-        }
-        private TableMap buscarTotalLivreMes(Long idFiltro,String campoLivre,Integer numMes,TableMap tmCamposLivres, Integer ano,Integer oper, Long idEmpresa,Integer opcaoResumo){
-
-            //interromper(numMes.toString())
-
-            String whereResumo = opcaoResumo == 0 ? "WHERE abe01id = :idFiltro " : "WHERE abm01id = :idFiltro ";
-            String whereMes = "and extract(month from abb01data) = :numMes ";
-            String whereAno = "and extract(year from abb01data) = :ano ";
-            String whereES = oper == 1 ? " and eaa01esMov = 1 " : " and eaa01esMov = 0";
-            String whereEmpresa = "and eaa01gc = :idEmpresa ";
-            String whereClassDoc = " and eaa01clasDoc = 1 ";
-
-
-
-            Parametro parametroResumo = Parametro.criar("idFiltro",idFiltro);
-            Parametro parametroMes = Parametro.criar("numMes",numMes);
-            Parametro parametroAno = Parametro.criar("ano",ano);
-            Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
-
-
-            String nomeCampoLivre = buscarNomeCampoLivre(campoLivre)
-
-            String sql = "SELECT SUM(CAST(eaa0103json ->> '"+campoLivre+"' as numeric(18,2))) as "+"valor"+numMes+" "+
-                            "FROM eaa01 "+
-                            "INNER JOIN abb01 ON abb01id = eaa01central "+
-                            "INNER JOIN abe01 on abe01id = abb01ent "+
-                            "INNER JOIN eaa0103 ON eaa0103doc = eaa01id "+
-                            "INNER JOIN abm01 on abm01id = eaa0103item "+
-                            whereResumo+
-                            whereMes+
-                            whereAno+
-                            whereEmpresa+
-                            whereES+
-                            whereClassDoc;
-
-            TableMap tmLivre = getAcessoAoBanco().buscarUnicoTableMap(sql,parametroResumo,parametroMes,parametroAno,parametroEmpresa);
-
-            tmCamposLivres.putAll(tmLivre);
-
-
+        if(devolucoes){
+            sql += "and doc.eaa01clasDoc = 1 " +
+                    "and doc.eaa01cancData is null " +
+                    "and doc.eaa01nfestat <> 5 " +
+                    "and doc.eaa01gc = :idEmpresa " +
+                    (resumoOperacao == 1 ? "and doc.eaa01esMov = 0 " : "and doc.eaa01esMov = 1 ") +
+                    // exists, para o item devolvido somar uma vez só mesmo ligado a mais de uma nota
+                    "and exists (select 1 from eaa01033 " +
+                    "inner join eaa0103 as itemnota on itemnota.eaa0103id = eaa01033itemdoc " +
+                    "inner join eaa01 as nota on nota.eaa01id = itemnota.eaa0103doc " +
+                    "inner join abb01 as abb01nota on abb01nota.abb01id = nota.eaa01central " +
+                    "where eaa01033item = eaa0103.eaa0103id " +
+                    "and (eaa01033qtComl > 0 or eaa01033qtUso > 0) " +
+                    whereNota + ") ";
+        }else{
+            sql += whereNota;
         }
 
-        private TableMap obterDevolucaoLivre(Long idFiltro,String campoLivre,Integer numMes,TableMap tmCamposLivresDevolvido,Integer oper, Integer ano,Long idEmpresa,Integer opcaoResumo){
-            String whereResumo = opcaoResumo == 0 ? "WHERE abe01id = :idFiltro " : "WHERE abm01id = :idFiltro ";
-            String whereMes = "and extract(month from abb01data) = :numMes ";
-            String whereEs = oper == 0 ? "and eaa01esMov = 1 " : "and eaa01esMov = 0";
-            String whereAno = "and extract(year from abb01data) = :ano ";
-            String whereEmpresa = "and eaa01gc = :idEmpresa ";
-            String whereClassDoc = " and eaa01clasDoc = 1 ";
+        sql += whereEntidade +
+                whereMunicipios +
+                "group by "+camposResumo+", extract(month from abb01"+tabela+".abb01data) ";
 
+        return getAcessoAoBanco().buscarListaDeTableMap(sql,
+                Parametro.criar("ano",ano),
+                Parametro.criar("idEmpresa",idEmpresa),
+                numDocIni != null ? Parametro.criar("numDocIni",numDocIni) : null,
+                numDocFin != null ? Parametro.criar("numDocFin",numDocFin) : null,
+                idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idsTipoDoc",idsTipoDoc) : null,
+                idsPcd != null && idsPcd.size() > 0 ? Parametro.criar("idsPcd",idsPcd) : null,
+                representantes != null && representantes.size() > 0 ? Parametro.criar("representantes",representantes) : null,
+                idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades",idsEntidades) : null,
+                idsMunicipios != null && idsMunicipios.size() > 0 ? Parametro.criar("idsMunicipios",idsMunicipios) : null);
+    }
 
-
-            Parametro parametroResumo = Parametro.criar("idFiltro",idFiltro);
-            Parametro parametroMes = Parametro.criar("numMes",numMes);
-            Parametro parametroAno = Parametro.criar("ano",ano);
-            Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
-
-
-            String nomeCampoLivre = buscarNomeCampoLivre(campoLivre)
-
-
-
-            
-            def sql =   "SELECT SUM(CAST(eaa0103json ->> '"+campoLivre+"' as numeric(18,2))) as "+"valor"+numMes+" "+
-                        " from eaa01033 "+
-                        " inner join eaa0103 on eaa0103id = eaa01033item  "+
-                        " inner join eaa01 on eaa01id = eaa0103doc "+
-                        " inner join abb01 on abb01id = eaa01central "+
-                        " inner join abe01 on abe01id = abb01ent "+
-                        "INNER JOIN abm01 on abm01id = eaa0103item "+
-                        whereResumo +
-                        whereMes+
-                        whereEs +
-                        whereAno +
-                        whereEmpresa+
-                        whereClassDoc+
-                        " and (eaa01033qtComl > 0 or eaa01033qtUso > 0) "
-            
-            
-            TableMap tmLivreDev = getAcessoAoBanco().buscarUnicoTableMap(sql,parametroResumo,parametroMes,parametroAno,parametroEmpresa);
-
-
-            tmCamposLivresDevolvido.putAll(tmLivreDev);
-	    }
-
-        private TableMap obterDevolucaoFixos(Long idFiltro,String campoFixo,String campoLivre,Integer numMes,TableMap tmCamposFixos,Integer oper, Integer ano, Long idEmpresa,Integer opcaoResumo){
-            String whereResumo = opcaoResumo == 0 ? "WHERE abe01id = :idFiltro " : "WHERE abm01id = :idFiltro ";
-            String whereMes = "and extract(month from abb01data) = :numMes ";
-            String whereEs = oper == 0 ? "and eaa01esMov = 1 " : "and eaa01esMov = 0";
-            String whereAno = "and extract(year from abb01data) = :ano ";
-            String whereEmpresa = "and eaa01gc = :idEmpresa ";
-            String whereClassDoc = " and eaa01clasDoc = 1 ";
-
-
-            Parametro parametroResumo = Parametro.criar("idFiltro",idFiltro);
-            Parametro parametroMes = Parametro.criar("numMes",numMes);
-            Parametro parametroAno = Parametro.criar("ano",ano);
-            Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
-
-
-            String vlrCampoFixo = buscarNomeCampoFixo(campoFixo);
-
-
-            
-            def sql =    "SELECT CAST(SUM("+vlrCampoFixo+") as NUMERIC(18,2)) as "+"valor"+numMes+" "+
-                        " from eaa01033 "+
-                        " inner join eaa0103 on eaa0103id = eaa01033item  "+
-                        " inner join eaa01 on eaa01id = eaa0103doc "+
-                        " inner join abb01 on abb01id = eaa01central "+
-                        " inner join abe01 on abe01id = abb01ent "+
-                        "INNER JOIN abm01 on abm01id = eaa0103item "+
-                        whereResumo +
-                        whereMes+
-                        whereEs +
-                        whereAno+
-                        whereEmpresa+
-                        whereClassDoc+
-                        " and (eaa01033qtComl > 0 or eaa01033qtUso > 0) "
-            
-            
-            TableMap tmFixoDev = getAcessoAoBanco().buscarUnicoTableMap(sql,parametroResumo,parametroMes,parametroAno,parametroEmpresa);
-
-
-            tmCamposFixos.putAll(tmFixoDev);
-	    }
-
-        
         private String buscarNomeCampoFixo(String campoFixo){
             switch(campoFixo){
                 case "Qtde. de Uso":
@@ -360,11 +209,5 @@ public class SSRF_ResumoDocumentosAnuais extends RelatorioBase {
 
             }
         }
-
-        private String buscarNomeCampoLivre(String campo){
-            def sql = " select aah02nome from aah02 where aah02nome = :nome "
-		    return getAcessoAoBanco().obterString(sql,criarParametroSql("nome", campo))
-        }
-       
 }
 //meta-sis-eyJkZXNjciI6IlNSRiBSZXN1bW8gRG9jdW1lbnRvcyBBbnVhaXMgIiwidGlwbyI6InJlbGF0b3JpbyJ9

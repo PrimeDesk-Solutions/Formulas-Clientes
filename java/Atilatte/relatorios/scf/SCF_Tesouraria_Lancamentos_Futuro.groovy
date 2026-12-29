@@ -140,10 +140,10 @@ public class SCF_Tesouraria_Lancamentos_Futuro extends RelatorioBase {
                 "abf15codigo as codPortador, abf15nome as naPortador, abf16codigo as codOperFinanc, abf16nome as descrOperFinanc, aah01codigo as codTipoDoc, aah01na as descrTipoDoc, " +
                 "abb01serie as serie, abb01parcela as parcela, abb01quita as quita, daa01rp, " +
                 "daa01valor as valorDoc, daa01liquido as vlrLiquido, " +
-                "cast(daa01json ->> 'desconto' as numeric(18,6)) as desconto, " +
-                "cast(daa01json ->> 'multa' as numeric(18,6)) as multa, " +
-                "cast(daa01json ->> 'juros' as numeric(18,6)) as juros, " +
-                "cast(daa01json ->> 'encargos' as numeric(18,6)) as encargos, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'descontoq' else daa01json ->> 'desconto' end as numeric(18,6)) as desconto, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'multaq' else daa01json ->> 'multa' end as numeric(18,6)) as multa, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'jurosq' else daa01json ->> 'juros' end as numeric(18,6)) as juros, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'encargosq' else daa01json ->> 'encargos' end as numeric(18,6)) as encargos, " +
                 "abe01ni as cnpj " +
                 "from daa01  " +
                 "left join abb01 on abb01id = daa01central  " +
@@ -196,10 +196,10 @@ public class SCF_Tesouraria_Lancamentos_Futuro extends RelatorioBase {
                 "abf10codigo as codNat, abf10nome as descrNat,abe01codigo as codEnt, abe01na as naEntidade, " +
                 "abf15codigo as codPortador, abf15nome as naPortador, abf16codigo as codOperFinanc, abf16nome as descrOperFinanc, aah01codigo as codTipoDoc, aah01na as descrTipoDoc, " +
                 "abb01serie as serie, abb01parcela as parcela, abb01quita as quita, daa01rp, " +
-                "cast(daa01json ->> 'desconto' as numeric(18,6)) as desconto, " +
-                "cast(daa01json ->> 'multa' as numeric(18,6)) as multa, " +
-                "cast(daa01json ->> 'juros' as numeric(18,6)) as juros, " +
-                "cast(daa01json ->> 'encargos' as numeric(18,6)) as encargos, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'descontoq' else daa01json ->> 'desconto' end as numeric(18,6)) as desconto, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'multaq' else daa01json ->> 'multa' end as numeric(18,6)) as multa, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'jurosq' else daa01json ->> 'juros' end as numeric(18,6)) as juros, " +
+                "cast(case when daa01dtPgto is not null then daa01json ->> 'encargosq' else daa01json ->> 'encargos' end as numeric(18,6)) as encargos, " +
                 "abe01ni as cnpj " +
                 "from daa01 " +
                 "left join abb01 on abb01id = daa01central " +

@@ -341,3 +341,4 @@ public class CST_etiqueta10x7_Romaneada extends RelatorioBase {
 }
 //meta-sis-eyJkZXNjciI6IkNTVCAtIEV0aXF1ZXRhIDEweDcgKENvbSBSb21hbmVpbykiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
 //meta-sis-eyJkZXNjciI6IkNTVCAtIEV0aXF1ZXRhIDEweDcgKENvbSBSb21hbmVpbykiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
+//meta-sis-eyJkZXNjciI6IkNTVCAtIEV0aXF1ZXRhIDEweDcgKENvbSBSb21hbmVpbykiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

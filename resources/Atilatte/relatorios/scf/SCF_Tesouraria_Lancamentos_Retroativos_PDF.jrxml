@@ -49,7 +49,7 @@
 		<groupExpression><![CDATA[$F{codConta} + $F{nomeConta}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="493" y="0" width="63" height="13" uuid="b841304c-36ac-49d9-bb82-7fec30d9eb6e"/>
 					<textElement textAlignment="Right">
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -210,21 +210,21 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{movimentacao}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="415" y="0" width="51" height="13" uuid="ff743c92-9ed4-46d6-b2f4-a7db692ddf3a"/>
 				<textElement textAlignment="Right">
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{vlrLiquido}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="466" y="0" width="90" height="13" uuid="e4677ba6-7277-4aaa-b73a-13d4983d643d"/>
 				<textElement textAlignment="Right">
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{saldoAtual}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement x="326" y="0" width="89" height="13" uuid="55073f2c-948f-4b3e-8047-ad268f8551a2"/>
 				<textElement>
 					<font size="8"/>

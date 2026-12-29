@@ -486,14 +486,14 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{encargos}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1750" y="0" width="285" height="13" uuid="64730b88-a56f-421b-9599-a4b005001367"/>
 				<textElement>
 					<font size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cnpj}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement x="4421" y="0" width="74" height="13" uuid="8481d7f4-2a4b-4924-95b6-1364c58933a5"/>
 				<textFieldExpression><![CDATA[$F{aab10user}]]></textFieldExpression>
 			</textField>

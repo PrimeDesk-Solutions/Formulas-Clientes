@@ -75,3 +75,4 @@ public class SCV_Pedidos_Notas_Atreladas extends RelatorioBase {
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroTipos, parametroEntidades, parametroEmpresa)
     }
 }
+//meta-sis-eyJkZXNjciI6IlNDViAtIFBlZGlkb3MgZSBOb3RhcyBBdHJlbGFkYXMiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

@@ -109,7 +109,7 @@
 	<pageHeader>
 		<band height="14" splitType="Stretch">
 			<staticText>
-				<reportElement x="0" y="0" width="39" height="13" uuid="8ec89d85-ce27-4464-9bf9-3e7f90c6c0bc"/>
+				<reportElement x="0" y="0" width="49" height="13" uuid="8ec89d85-ce27-4464-9bf9-3e7f90c6c0bc"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
@@ -123,14 +123,14 @@
 				<text><![CDATA[Lcto]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="100" y="0" width="121" height="13" uuid="da299f12-1dc0-4351-94dd-290500c47ebc"/>
+				<reportElement x="106" y="0" width="115" height="13" uuid="da299f12-1dc0-4351-94dd-290500c47ebc"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<text><![CDATA[Entidade]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="39" y="0" width="61" height="13" uuid="74be9425-1bb0-4c3d-b1d2-1267cf4b277f"/>
+				<reportElement x="49" y="0" width="57" height="13" uuid="74be9425-1bb0-4c3d-b1d2-1267cf4b277f"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
@@ -168,7 +168,7 @@
 	<detail>
 		<band height="13" splitType="Stretch">
 			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
-				<reportElement x="0" y="0" width="39" height="13" uuid="82ad8e1d-75c6-43ec-a9c8-1281a800c79f"/>
+				<reportElement x="0" y="0" width="49" height="13" uuid="82ad8e1d-75c6-43ec-a9c8-1281a800c79f"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
@@ -182,13 +182,13 @@
 				<textFieldExpression><![CDATA[$F{numLcto}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="39" y="0" width="61" height="13" uuid="da2af56c-de34-4810-92cf-dd6e707a6f37"/>
+				<reportElement x="49" y="0" width="57" height="13" uuid="da2af56c-de34-4810-92cf-dd6e707a6f37"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{movimentacao}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="498" y="0" width="57" height="13" uuid="ff743c92-9ed4-46d6-b2f4-a7db692ddf3a"/>
 				<textElement textAlignment="Right">
 					<font size="8"/>
@@ -196,27 +196,27 @@
 				<textFieldExpression><![CDATA[$F{vlrLiquido}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement x="100" y="0" width="121" height="13" uuid="31aba48f-dd52-4df2-93f2-b40efc859773"/>
+				<reportElement x="106" y="0" width="115" height="13" uuid="31aba48f-dd52-4df2-93f2-b40efc859773"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{naEntidade}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="257" y="0" width="42" height="13" uuid="cb439076-cf04-4014-92ab-6f80494d4114"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codNat}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="299" y="0" width="142" height="13" uuid="09db93dc-6f77-4181-a242-d984a4da962b"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{descrNat}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement x="441" y="0" width="57" height="13" uuid="a4f18b47-2b22-4153-8413-847f7089c6c5"/>
 				<textElement>
 					<font size="8"/>

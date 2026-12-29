@@ -106,7 +106,7 @@ public class SPP_FichaEngenhariaProdutos extends RelatorioBase {
         adicionarParametro("SUBREPORT_DIR", sub1)
         adicionarParametro("SUBREPORT_DIR2", carregarArquivoRelatorio("SPP_FichaEngenhariaProdutos_s2"))
         adicionarParametro("SUBREPORT_DIR3", carregarArquivoRelatorio("SPP_FichaEngenhariaProdutos_s3"))
-        adicionarParametro("SUBREPORT_DIR4", carregarArquivoRelatorio("SPP_FichaEngenhariaProdutos_s4"))
+        //adicionarParametro("SUBREPORT_DIR4", carregarArquivoRelatorio("SPP_FichaEngenhariaProdutos_s4"))
 
 
         return gerarPDF("SPP_FichaEngenhariaProdutos",dsPrincipal)

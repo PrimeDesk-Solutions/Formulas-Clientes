@@ -17,7 +17,7 @@
 	<parameter name="totalizar6" class="java.lang.Boolean"/>
 	<field name="abm01codigo" class="java.lang.String"/>
 	<field name="abm01descr" class="java.lang.String"/>
-	<field name="numPed" class="java.lang.Integer"/>
+	<field name="numPed" class="java.lang.String"/>
 	<field name="nomeCampo1" class="java.lang.String"/>
 	<field name="nomeCampo2" class="java.lang.String"/>
 	<field name="nomeCampo3" class="java.lang.String"/>
@@ -399,7 +399,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{esDataNota}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isBlankWhenNull="true" isStretchWithOverflow="true">
 				<reportElement x="195" y="0" width="63" height="13" uuid="859c56fc-94e9-498d-a9e4-2bb3b54b76ee"/>
 				<textElement>
 					<font size="8"/>

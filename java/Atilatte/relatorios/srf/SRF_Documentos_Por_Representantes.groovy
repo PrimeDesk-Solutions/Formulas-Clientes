@@ -50,7 +50,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         Integer resumoOperacao = getInteger("resumoOperacao");
         LocalDate[] dtEmissao = getIntervaloDatas("dataEmissao");
         LocalDate[] dtEntradaSaida = getIntervaloDatas("dataEntradaSaida");
-        List<Long> idsReps = getListLong("reps");
+        List<Long> idsReps = getListLong("representantes");
+        if (idsReps == null || idsReps.size() == 0) idsReps = getListLong("reps"); // nome antigo do filtro na tela
         boolean totalizar1 = getBoolean("total1");
         boolean totalizar2 = getBoolean("total2");
         boolean totalizar3 = getBoolean("total3");
@@ -159,6 +160,9 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
             }
         }
 
+        // Controla as linhas que já tiveram a devolução descontada, para não descontar de novo quando a nota tem mais de um representante
+        Set<TableMap> dadosProcessados = Collections.newSetFromMap(new IdentityHashMap<TableMap, Boolean>());
+
         for (representante in representantes) {
             Long idRep = representante.getLong("abe01id");
             String codRep = representante.getString("abe01codigo");
@@ -176,16 +180,19 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 Long idRep4 = dado.getLong("eaa01rep4");
                 if(idRep != idRep0 && idRep != idRep1 && idRep != idRep2 && idRep != idRep3 && idRep != idRep4) continue;
                 Long idItem = dado.getLong("eaa0103id");
-                dado.putAll(dado.getTableMap("eaa0103json"));
                 dado.put("codRep", codRep);
                 dado.put("naRep", nomeRep);
                 dado.put("txComis", txComissao);
                 //dado.remove("eaa0103json");
 
-                for (devolucao in listDevolucoesAjustado) {
-                    Long idItemDev = devolucao.getLong("eaa01033itemdoc")
-                    if (idItem == idItemDev) {
-                        comporDevolucoes(dado, devolucao, campos);
+                if (dadosProcessados.add(dado)) {
+                    dado.putAll(dado.getTableMap("eaa0103json"));
+
+                    for (devolucao in listDevolucoesAjustado) {
+                        Long idItemDev = devolucao.getLong("eaa01033itemdoc")
+                        if (idItem == idItemDev) {
+                            comporDevolucoes(dado, devolucao, campos);
+                        }
                     }
                 }
 
@@ -241,7 +248,9 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
             esDataFin = dtEntradaSaida[1];
         }
 
-        String whereNumDoc = "AND abb01nota.abb01num BETWEEN :numDocIni and :numDocFin ";
+        String whereNumDocIni = numDocIni != null ? "AND abb01nota.abb01num >= :numDocIni " : "";
+        String whereNumDocFin = numDocFin != null ? "AND abb01nota.abb01num <= :numDocFin " : "";
+        String whereEmpresa = "AND eaa01nota.eaa01gc = :idEmpresa ";
         String whereMov = resumoOperacao == 0 ? "AND eaa01nota.eaa01esmov = 0 " : "AND eaa01nota.eaa01esmov = 1 ";
         String whereClasDoc = "AND eaa01nota.eaa01clasdoc = 1 "
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01nota.aah01id IN (:idsTipoDoc) " : "";
@@ -250,6 +259,7 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         String whereDataEntradaSaida = dtEntradaSaida != null ? "AND eaa01nota.eaa01esdata BETWEEN :esDataIni AND :esDataFin " : "";
         String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND (eaa01nota.eaa01rep0 IN (:idsReps) OR eaa01nota.eaa01rep1 IN (:idsReps) OR eaa01nota.eaa01rep2 IN (:idsReps) OR eaa01nota.eaa01rep3 IN (:idsReps) OR eaa01nota.eaa01rep4 IN (:idsReps)) " : "";
 
+        Parametro parametroEmpresa = Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
         Parametro parametroNumDocIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumDocFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
         Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idsTipoDoc", idsTipoDoc) : null;
@@ -261,24 +271,31 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         Parametro parametroRepresentantes = idsReps != null && idsReps.size() > 0 ? Parametro.criar("idsReps", idsReps) : null;
 
         String sql = " SELECT eaa01nota.eaa01rep0, eaa01nota.eaa01rep1, eaa01nota.eaa01rep2, eaa01nota.eaa01rep3, eaa01nota.eaa01rep4, eaa01nota.eaa01id AS eaa01id, eaa0103nota.eaa0103id AS eaa0103id, aah01nota.aah01codigo AS tipoDocNota, abb01nota.abb01num AS numNota, abb01nota.abb01data AS dtEmissaoNota, eaa01nota.eaa01esdata AS esDataNota, " +
-                " aah01pedido.aah01codigo AS tipoDocPedido,abb01pedido.abb01num AS numPedido, abe01codigo AS codEnt,abe01na AS naEnt, abe30codigo AS codCondPgto, abe30nome AS nomeCondPgto, " +
+                " pedidos.tipoDocPedido, pedidos.numPedido, abe01codigo AS codEnt,abe01na AS naEnt, abe30codigo AS codCondPgto, abe30nome AS nomeCondPgto, " +
                 " abe40nome AS tabelaPreco, eaa0103nota.eaa0103qtuso AS eaa0103qtuso,eaa0103nota.eaa0103qtcoml AS eaa0103qtcoml, eaa0103nota.eaa0103unit AS eaa0103unit,eaa0103nota.eaa0103total AS eaa0103total,eaa0103nota.eaa0103totdoc AS eaa0103totdoc, eaa0103nota.eaa0103totfinanc AS eaa0103totfinanc, eaa0103nota.eaa0103json AS eaa0103json " +
                 " FROM eaa01 AS eaa01nota " +
-                " INNER JOIN abb01 AS abb01nota ON eaa01central = abb01nota.abb01id " +
+                " INNER JOIN abb01 AS abb01nota ON eaa01nota.eaa01central = abb01nota.abb01id " +
                 " INNER JOIN aah01 AS aah01nota ON abb01nota.abb01tipo = aah01nota.aah01id " +
-                " INNER JOIN eaa0103 AS eaa0103nota ON eaa0103nota.eaa0103doc = eaa01id " +
-                " LEFT JOIN eaa01032 ON eaa01032itemsrf = eaa0103id " +
-                " LEFT JOIN eaa0103 AS eaa0103pedido on eaa01032itemscv = eaa0103pedido.eaa0103id " +
-                " LEFT JOIN eaa01 AS eaa01pedido ON eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc " +
-                " LEFT JOIN abb01 AS abb01pedido ON abb01pedido.abb01id = eaa01pedido.eaa01central " +
-                " LEFT JOIN aah01 AS aah01pedido ON aah01pedido.aah01id = abb01pedido.abb01tipo " +
+                " INNER JOIN eaa0103 AS eaa0103nota ON eaa0103nota.eaa0103doc = eaa01nota.eaa01id " +
+                // Pedidos da nota em subconsulta (e não JOIN), para o item não repetir quando atende mais de um pedido
+                " LEFT JOIN LATERAL (SELECT STRING_AGG(DISTINCT aah01pedido.aah01codigo, ', ') AS tipoDocPedido, " +
+                "   STRING_AGG(DISTINCT CAST(abb01pedido.abb01num AS text), ', ') AS numPedido " +
+                "   FROM eaa0103 AS eaa0103item " +
+                "   INNER JOIN eaa01032 ON eaa01032itemsrf = eaa0103item.eaa0103id " +
+                "   INNER JOIN eaa0103 AS eaa0103pedido ON eaa0103pedido.eaa0103id = eaa01032itemscv " +
+                "   INNER JOIN eaa01 AS eaa01pedido ON eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc " +
+                "   INNER JOIN abb01 AS abb01pedido ON abb01pedido.abb01id = eaa01pedido.eaa01central " +
+                "   LEFT JOIN aah01 AS aah01pedido ON aah01pedido.aah01id = abb01pedido.abb01tipo " +
+                "   WHERE eaa0103item.eaa0103doc = eaa01nota.eaa01id) AS pedidos ON true " +
                 " INNER JOIN abe01 ON abb01nota.abb01ent = abe01id " +
                 " LEFT JOIN abe30 ON eaa01nota.eaa01cp = abe30id " +
                 " LEFT JOIN abe40 ON eaa01nota.eaa01tp = abe40id " +
                 " WHERE eaa01nota.eaa01clasDoc = " + Eaa01.CLASDOC_SRF +
                 " AND eaa01nota.eaa01cancData IS NULL " +
                 " AND eaa01nota.eaa01nfestat <> 5 " +
-                whereNumDoc +
+                whereEmpresa +
+                whereNumDocIni +
+                whereNumDocFin +
                 whereMov +
                 whereTipoDoc +
                 wherePCD +
@@ -286,9 +303,9 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 whereDataEntradaSaida +
                 whereRepresentantes +
                 whereClasDoc +
-                "ORDER BY abb01nota.abb01num ";
+                "ORDER BY abb01nota.abb01num, eaa01nota.eaa01id ";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumDocIni, parametroNumDocFin, parametroTipoDoc, parametroPCD, parametroDataEmissaoIni, parametroDataEmissaoFin,
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroNumDocIni, parametroNumDocFin, parametroTipoDoc, parametroPCD, parametroDataEmissaoIni, parametroDataEmissaoFin,
                 parametroDataEntradaSaidaIni, parametroDataEntradaSaidaFin, parametroRepresentantes);
     }
 
@@ -309,7 +326,9 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
             esDataFin = dtEntradaSaida[1];
         }
 
-        String whereNumDoc = "AND abb01num BETWEEN :numDocIni and :numDocFin ";
+        String whereNumDocIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
+        String whereNumDocFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
+        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
         String whereMov = resumoOperacao == 0 ? "AND eaa01esmov = 0 " : "AND eaa01esmov = 1 ";
         String whereClasDoc = "AND eaa01clasdoc = 1 "
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -318,6 +337,7 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         String whereDataEntradaSaida = dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :esDataIni AND :esDataFin " : "";
         String whereRepresentantes = idsReps != null && idsReps.size() > 0 ? "AND (eaa01rep0 IN (:idsReps) OR eaa01rep1 IN (:idsReps) OR eaa01rep2 IN (:idsReps) OR eaa01rep3 IN (:idsReps) OR eaa01rep4 IN (:idsReps)) " : "";
 
+        Parametro parametroEmpresa = Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
         Parametro parametroNumDocIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumDocFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
         Parametro parametroTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? Parametro.criar("idsTipoDoc", idsTipoDoc) : null;
@@ -338,7 +358,9 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 " WHERE eaa01clasDoc = " + Eaa01.CLASDOC_SRF +
                 " AND eaa01cancData IS NULL " +
                 " AND eaa01nfestat <> 5 " +
-                whereNumDoc +
+                whereEmpresa +
+                whereNumDocIni +
+                whereNumDocFin +
                 whereMov +
                 whereTipoDoc +
                 wherePCD +
@@ -347,7 +369,7 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 whereRepresentantes +
                 whereClasDoc;
 
-        return getAcessoAoBanco().obterListaDeLong(sql, parametroNumDocIni, parametroNumDocFin, parametroTipoDoc, parametroPCD, parametroDataEmissaoIni, parametroDataEmissaoFin,
+        return getAcessoAoBanco().obterListaDeLong(sql, parametroEmpresa, parametroNumDocIni, parametroNumDocFin, parametroTipoDoc, parametroPCD, parametroDataEmissaoIni, parametroDataEmissaoFin,
                 parametroDataEntradaSaidaIni, parametroDataEntradaSaidaFin, parametroRepresentantes);
     }
 

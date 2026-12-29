@@ -77,7 +77,7 @@ public class SCF_SaldoDosLancamentosHistorico extends RelatorioBase {
 			tm.put("historico", dab10.getString("dab10historico"));
 
 			if(saldo == BigDecimal.ZERO){
-				saldo = tm.getBigDecimal("valorInicial");
+				saldo = tm.getBigDecimal_Zero("valorInicial");
 			}
 
 			if(dab10.getInteger("dab10mov").equals(0)){
@@ -110,13 +110,13 @@ public class SCF_SaldoDosLancamentosHistorico extends RelatorioBase {
 		String whereIdsContaCorrente = idContaCorrente != null && idContaCorrente.size() > 0 ? " and dab01.dab01id IN (:idContaCorrente)": "";
 		Parametro parametro = idContaCorrente != null && idContaCorrente.size() > 0 ? Parametro.criar("idContaCorrente", idContaCorrente) : null;
 
-		String sql = " select abb01num,  Dab01.dab01id, Dab01.dab01codigo, Dab01.dab01nome, Dab10.dab10id, Dab10.dab10data, Dab10.dab10cc, Dab10.dab10mov, Dab10.dab10historico, Dab10.dab10valor, dab1002dtconc, " +
+		String sql = " select abb01num,  Dab01.dab01id, Dab01.dab01codigo, Dab01.dab01nome, Dab10.dab10id, Dab10.dab10data, Dab10.dab10mov, Dab10.dab10historico, COALESCE(dab1002valor, Dab10.dab10valor) AS dab10valor, dab1002dtconc, " +
 				"abe01codigo, abe01na, abb01parcela, abb01quita "+
 				" from Dab10 Dab10" +
-				" left join Dab01 Dab01 on Dab01.dab01id = Dab10.dab10cc " +
 				" left join abb01 on abb01id = Dab10.dab10central "+
 				"LEFT join abe01 on abe01id = abb01ent " +
 				" left join dab1002 on dab1002lct = dab10id "+
+				" left join Dab01 Dab01 on Dab01.dab01id = dab1002cc " +
 				wherePeriodoData +
 				whereIdsContaCorrente +
 				getSamWhere().getWherePadrao(" AND ", Dab10.class) +
@@ -134,13 +134,13 @@ public class SCF_SaldoDosLancamentosHistorico extends RelatorioBase {
 
 		Parametro parametroCC = Parametro.criar("idContaCorrente", idContaCorrente);
 
-		String sql = " select abb01num,  Dab01.dab01id, Dab01.dab01codigo, Dab01.dab01nome, Dab10.dab10id, Dab10.dab10data, Dab10.dab10cc, Dab10.dab10mov, Dab10.dab10historico, Dab10.dab10valor, dab1002dtconc, " +
+		String sql = " select abb01num,  Dab01.dab01id, Dab01.dab01codigo, Dab01.dab01nome, Dab10.dab10id, Dab10.dab10data, Dab10.dab10mov, Dab10.dab10historico, COALESCE(dab1002valor, Dab10.dab10valor) AS dab10valor, dab1002dtconc, " +
 				"abe01codigo, abe01na, abb01parcela, abb01quita "+
 				" from Dab10 Dab10" +
-				" left join Dab01 Dab01 on Dab01.dab01id = Dab10.dab10cc " +
 				" left join abb01 on abb01id = Dab10.dab10central "+
 				" LEFT join abe01 on abe01id = abb01ent " +
 				" left join dab1002 on dab1002lct = dab10id "+
+				" left join Dab01 Dab01 on Dab01.dab01id = dab1002cc " +
 				wherePeriodoData +
 				whereIdsContaCorrente +
 				getSamWhere().getWherePadrao(" AND ", Dab10.class) +

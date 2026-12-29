@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="SRF_ResumoPorEntidade" language="groovy" pageWidth="850" pageHeight="842" columnWidth="810" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="54c502f0-a3ef-4a8c-a6e8-7387683ee3e1">
 	<property name="ireport.zoom" value="1.610510000000001"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="419"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="title" class="java.lang.String"/>
 	<parameter name="empresa" class="java.lang.String"/>
@@ -23,15 +23,6 @@
 	<field name="valorCampo4" class="java.math.BigDecimal"/>
 	<field name="valorCampo5" class="java.math.BigDecimal"/>
 	<field name="valorCampo6" class="java.math.BigDecimal"/>
-	<variable name="total1" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{nomeCampo1}]]></variableExpression>
-	</variable>
-	<variable name="total2" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{valorCampo2}]]></variableExpression>
-	</variable>
-	<variable name="total3" class="java.math.BigDecimal" resetType="Group" resetGroup="geral" calculation="Sum">
-		<variableExpression><![CDATA[$F{valorCampo3}]]></variableExpression>
-	</variable>
 	<group name="geral"/>
 	<background>
 		<band splitType="Stretch"/>

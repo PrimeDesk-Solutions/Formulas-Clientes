@@ -349,3 +349,4 @@ public class SCE_AnaliseDaMovimentacao extends RelatorioBase {
     }
 }
 //meta-sis-eyJkZXNjciI6IlNDRSBBbsOhbGlzZSBkYSBNb3ZpbWVudGHDp8OjbyAiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
+//meta-sis-eyJkZXNjciI6IlNDRSBBbsOhbGlzZSBkYSBNb3ZpbWVudGHDp8OjbyAiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

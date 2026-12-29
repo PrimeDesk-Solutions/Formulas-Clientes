@@ -142,14 +142,14 @@ class SCF_ExtratoContabil extends RelatorioBase {
 				"abf15nome as portador, daa01dtVctoN as dt_vcto, daa01dtBaixa as dt_baixa, \n" +
 				"aac10codigo as emp_cod, aac10na as emp_nome, dab10historico as obs, daa01dtLcto,\n" +
 				"\n" +
-				"CASE WHEN (daa01json ->>'juros') NOTNULL \n" +
-				"THEN (daa01json ->>'juros')::numeric ELSE 0.00 END as jurosq, \n" +
+				"CASE WHEN (daa01json ->>'jurosq') NOTNULL \n" +
+				"THEN (daa01json ->>'jurosq')::numeric ELSE 0.00 END as jurosq, \n" +
 				"\n" +
-				"CASE WHEN (daa01json ->>'multa') NOTNULL \n" +
-				"THEN (daa01json ->>'multa')::numeric ELSE 0.00 END as multaq, \n" +
+				"CASE WHEN (daa01json ->>'multaq') NOTNULL \n" +
+				"THEN (daa01json ->>'multaq')::numeric ELSE 0.00 END as multaq, \n" +
 				"\n" +
-				"CASE WHEN (daa01json ->>'encargos') NOTNULL \n" +
-				"THEN (daa01json ->>'encargos')::numeric ELSE 0.00 END as encargosq, \n" +
+				"CASE WHEN (daa01json ->>'encargosq') NOTNULL \n" +
+				"THEN (daa01json ->>'encargosq')::numeric ELSE 0.00 END as encargosq, \n" +
 				"\n" +
 				"CASE WHEN (daa01json ->>'desconto') NOTNULL \n" +
 				"THEN (daa01json ->>'desconto')::numeric ELSE 0.00 END as descontoq, \n" +

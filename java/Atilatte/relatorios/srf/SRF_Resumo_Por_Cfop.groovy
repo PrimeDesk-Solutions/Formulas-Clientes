@@ -119,7 +119,7 @@ class SRF_Resumo_Por_Cfop extends RelatorioBase {
 		String wherePcd = idsPcd != null && idsPcd.size() > 0 ? "AND abd01id IN (:idsPcd) " : "";
 		String whereDtEmissao = dtEmissao != null && dtEmissao.size() > 0 ? "AND abb01data between :dtEmissIni AND :dtEmissFin " : "";
 		String whereDtEntradaSaida = dtEntradaSaida != null && dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
-		String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0";
+		String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
 		String whereCfops = idsCfop != null && idsCfop.size() > 0 ? "AND aaj15id IN (:idsCfop) " : "";
 		String whereEmpresa = "AND eaa01gc = :idEmpresa ";
 

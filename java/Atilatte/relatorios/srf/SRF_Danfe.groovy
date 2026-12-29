@@ -143,6 +143,11 @@ public class SRF_Danfe extends RelatorioBase {
 
 		def ie = getAcessoAoBanco().buscarIEEmpresaPorEstado(aac10.aac10id, aac10.aac10municipio.aag0201uf.aag02id);
 		dadosNfe.put("aac10ie", ie)
+
+		// Inscrição municipal e CRT: mesma origem usada no XML da NF-e
+		dadosNfe.put("eaa01inscrMunicipal", aac10.getAac10im());
+		String crt = getAcessoAoBanco().obterString("SELECT aaj01nfe FROM Aac13 INNER JOIN Aaj01 ON aac13classTrib = aaj01id WHERE aac13empresa = :aac10id", Parametro.criar("aac10id", aac10.getAac10id()));
+		dadosNfe.put("eaa01crt", crt);
 	}
 
 	private void comporDadosCentral(TableMap dadosNfe, Eaa01 eaa01) {
@@ -260,10 +265,10 @@ public class SRF_Danfe extends RelatorioBase {
 		if(abe01 == null) throw new ValidacaoException("Necessário informar a Entidade do ReDespacho.");
 
 		Abe0101 abe0101 = getAcessoAoBanco().buscarRegistroUnicoByCriterion("Abe0101", Criterions.eq("abe01id", abe01id), Criterions.eq("abe0101entrega", 1));
-		if(abe0101 == null) throw new ValidacaoException("A Entidade informada no redespacho não possui um endereço principal.")
+		if(abe0101 == null) throw new ValidacaoException("A Entidade informada no redespacho não possui um endereço de entrega.")
 
 		Aag02 uf = getSession().get(Aag02.class, abe0101.getAbe0101municipio().getAag0201uf().getAag02id());
-		if(uf == null) throw new ValidacaoException("Necessário informar a Unidade Federativa do municipio no endereço principal do despacho.")
+		if(uf == null) throw new ValidacaoException("Necessário informar a Unidade Federativa do municipio no endereço de entrega do redespacho.")
 
 		dadosNfe.put("eaa0102redespacho_endereco", abe0101.getAbe0101endereco());
 		dadosNfe.put("eaa0102redespacho_ie", abe01.getAbe01ie());
@@ -299,7 +304,7 @@ public class SRF_Danfe extends RelatorioBase {
 
 	private List<TableMap> buscarItensdaNfe(Long id){
 		return getSession().createQuery(" SELECT eaa0103id, eaa0103qtComl,eaa0103unit, eaa0103total, eaa0103seq as seq, eaa0103codigo, eaa0103descr, abg01codigo AS eaa0103ncm_codigo, aaj10codigo AS eaa0103cstIcms_codigo, aam06codigo as eaa0103umComl_codigo, aaj15codigo AS eaa0103cfop_codigo,  ",
-				" CAST(eaa0103json ->>'bc_icms' AS numeric(18,6)) AS bc_icms, CAST(eaa0103json ->>'icms' AS numeric(18,6)) AS vlr_icms, CAST(eaa0103json ->>'ipi' AS numeric(18,6)) AS vlr_ipi,CAST(eaa0103json ->>'_icms' AS numeric(18,2)) AS aliq_icms, CAST(eaa0103json ->>'ipi' AS numeric(18,2)) AS vlr_ipi,CAST(eaa0103json ->>'_ipi' AS numeric(18,2)) AS aliq_ipi, ",
+				" CAST(eaa0103json ->>'bc_icms' AS numeric(18,6)) AS bc_icms, CAST(eaa0103json ->>'icms' AS numeric(18,6)) AS vlr_icms,CAST(eaa0103json ->>'_icms' AS numeric(18,2)) AS aliq_icms, CAST(eaa0103json ->>'ipi' AS numeric(18,2)) AS vlr_ipi,CAST(eaa0103json ->>'_ipi' AS numeric(18,2)) AS aliq_ipi, ",
 				"CAST(eaa0103json ->>'qt_convertida' AS numeric(18,2)) AS qtConvertida,CAST(eaa0103json ->>'umv' AS character varying(3)) AS umv,CAST(eaa0103json ->>'unitario_conv' AS numeric(18,2)) AS unitConv,CAST(eaa0103json ->>'peso_liquido' AS numeric(18,2)) AS pesoLiq,CAST(eaa0103json ->>'desconto' AS numeric(18,6)) AS desconto,  ",
 				" CAST(eaa0103json ->>'vlr_cbs' AS numeric(18,2)) AS vlr_cbs, CAST(eaa0103json ->>'vlr_ibsuf' AS numeric(18,2)) AS vlr_ibsuf, CAST(eaa0103json ->>'vlr_ibsmun' AS numeric(18,2)) AS vlr_ibsmun, ",
 				" CAST(eaa0103json ->>'imposto_seletivo' AS numeric(18,2)) AS imposto_seletivo, CAST(eaa0103json ->>'cbs_ibs_bc' AS numeric(18,2)) AS cbs_ibs_bc, ",
@@ -325,13 +330,16 @@ public class SRF_Danfe extends RelatorioBase {
 	}
 
 	private List<TableMap> buscarPedidoCliente(TableMap dadosNfe,Long eaa01id){
-		String sql =  "select distinct abb01pedido.abb01num as numPed, eaa0103nota.eaa0103pcNum as pedCliente from eaa01032 "+
-				"inner join eaa0103 as eaa0103pedido on eaa01032itemscv = eaa0103pedido.eaa0103id "+
-				"inner join eaa01 as eaa01pedido on eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc "+
-				"inner join abb01 as abb01pedido on abb01pedido.abb01id = eaa01pedido.eaa01central "+
-				"full join eaa0103 as eaa0103nota on eaa01032itemsrf = eaa0103nota.eaa0103id "+
-				"full join eaa01 as eaa01nota on eaa01nota.eaa01id = eaa0103nota.eaa0103doc "+
-				"where eaa01nota.eaa01id = :eaa01id ";
+		// Uma linha só, mesmo com vários pedidos: o primeiro sai em "Pedido" e, havendo mais de um, a lista sai em "Documentos Referenciados"
+		String sql =  "select min(abb01pedido.abb01num) as numPed, "+
+				"string_agg(distinct eaa0103nota.eaa0103pcNum, ', ') as pedCliente, "+
+				"case when count(distinct abb01pedido.abb01num) > 1 then string_agg(distinct cast(abb01pedido.abb01num as text), ', ') end as documentosAtrelados "+
+				"from eaa0103 as eaa0103nota "+
+				"left join eaa01032 on eaa01032itemsrf = eaa0103nota.eaa0103id "+
+				"left join eaa0103 as eaa0103pedido on eaa01032itemscv = eaa0103pedido.eaa0103id "+
+				"left join eaa01 as eaa01pedido on eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc "+
+				"left join abb01 as abb01pedido on abb01pedido.abb01id = eaa01pedido.eaa01central "+
+				"where eaa0103nota.eaa0103doc = :eaa01id ";
 
 		TableMap numPedido = getAcessoAoBanco().buscarUnicoTableMap(sql, Parametro.criar("eaa01id",eaa01id));
 
@@ -425,4 +433,5 @@ public class SRF_Danfe extends RelatorioBase {
 		}
 	}
 }
+//meta-sis-eyJkZXNjciI6IlNSRiAtIEltcHJlc3PDo28gRG9jdW1lbnRvIChEQU5GZSkiLCJ0aXBvIjoicmVsYXRvcmlvIn0=
 //meta-sis-eyJkZXNjciI6IlNSRiAtIEltcHJlc3PDo28gRG9jdW1lbnRvIChEQU5GZSkiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

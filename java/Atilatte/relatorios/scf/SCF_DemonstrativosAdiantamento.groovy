@@ -118,9 +118,10 @@ public class SCF_DemonstrativosAdiantamento extends RelatorioBase {
 	private List<TableMap> buscarLancamentosAdiantamento(Long id){
 		//String whereTipo = tipo == 0 ? "and dab10mov = 0 " : tipo == 1 ? "and dab10mov = 1 " : "and dab10mov in (0,1) "
 		 
-		String sql = "select dab10data as dtLcto, dab10valor as valorLcto, dab01codigo as codigoConta, dab01nome as nomeConta, dab10historico "+
+		String sql = "select dab10data as dtLcto, coalesce(dab1002valor, dab10valor) as valorLcto, dab01codigo as codigoConta, dab01nome as nomeConta, dab10historico "+
 					"from dab10 "+
-					"INNER JOIN dab01 ON dab01id = dab10cc "+
+					"LEFT JOIN dab1002 ON dab1002lct = dab10id "+
+					"LEFT JOIN dab01 ON dab01id = dab1002cc "+
 					"where dab10cashback = :id "//+
 					//whereTipo;
 					
@@ -168,7 +169,6 @@ public class SCF_DemonstrativosAdiantamento extends RelatorioBase {
 		 
 		String sql = "select SUM(dab10valor) as totAdiantamento "+
 					"from dab10 "+
-					"INNER JOIN dab01 ON dab01id = dab10cc "+
 					"where dab10cashback = :id "+
 					whereTipo;
 					
@@ -176,7 +176,7 @@ public class SCF_DemonstrativosAdiantamento extends RelatorioBase {
 	}
 
 	private BigDecimal buscarTotalAmortizacoes(Long id){
-		String whereTipo = tipo == 0 ? "and dad0101es = 0 " : tipo == 1 ? "and dad01010es = 1 " : "and dad0101es in (0,1) "
+		String whereTipo = tipo == 0 ? "and dad0101es = 0 " : tipo == 1 ? "and dad0101es = 1 " : "and dad0101es in (0,1) "
 		
 		String sql = "select SUM(dad0101valor) as totAmortizacao "+
 					"from dad01 "+

@@ -101,6 +101,7 @@ public class SRF_Itens_Naturezas extends RelatorioBase {
             dtEntradaSaidaFin = dtEntradaSaida[1];
         }
 
+        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
         String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id in (:idsTipoDoc) " : "";
@@ -114,7 +115,7 @@ public class SRF_Itens_Naturezas extends RelatorioBase {
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
         String whereNcm = idsNcm != null && idsNcm.size() > 0 ? "AND abg01id IN (:idsNcm) " : "";
         String whereDepartamento = idsDepartamentos != null && idsDepartamentos.size() > 0 ? "AND abb11id IN (:departamentos) " : "";
-        String whereMPS = !mps.contains(-1) ? "AND abm01tipo IN (:mps) " : "";
+        String whereMPS = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
@@ -130,7 +131,7 @@ public class SRF_Itens_Naturezas extends RelatorioBase {
         Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
         Parametro parametroNcm = idsNcm != null && idsNcm.size() > 0 ? Parametro.criar("idsNcm", idsNcm) : null;
         Parametro parametroDepto = idsDepartamentos != null && idsDepartamentos.size() > 0 ? Parametro.criar("departamentos", idsDepartamentos) : null;
-        Parametro parametroMPS = mps.size() > 0 && !mps.contains(-1) ? Parametro.criar("mps", mps) : null;
+        Parametro parametroMPS = filtrarMps ? Parametro.criar("mps", mps) : null;
 
         String sql = "SELECT abm01codigo, abm01descr, abg01codigo, abg01descr, aah01codigo, aah01nome, " +
                 "abb01num, abd01codigo, abd01descr, abb01data, eaa01esData, abe01codigo, abe01na, aam06codigo, " +
@@ -171,3 +172,4 @@ public class SRF_Itens_Naturezas extends RelatorioBase {
 
     }
 }
+//meta-sis-eyJkZXNjciI6IlNSRiAtIEl0ZW5zIE5hdHVyZXphcyIsInRpcG8iOiJyZWxhdG9yaW8ifQ==

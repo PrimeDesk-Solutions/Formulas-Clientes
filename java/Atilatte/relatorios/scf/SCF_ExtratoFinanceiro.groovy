@@ -99,13 +99,13 @@ class SCF_ExtratoFinanceiro extends RelatorioBase {
 						def desconto = 0.0
 						def JM = 0.0
 						if(daa01json != null) {
-							def juros = documento.getDate("daa01dtPgto") == null ? daa01json.getBigDecimal("juros") == null ? 0.0 : daa01json.getBigDecimal("juros"): daa01json.getBigDecimal("jurosq") == null ? 0.0 : daa01json.getBigDecimal("jurosq")
-							def multa = documento.getDate("daa01dtPgto") == null ? daa01json.getBigDecimal("multa") == null ? 0.0 : daa01json.getBigDecimal("multa"): daa01json.getBigDecimal("multaq") == null ? 0.0 : daa01json.getBigDecimal("multaq")
+							def juros = documento.getDate("daa01dtPgto") == null ? daa01json.getBigDecimal("juros") == null ? 0.0 : daa01json.getBigDecimal("juros"): daa01json.getBigDecimal_Zero("jurosq")
+							def multa = documento.getDate("daa01dtPgto") == null ? daa01json.getBigDecimal("multa") == null ? 0.0 : daa01json.getBigDecimal("multa"): daa01json.getBigDecimal_Zero("multaq")
 							if(documento.getDate("daa01dtPgto") == null) {
 								desconto = daa01json.getDate("data_lim") == null ? daa01json.getBigDecimal("desconto") == null ? 0.0 : daa01json.getBigDecimal("desconto") : 0.0
 								desconto = desconto < 0 ? desconto * -1 : desconto
 							}else {
-								desconto = daa01json.getBigDecimal("descontoq") == null ? 0.0 : daa01json.getBigDecimal("descontoq")
+								desconto = daa01json.getBigDecimal_Zero("descontoq")
 								desconto = desconto < 0 ? desconto * -1 : desconto
 							}
 

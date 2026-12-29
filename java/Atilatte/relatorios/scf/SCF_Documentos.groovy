@@ -84,7 +84,7 @@ public class SCF_Documentos extends RelatorioBase{
 			params.put("PERIODO", "Período: " + data[0].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString() + " à " + data[1].format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString());
 		}
 
-		List<TableMap> dados = obterDadosRelatorio(Emprs, classe, tp, exportar, documento,  numeroInicial, numeroFinal, entidade, rep, departamento, naturezas, dataVenc, opcVcto, dataEmissao, tipoData, data, isAgrupamento, port, oper, ordem, opc);
+		List<TableMap> dados = obterDadosRelatorio(Emprs, classe, documento,  numeroInicial, numeroFinal, entidade, rep, departamento, naturezas, dataVenc, opcVcto, dataEmissao, tipoData, data, isAgrupamento, port, oper, ordem, opc);
 
 		for(TableMap tm : dados) {
 			TableMap daa01Json = tm.getTableMap("daa01json");
@@ -94,11 +94,11 @@ public class SCF_Documentos extends RelatorioBase{
 		}
 
 		if (isAgrupamento == "D" && exportar == 0) {
-			params.put("TITULO_RELATORIO", "Documentos por Departamentos e Naturezas");
+			params.put("TITULO_RELATORIO", "Documentos por Departamentos");
 			return gerarPDF("SCF_Documentos_R1(PDF)", dados);
 		}
 		if (isAgrupamento == "D" && exportar == 1) {
-			params.put("TITULO_RELATORIO", "Documentos por Departamentos e Naturezas");
+			params.put("TITULO_RELATORIO", "Documentos por Departamentos");
 			return gerarXLSX("SCF_Documentos_R1(Excel)", dados);
 		}
 		if (isAgrupamento == "N" && exportar == 0) {
@@ -151,11 +151,13 @@ public class SCF_Documentos extends RelatorioBase{
 		}
 	}
 
-	private List<TableMap> obterDadosRelatorio(List<Long> Emprs, Integer classe, Integer exportar, Integer tp,  List<Long> documento, Integer numeroInicial, Integer numeroFinal, List<Long> entidade, List<Long> rep, List<Long> departamento, List<Long> naturezas, LocalDate[] dataVenc, Integer opcVcto, LocalDate[] dataEmissao, Integer tipoData, LocalDate[] data, String agrup, List<Long> port, List<Long> oper, Integer ordem, Integer opc) {
+	private List<TableMap> obterDadosRelatorio(List<Long> Emprs, Integer classe, List<Long> documento, Integer numeroInicial, Integer numeroFinal, List<Long> entidade, List<Long> rep, List<Long> departamento, List<Long> naturezas, LocalDate[] dataVenc, Integer opcVcto, LocalDate[] dataEmissao, Integer tipoData, LocalDate[] data, String agrup, List<Long> port, List<Long> oper, Integer ordem, Integer opc) {
 
-		String orderSeq = ordem == 0 ? "abb01.abb01num" : ordem == 1 ? opcVcto == 0 ? "daa01.daa01dtVctoN" : "daa01.daa01dtVctoR" : ordem == 2 ? "abe01.abe01codigo" : "";
+		String valorDocumento = agrup == "D" || agrup == "N" ? "daa01011.daa01011valor" : "daa01.daa01valor";
 
-		String orderBy = agrup == "D" ? " order by abb11.abb11codigo ASC, abf10.abf10codigo ASC, " + orderSeq :
+		String orderSeq = ordem == 0 ? "abb01.abb01num" : ordem == 1 ? opcVcto == 0 ? "daa01.daa01dtVctoN" : "daa01.daa01dtVctoR" : ordem == 2 ? "abe01.abe01codigo" : ordem == 3 ? valorDocumento : "abb01.abb01num";
+
+		String orderBy = agrup == "D" ? " order by abb11.abb11codigo ASC, " + orderSeq :
 				agrup == "N" ? " order by abf10.abf10codigo ASC, abb11.abb11codigo ASC, " + orderSeq :
 						agrup == "Nu" ? "order by "  + orderSeq :
 								agrup == "E" ? "order by abe01.abe01codigo ASC, abb01.abb01num ASC,  "  + orderSeq :
@@ -185,7 +187,7 @@ public class SCF_Documentos extends RelatorioBase{
 
 		String whereOpc = opc != 2 ? " AND daa01previsao IN(:opc) " : "";
 		String whereNum = numeroInicial != null && numeroFinal != null ? " AND abb01num BETWEEN  :numeroInicial and :numeroFinal " : "";
-		String whereIdEmpresa = idsGc != null && idsGc.size() > 0 ? " WHERE aac01id in(:idEmprs)" : getSamWhere().getWherePadrao(" WHERE ", Daa01.class);
+		String whereIdEmpresa = Emprs != null && Emprs.size() > 0 ? " WHERE daa01.daa01eg IN (:idEmprs)" : idsGc != null && idsGc.size() > 0 ? " WHERE aac01id in(:idEmprs)" : getSamWhere().getWherePadrao(" WHERE ", Daa01.class);
 		String whereIdDepartamento = departamento != null && departamento.size() > 0 ? " AND abb11.abb11id IN (:idDepartamento)": "";
 		String whereIdDocumento = documento != null && documento.size() > 0 ? " AND aah01.aah01id IN (:idDocumentos)": "";
 		String whereIdNatureza = naturezas != null && naturezas.size() > 0 ? " AND abf10.abf10id IN (:idNaturezas)": "";
@@ -227,14 +229,14 @@ public class SCF_Documentos extends RelatorioBase{
 
 		String sql = " SELECT DISTINCT daa01id,abe01.abe01codigo, abe01.abe01na, abb01.abb01num, abb01.abb01parcela, abb01.abb01data, " +
 				(agrup == "D" || agrup == "N" ? "abb11.abb11codigo, abb11.abb11nome, abf10.abf10codigo, abf10.abf10nome, " : "")+
-				"aah01.aah01codigo, aah01.aah01na, abe01.abe01ni as cnpj, "+
+				"aah01.aah01codigo, aah01.aah01nome, aah01.aah01na, abe01.abe01ni as cnpj, "+
 				" daa01.daa01dtVctoN, daa01.daa01dtVctoR, daa01.daa01dtPgto, daa01.daa01dtBaixa, "+
-				(agrup == "D" || agrup == "N" ? "daa01011.daa01011valor AS valor, " : "daa01valor AS valor, ")+
+				valorDocumento + " AS valor, "+
 				" aac10.aac10codigo as codemp, aac10.aac10na as nomeemp, abf15codigo, abf15nome, abf16codigo, abf16nome, " +
 				" abe01Rep.abe01codigo as repcodigo, abe01Rep.abe01na as repna, daa01previsao, daa01json, "+
-				" cast(daa01json ->> 'juros' as numeric(18,6)) + cast(daa01json ->> 'multa' as numeric(18,6)) + cast(daa01json ->> 'encargos' as numeric(18,6)) as jme, "+
-				"case when cast(daa01json ->> 'desconto' as numeric(18,6)) is null then 0.000000 else cast(daa01json ->> 'desconto' as numeric(18,6)) end as desconto, "+
-				(agrup == "D" || agrup == "N" ? "case when cast(daa01json ->> 'desconto' as numeric(18,6)) is null then daa01011.daa01011valor + 0.000000 else daa01011.daa01011valor + cast(daa01json ->> 'desconto' as numeric(18,6)) end AS liquido " : "case when cast(daa01json ->> 'desconto' as numeric(18,6)) is null then daa01valor + 0.000000 else daa01valor + cast(daa01json ->> 'desconto' as numeric(18,6)) end AS liquido ")+
+				" case when daa01.daa01dtBaixa IS NULL then COALESCE(cast(daa01json ->> 'juros' as numeric(18,6)), 0) + COALESCE(cast(daa01json ->> 'multa' as numeric(18,6)), 0) + COALESCE(cast(daa01json ->> 'encargos' as numeric(18,6)), 0) else COALESCE(cast(daa01json ->> 'jurosq' as numeric(18,6)), 0) + COALESCE(cast(daa01json ->> 'multaq' as numeric(18,6)), 0) + COALESCE(cast(daa01json ->> 'encargosq' as numeric(18,6)), 0) end as jme, "+
+				"case when daa01.daa01dtBaixa IS NULL then COALESCE(cast(daa01json ->> 'desconto' as numeric(18,6)), 0) else COALESCE(cast(daa01json ->> 'descontoq' as numeric(18,6)), 0) end as desconto, "+
+				valorDocumento + " + case when daa01.daa01dtBaixa IS NULL then COALESCE(cast(daa01json ->> 'desconto' as numeric(18,6)), 0) else COALESCE(cast(daa01json ->> 'descontoq' as numeric(18,6)), 0) end AS liquido "+
 				" FROM Daa01 daa01 " +
 				" INNER JOIN aac01 as aac01 ON daa01gc = aac01id" +
 				" INNER JOIN aac10 as aac10 ON daa01eg = aac10id "+
@@ -287,7 +289,7 @@ public class SCF_Documentos extends RelatorioBase{
 				"Documentos Pagos";
 				break;
 			case 4:
-				"Docmuentos a Receber e Recebidos";
+				"Documentos a Receber e Recebidos";
 				break;
 			case 5:
 				"Documentos a Pagar e Pagos";

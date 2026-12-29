@@ -42,7 +42,7 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
 
         if(impressao == 1 ) return gerarXLSX("SCF_LancamentosPorNatureza_Excel", dados);
         params.put("empresa", obterEmpresaAtiva().getAac10codigo() +"-"+obterEmpresaAtiva().getAac10na());
-        params.put("titulo", "SRF - Lançamentos Por Natureza");
+        params.put("titulo", "SCF - Lançamentos Por Natureza");
 
         return gerarPDF("SCF_LancamentosPorNatureza_PDF", dados);
 
@@ -59,17 +59,17 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
             dataFin = dataEmissao[1];
         }
 
-        String whereNumDoc = "where abb01num between :numDocIni and :numDocFin ";
+        String whereNumDoc = numDocIni != null && numDocFin != null ? "where (abb01num between :numDocIni and :numDocFin or abb01num is null) " : "where true ";
         String whereEmpresa = "and dab10gc = :idEmpresa ";
-        String whereContas = contasCorrentes != null && contasCorrentes.size() > 0 ? "and dab01id in (:contasCorrentes)" : "";
-        String whereTipoDoc = tipoDoc != null && tipoDoc.size() > 0 ? "and aah01id in (:tipoDoc)" : "";
+        String whereContas = contasCorrentes != null && contasCorrentes.size() > 0 ? "and exists (select 1 from dab1002 where dab1002lct = dab10id and dab1002cc in (:contasCorrentes)) " : "";
+        String whereTipoDoc = tipoDoc != null && tipoDoc.size() > 0 ? "and aah01id in (:tipoDoc) " : "";
         String wherePlf = plf != null && plf.size() > 0 ? "and dab10plf in (:plf) " : "";
         String whereNatureza = codNatIni != null && codNatFin != null ? "and abf10codigo between :codNatIni and :codNatFin "  : codNatIni != null && codNatFin == null ? "and abf10codigo >= :codNatIni " : codNatIni == null && codNatFin != null ? "and abf10codigo <= :codNatFin " : "";
-        String whereEntidade = entidades != null && entidades.size() > 0 ? "and abe01id in (:entidades)" : "";
-        String whereDataEmissao = dataIni != null && dataFin != null ? "and abb01data between :dataIni and :dataFin " : "";
+        String whereEntidade = entidades != null && entidades.size() > 0 ? "and abe01id in (:entidades) " : "";
+        String whereDataEmissao = dataIni != null && dataFin != null ? "and dab10data between :dataIni and :dataFin " : "";
 
-        Parametro parametroNumDocIni = Parametro.criar("numDocIni",numDocIni);
-        Parametro parametroNumDocFin = Parametro.criar("numDocFin",numDocFin);
+        Parametro parametroNumDocIni = numDocIni != null && numDocFin != null ? Parametro.criar("numDocIni",numDocIni) : null;
+        Parametro parametroNumDocFin = numDocIni != null && numDocFin != null ? Parametro.criar("numDocFin",numDocFin) : null;
         Parametro parametroEmpresa = Parametro.criar("idEmpresa",idEmpresa);
         Parametro parametroContas = contasCorrentes != null && contasCorrentes.size() > 0 ? Parametro.criar("contasCorrentes",contasCorrentes) : null;
         Parametro parametroTipoDoc = tipoDoc != null && tipoDoc.size() > 0 ? Parametro.criar("tipoDoc",tipoDoc) : null;
@@ -77,16 +77,17 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
         Parametro parametroNaturezaIni= codNatIni != null ? Parametro.criar("codNatIni",codNatIni) : null;
         Parametro parametroNaturezaFin= codNatFin != null ? Parametro.criar("codNatFin",codNatFin) : null;
         Parametro parametroEntidade = entidades != null && entidades.size() > 0 ? Parametro.criar("entidades",entidades) : null;
-        Parametro parametroDataIni = dataIni != null ? Parametro.criar("dataIni",dataIni) : null;
-        Parametro parametroDataFin = dataFin != null ? Parametro.criar("dataFin",dataFin) : null;
+        Parametro parametroDataIni = dataIni != null && dataFin != null ? Parametro.criar("dataIni",dataIni) : null;
+        Parametro parametroDataFin = dataIni != null && dataFin != null ? Parametro.criar("dataFin",dataFin) : null;
 
-        String sql = "select dab01codigo as codCC, dab01nome as nomeCC, abf10codigo as codNatureza,abf10nome as nomeNatureza, " +
+        String sql = "select contas.codCC, contas.nomeCC, abf10codigo as codNatureza,abf10nome as nomeNatureza, " +
                             "dab10data as dtLancamento,abe01codigo as codEnt, abe01na as naEnt, aah01codigo as codTipoDoc, aah01nome as descrTipoDoc, " +
                             "abb01num as numDoc, abb01parcela as parcela, abb01quita as quita, \n" +
                             "case when dab10mov = 0 then '0-Entrada' else '1-Saída' end as movimentacao, dab10011valor as valorDoc, dab10valor as valorPago " +
                             "from dab10 " +
-                            " LEFT JOIN dab1002 ON dab1002lct = dab10id "+
-					   " LEFT JOIN dab01 ON dab01id = dab1002cc " +
+                            // Junta as contas do lançamento em uma linha, para o valor não sair em dobro
+                            "LEFT join (select dab1002lct, string_agg(distinct dab01codigo, ', ') as codCC, string_agg(distinct dab01nome, ', ') as nomeCC " +
+                            "from dab1002 inner join dab01 on dab01id = dab1002cc group by dab1002lct) as contas on contas.dab1002lct = dab10id " +
                             "LEFT join dab1001 on dab1001lct = dab10id " +
                             "LEFT join dab10011 on dab10011depto = dab1001id " +
                             "LEFT join abf10 on abf10id = dab10011nat " +
@@ -101,7 +102,7 @@ public class SCF_LancamentosPorNatureza extends RelatorioBase {
                             whereDataEmissao+
                             whereEmpresa+
                             whereContas+
-                            "order by abb01num,aah01codigo, abf10codigo,abb01parcela, abb01data";
+                            "order by abf10codigo, abb01data, abb01num, abb01parcela, aah01codigo, dab10id";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql,parametroNumDocIni,parametroNumDocFin,parametroEmpresa,parametroContas,parametroTipoDoc,parametroPlf,parametroNaturezaIni,parametroNaturezaFin,parametroEntidade,parametroDataIni,parametroDataFin);
 

@@ -125,8 +125,8 @@ public class SCF_Saldo_Dos_Lancamentos_Aprovador extends RelatorioBase {
         String whereIdsContaCorrente = idContaCorrente != null && idContaCorrente.size() > 0 ? " and dab01.dab01id IN (:idContaCorrente)": "";
         Parametro parametro = idContaCorrente != null && idContaCorrente.size() > 0 ? Parametro.criar("idContaCorrente", idContaCorrente) : null;
 
-        String sql = " SELECT abb01num, daa01dtPgto, abb01data, aab10user, abb0103data, Dab01.dab01id, Dab01.dab01codigo, Dab01.dab01nome, Dab10.dab10id, Dab10.dab10data, Dab10.dab10cc, " +
-                    " Dab10.dab10mov, Dab10.dab10historico, Dab10.dab10valor, dab1002dtconc, " +
+        String sql = " SELECT abb01num, daa01dtPgto, abb01data, aab10user, abb0103data, Dab01.dab01id, Dab01.dab01codigo, Dab01.dab01nome, Dab10.dab10id, Dab10.dab10data, " +
+                    " Dab10.dab10mov, Dab10.dab10historico, COALESCE(dab1002valor, Dab10.dab10valor) AS dab10valor, dab1002dtconc, " +
                     " abe01codigo, abe01na, abb01parcela, abb01quita "+
                     " FROM Dab10 Dab10" +
                     " LEFT JOIN abb01 on abb01id = Dab10.dab10central "+
@@ -153,7 +153,7 @@ public class SCF_Saldo_Dos_Lancamentos_Aprovador extends RelatorioBase {
 
         Parametro parametroCC = Parametro.criar("idContaCorrente", idContaCorrente);
 
-        String sql = " SELECT dab10mov, dab10valor "+
+        String sql = " SELECT dab10mov, COALESCE(dab1002valor, Dab10.dab10valor) AS dab10valor "+
                     " FROM Dab10 Dab10" +
                     " LEFT JOIN dab1002 ON dab1002lct = dab10id "+
                     " LEFT JOIN Dab01 Dab01 ON Dab01.dab01id = dab1002cc " +

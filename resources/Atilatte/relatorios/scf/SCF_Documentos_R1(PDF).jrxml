@@ -42,18 +42,14 @@
 		<variableExpression><![CDATA[$F{valor}]]></variableExpression>
 		<initialValueExpression><![CDATA[new BigDecimal(0)]]></initialValueExpression>
 	</variable>
-	<variable name="somaNaturezas" class="java.math.BigDecimal" resetType="Group" resetGroup="natureza" calculation="Sum">
-		<variableExpression><![CDATA[$F{valor}]]></variableExpression>
-		<initialValueExpression><![CDATA[new BigDecimal(0)]]></initialValueExpression>
-	</variable>
 	<variable name="somaDepts" class="java.math.BigDecimal" resetType="Group" resetGroup="centroCusto" calculation="Sum">
 		<variableExpression><![CDATA[$F{valor}]]></variableExpression>
 		<initialValueExpression><![CDATA[new BigDecimal(0)]]></initialValueExpression>
 	</variable>
-	<variable name="totDesc" class="java.math.BigDecimal" resetType="Group" resetGroup="natureza" calculation="Sum">
+	<variable name="totDesc" class="java.math.BigDecimal" resetType="Group" resetGroup="centroCusto" calculation="Sum">
 		<variableExpression><![CDATA[$F{desconto}]]></variableExpression>
 	</variable>
-	<variable name="totLiquido" class="java.math.BigDecimal" resetType="Group" resetGroup="natureza" calculation="Sum">
+	<variable name="totLiquido" class="java.math.BigDecimal" resetType="Group" resetGroup="centroCusto" calculation="Sum">
 		<variableExpression><![CDATA[$F{liquido}]]></variableExpression>
 	</variable>
 	<group name="centroCusto">
@@ -82,12 +78,12 @@
 			<band height="12">
 				<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
 				<line>
-					<reportElement key="line-3" x="719" y="0" width="82" height="1" uuid="33e9da12-fa02-4f49-8eae-9f1eef7af33a">
+					<reportElement key="line-3" x="670" y="0" width="132" height="1" uuid="33e9da12-fa02-4f49-8eae-9f1eef7af33a">
 						<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
 					</reportElement>
 				</line>
 				<staticText>
-					<reportElement key="staticText-5" x="607" y="2" width="112" height="10" isRemoveLineWhenBlank="true" uuid="9d8fb319-882a-40cf-a86f-2edea8577cbf">
+					<reportElement key="staticText-5" x="556" y="2" width="112" height="10" isRemoveLineWhenBlank="true" uuid="9d8fb319-882a-40cf-a86f-2edea8577cbf">
 						<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
 					</reportElement>
 					<box>
@@ -110,57 +106,6 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{somaDepts}]]></textFieldExpression>
 				</textField>
-			</band>
-		</groupFooter>
-	</group>
-	<group name="natureza">
-		<groupExpression><![CDATA[$F{abf10codigo}]]></groupExpression>
-		<groupHeader>
-			<band height="10">
-				<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-				<textField isBlankWhenNull="true">
-					<reportElement x="26" y="0" width="478" height="10" isRemoveLineWhenBlank="true" uuid="59c837f1-91bd-4abb-8ff4-891b7502eb87">
-						<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-					</reportElement>
-					<textElement>
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{abf10codigo} == null ? "SEM NATUREZA" : $F{abf10codigo} + ' ' + $F{abf10nome}]]></textFieldExpression>
-				</textField>
-			</band>
-		</groupHeader>
-		<groupFooter>
-			<band height="12">
-				<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-				<textField pattern="#,##0.00;(#,##0.00)" isBlankWhenNull="true">
-					<reportElement x="761" y="2" width="41" height="10" isRemoveLineWhenBlank="true" uuid="1f7a71b3-336b-4f0c-a6f7-a2d2a53364be">
-						<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-					</reportElement>
-					<textElement textAlignment="Right">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$V{somaNaturezas}]]></textFieldExpression>
-				</textField>
-				<staticText>
-					<reportElement key="staticText-5" x="558" y="2" width="112" height="10" isRemoveLineWhenBlank="true" uuid="c8038469-02e0-453f-9f66-09f46f857969">
-						<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-					</reportElement>
-					<box>
-						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-						<bottomPen lineWidth="0.0" lineColor="#000000"/>
-						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
-					</box>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
-						<font fontName="Arial" size="8"/>
-					</textElement>
-					<text><![CDATA[TOTAL NATUREZA:]]></text>
-				</staticText>
-				<line>
-					<reportElement key="line-3" x="648" y="0" width="154" height="1" uuid="c33a8551-d433-4203-919d-311926d6819c">
-						<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-					</reportElement>
-				</line>
 				<textField pattern="#,##0.00;(-#,##0.00)" isBlankWhenNull="true">
 					<reportElement x="717" y="2" width="43" height="10" uuid="9bc787c3-1236-4c16-b279-7214b6fc0461"/>
 					<textElement>
@@ -287,15 +232,6 @@
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<text><![CDATA[VALOR]]></text>
-			</staticText>
-			<staticText>
-				<reportElement x="29" y="10" width="71" height="10" isRemoveLineWhenBlank="true" uuid="41b9404e-f999-468e-b817-d075496c9200">
-					<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="8"/>
-				</textElement>
-				<text><![CDATA[NATUREZA]]></text>
 			</staticText>
 			<staticText>
 				<reportElement x="249" y="10" width="32" height="10" uuid="61267bfd-7eb8-4155-bbb6-4f337f013122">

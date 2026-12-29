@@ -1,4 +1,3 @@
-
 package Atilatte.relatorios.srf
 
 import br.com.multitec.utils.Utils
@@ -125,10 +124,13 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
 
         for (dado in dados) {
             numLinha++
-            valorAcum += dado.getBigDecimal_Zero("campo")
-            percentValor = (valorAcum / valorTotal) * 100
+            BigDecimal valor = dado.getBigDecimal_Zero("campo")
+            valorAcum += valor
 
-            percentAcum += percentValor
+            // Percentual da linha e percentual acumulado sobre o total geral
+            boolean temTotal = valorTotal != null && valorTotal.compareTo(BigDecimal.ZERO) != 0
+            percentValor = temTotal ? (valor * 100) / valorTotal : new BigDecimal(0)
+            percentAcum = temTotal ? (valorAcum * 100) / valorTotal : new BigDecimal(0)
 
             dado.put("percentValor", percentValor)
             dado.put("percentAcum", percentAcum)
@@ -231,7 +233,7 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
                 : ""
 
         String whereDataEntradaSaida = dtEntradaSaida != null
-                ? "AND abb01data BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
+                ? "AND eaa01esData BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
                 : ""
 
         String whereEntidades = idsEntidades != null && idsEntidades.size() > 0
@@ -244,7 +246,7 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
 
         String whereEmpresa = "AND eaa01gc = :empresa "
 
-        String whereMps = !mps.contains(-1)
+        String whereMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? "AND abm01tipo IN (:mps) "
                 : ""
 
@@ -303,7 +305,7 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
                 obterEmpresaAtiva().getAac10id()
         )
 
-        Parametro parametroMps = !mps.contains(-1)
+        Parametro parametroMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? Parametro.criar("mps", mps)
                 : null
 
@@ -316,12 +318,12 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
                 : null
 
         String whereCampoFiltro = campoLivre != null
-                ? "SUM(CAST(eaa01json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
+                ? "SUM(CAST(eaa0103json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
                 : "SUM(" + campoFixo + ") AS campo "
 
         String orderBy = campoLivre != null
-                ? "ORDER BY SUM(CAST(eaa01json ->> '" + campoLivre + "' AS NUMERIC(18,2))) DESC "
-                : "ORDER BY SUM(" + campoFixo + ") DESC "
+                ? "ORDER BY SUM(CAST(eaa0103json ->> '" + campoLivre + "' AS NUMERIC(18,2))) DESC NULLS LAST "
+                : "ORDER BY SUM(" + campoFixo + ") DESC NULLS LAST "
 
         String fields = visualizacao == 0
                 ? "aba3001descr AS rede, "
@@ -335,8 +337,8 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
                 " FROM eaa01 " +
                 " INNER JOIN abb01 ON abb01id = eaa01central " +
                 " INNER JOIN abe01 ON abe01id = abb01ent " +
-                " LEFT JOIN abe0103 ON abe0103ent = abe01id " +
-                " LEFT JOIN aba3001 ON aba3001id = abe0103criterio AND aba3001criterio = 18145240 " +
+                " LEFT JOIN (SELECT abe0103ent, aba3001id, aba3001descr FROM abe0103 " +
+                "   INNER JOIN aba3001 ON aba3001id = abe0103criterio AND aba3001criterio = 18145240) AS rede ON abe0103ent = abe01id " +
                 " INNER JOIN aah01 ON aah01id = abb01tipo " +
                 " INNER JOIN abd01 ON abd01id = eaa01pcd " +
                 " INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
@@ -423,7 +425,7 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
                 : ""
 
         String whereDataEntradaSaida = dtEntradaSaida != null
-                ? "AND abb01data BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
+                ? "AND eaa01esData BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin "
                 : ""
 
         String whereEntidades = idsEntidades != null && idsEntidades.size() > 0
@@ -436,7 +438,7 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
 
         String whereEmpresa = "AND eaa01gc = :empresa "
 
-        String whereMps = !mps.contains(-1)
+        String whereMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? "AND abm01tipo IN (:mps) "
                 : ""
 
@@ -495,7 +497,7 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
                 obterEmpresaAtiva().getAac10id()
         )
 
-        Parametro parametroMps = !mps.contains(-1)
+        Parametro parametroMps = mps != null && mps.size() > 0 && !mps.contains(-1)
                 ? Parametro.criar("mps", mps)
                 : null
 
@@ -508,15 +510,15 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
                 : null
 
         String whereCampoFiltro = campoLivre != null
-                ? "SUM(CAST(eaa01json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
+                ? "SUM(CAST(eaa0103json ->> '" + campoLivre + "' AS NUMERIC(18,2))) AS campo "
                 : "SUM(" + campoFixo + ") AS campo "
 
         String sql = "SELECT " + whereCampoFiltro +
                 " FROM eaa01 " +
                 " INNER JOIN abb01 ON abb01id = eaa01central " +
                 " INNER JOIN abe01 ON abe01id = abb01ent " +
-                " LEFT JOIN abe0103 ON abe0103ent = abe01id " +
-                " LEFT JOIN aba3001 ON aba3001id = abe0103criterio AND aba3001criterio = 18145240 " +
+                " LEFT JOIN (SELECT abe0103ent, aba3001id, aba3001descr FROM abe0103 " +
+                "   INNER JOIN aba3001 ON aba3001id = abe0103criterio AND aba3001criterio = 18145240) AS rede ON abe0103ent = abe01id " +
                 " INNER JOIN aah01 ON aah01id = abb01tipo " +
                 " INNER JOIN abd01 ON abd01id = eaa01pcd " +
                 " INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
@@ -599,3 +601,4 @@ public class SRF_CurvaABCEntidades extends RelatorioBase {
         )
     }
 }
+//meta-sis-eyJkZXNjciI6IlNSRiAtIEN1cnZhIEFCQyBFbnRpZGFkZXMiLCJ0aXBvIjoicmVsYXRvcmlvIn0=

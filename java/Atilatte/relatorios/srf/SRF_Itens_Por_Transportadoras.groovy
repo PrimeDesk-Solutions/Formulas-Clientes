@@ -157,6 +157,7 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
 
         for (dado in dados) {
             Long idItem = dado.getLong("eaa0103id");
+            String chaveDado = dado.getLong("idDesp") + "-" + dado.getLong("abm01id"); // quebra por transportadora + item
             dado.putAll(dado.getTableMap("eaa0103json"));
             dado.remove("eaa0103json");
             for (devolucao in listDevolucoesAjustado) {
@@ -168,9 +169,9 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
 
             if (idControle == null) {
                 dadosTmp.putAll(dado);
-                idControle = dado.getLong("abm01id");
+                idControle = chaveDado;
                 somarValores(dado, valoresTotais, campos);
-            } else if (idControle == dado.getLong("abm01id")) {
+            } else if (idControle == chaveDado) {
                 somarValores(dado, valoresTotais, campos);
             } else {
                 TableMap tmp = new TableMap();
@@ -182,7 +183,7 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
                 dadosTmp = new TableMap();
                 dadosTmp.putAll(dado);
                 valoresTotais = new TableMap()
-                idControle = dado.getLong("abm01id");
+                idControle = chaveDado;
                 somarValores(dado, valoresTotais, campos);
             }
         }
@@ -201,6 +202,7 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
 
     private List<TableMap> buscarDocumentos(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, List<Long> idsItens, Long idEmpresa, List<Long> idsTransps, Integer optionTransp, List<Integer> mps) {
 
+        boolean filtrarMps = mps != null && mps.size() > 0 && !mps.contains(-1);
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
         String whereNumFin = numDocFin != null ? "AND abb01num <= :numDocFin " : "";
         String whereTipoDoc = idsTipoDoc != null && idsTipoDoc.size() > 0 ? "AND aah01id IN (:idsTipoDoc) " : "";
@@ -209,9 +211,9 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
         String whereDtEntradaSaida = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
         String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
         String whereTransp = (idsTransps != null && idsTransps.size() > 0) && optionTransp == 0 ? "AND desp.abe01id IN (:idsTransps) " : (idsTransps != null && idsTransps.size() > 0) && optionTransp == 1 ? "AND redesp.abe01id IN (:idsTransps) " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0";
+        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
-        String whereMps = mps != null && !mps.contains(-1) ? "AND abm01tipo IN (:mps) " : "";
+        String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
@@ -225,12 +227,12 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
         Parametro parametroTransp = idsTransps != null && idsTransps.size() > 0 ? Parametro.criar("idsTransps", idsTransps) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens", idsItens) : null;
-        Parametro parametroMps = mps!= null && !mps.contains(-1) ? Parametro.criar("mps", mps) : null;
+        Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
         Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
 
 
         String campoTransp = optionTransp == 0 ? "desp.abe01id AS idDesp,desp.abe01codigo AS codDesp, desp.abe01na AS naDesp, " : "redesp.abe01id AS idDesp,redesp.abe01codigo AS codDesp, redesp.abe01na AS naDesp, ";
-        String orderBy = optionTransp == 0 ? "ORDER BY desp.abe01codigo, abm01codigo " : "ORDER BY redesp.abe01codigo, abm01codigo ";
+        String orderBy = optionTransp == 0 ? "ORDER BY desp.abe01codigo, desp.abe01id, abm01codigo, abm01id " : "ORDER BY redesp.abe01codigo, redesp.abe01id, abm01codigo, abm01id ";
 
         String sql = "SELECT " + campoTransp +
                 "abm01id,aam06codigo,abm01codigo, eaa0103id, abm01na,CASE WHEN abm01tipo = 0 THEN 'M' when abm01tipo = 1 THEN 'P' WHEN abm01tipo = 2 THEN 'S' ELSE 'MER' END AS mps, " +
@@ -239,7 +241,7 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
                 "INNER JOIN abb01 ON abb01id = eaa01central " +
                 "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
                 "INNER JOIN abm01 ON abm01id = eaa0103item " +
-                "INNER JOIN aam06 ON aam06id = abm01umu " +
+                "LEFT JOIN aam06 ON aam06id = abm01umu " +
                 "INNER JOIN eaa0102 ON eaa0102doc = eaa01id " +
                 (optionTransp == 0 ? "INNER JOIN abe01 AS desp ON desp.abe01id = eaa0102despacho " : "INNER JOIN abe01 AS redesp ON redesp.abe01id = eaa0102redespacho ") +
                 "INNER JOIN abe01 AS ent ON ent.abe01id = abb01ent " +
@@ -359,4 +361,5 @@ class SRF_Itens_Por_Transportadoras extends RelatorioBase {
 }
 //meta-sis-eyJkZXNjciI6IlNSRiAtIFJlc3VtbyBQb3IgSXRlbSAtIExDUiIsInRpcG8iOiJyZWxhdG9yaW8ifQ==
 //meta-sis-eyJkZXNjciI6IlNSRiBJdGVucyBQb3IgVHJhbnNwb3J0YWRvcmFzIiwidGlwbyI6InJlbGF0b3JpbyJ9
+//meta-sis-eyJkZXNjciI6IlNSRiAtIEl0ZW5zIFBvciBUcmFuc3BvcnRhZG9yYSIsInRpcG8iOiJyZWxhdG9yaW8ifQ==
 //meta-sis-eyJkZXNjciI6IlNSRiAtIEl0ZW5zIFBvciBUcmFuc3BvcnRhZG9yYSIsInRpcG8iOiJyZWxhdG9yaW8ifQ==

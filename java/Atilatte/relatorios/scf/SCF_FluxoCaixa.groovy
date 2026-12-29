@@ -76,9 +76,9 @@ class SCF_FluxoCaixa extends RelatorioBase {
 
         def lctos = buscarLancamentosContas(idEmps, idCcs, idEnts, periodo, tipoDoc);
 
-        def saldoInicial = saldoIni ?: buscarSaldoContasCorrentes(idCcs, idEmps);
+        BigDecimal saldoInicial = saldoIni ?: buscarSaldoContasCorrentes(idCcs, idEmps);
 
-        def saldoAtual = 0;
+        BigDecimal saldoAtual = saldoInicial;
 
         for (lcto in lctos) {
             def tm = new TableMap();
@@ -125,7 +125,7 @@ class SCF_FluxoCaixa extends RelatorioBase {
                 tm.put("receber", lcto.getBigDecimal_Zero("daa01valor"));
             }
 
-            saldoAtual += (saldoInicial + tm.getBigDecimal_Zero("receber")) - tm.getBigDecimal_Zero("pagar");
+            saldoAtual = (saldoAtual + tm.getBigDecimal_Zero("receber")) - tm.getBigDecimal_Zero("pagar");
             tm.put("saldoAtual", saldoAtual);
 
             tm.put("aab10user", lcto.getString("aab10user"));
@@ -150,8 +150,7 @@ class SCF_FluxoCaixa extends RelatorioBase {
     private List<TableMap> buscarLancamentosContas(List<Long> idEmps, List<Long> idCcs, List<Long> idEnts, LocalDate[] periodo, List<Long> tipoDoc) {
         List<Long> idsGc = obterGCbyEmpresa(idEmps, "Da");
 
-        def whereGcs = idsGc != null && idsGc.size() > 0 ? " AND aac01id in(:idEmprs)" : getSamWhere().getWherePadrao(" AND ", Daa01.class);
-        def whereEG = idEmps != null && idEmps.size() > 0 ? " AND aac10.aac10id IN (:idEmprs)" : " AND Daa01eg = " + getVariaveis().getAac10().getAac10id();
+        def whereGcs = idEmps != null && idEmps.size() > 0 ? " AND daa01eg IN (:idEmprs)" : idsGc != null && idsGc.size() > 0 ? " AND aac01id in(:idEmprs)" : getSamWhere().getWherePadrao(" AND ", Daa01.class);
         def whereEnt = idEnts != null && idEnts.size() > 0 ? " AND abb01ent IN (:idEnts) " : "";
         def whereVen = periodo != null ? " AND daa01dtVctoR BETWEEN :dtIni AND :dtFin " : "";
         def whereTipoDoc = tipoDoc != null && tipoDoc.size() > 0 ? " AND abb01tipo IN (:tipoDoc) " : "";
@@ -186,14 +185,13 @@ class SCF_FluxoCaixa extends RelatorioBase {
         def whereGcs = idsGc != null && idsGc.size() > 0 ? " AND dab01gc in(:idEmprs)" : getSamWhere().getWherePadrao(" AND ", Daa01.class);
 
 
-        def sql = " SELECT SUM(dab0101saldo) FROM Dab0101 " +
+        def sql = " SELECT COALESCE(SUM(dab0101saldo), 0) FROM Dab0101 " +
                 " INNER JOIN Dab01 ON dab01id = dab0101cc " +
-                " WHERE dab0101ano = (SELECT MAX(dab0101ano) FROM Dab0101 WHERE TRUE " + whereCcs + ") " +
-                " AND dab0101mes = (SELECT MAX(dab0101mes) FROM Dab0101 WHERE TRUE " + whereCcs + ") " +
+                " WHERE (dab0101ano * 12) + dab0101mes = (SELECT MAX((ult.dab0101ano * 12) + ult.dab0101mes) FROM Dab0101 ult WHERE ult.dab0101cc = dab01id) " +
                 whereCcs + whereGcs;
 
         def p1 = idCcs != null && idCcs.size() > 0 ? criarParametroSql("idCcs", idCcs) : null;
-        def p2 = idEmps != null && idEmps.size() > 0 ? criarParametroSql("idEmprs", idEmps) : criarParametroSql("idEmprs", idsGc);
+        def p2 = criarParametroSql("idEmprs", idsGc);
 
         return getAcessoAoBanco().obterBigDecimal(sql, p1, p2);
     }

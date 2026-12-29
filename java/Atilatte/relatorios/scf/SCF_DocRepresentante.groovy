@@ -101,7 +101,7 @@ class SCF_DocRepresentante extends RelatorioBase{
 		def whereNumfinal = numFinal != null ? " and abb01num <= :numFinal " : ""
 		def whereVencimento = vencimentos != null ? " and daa01dtVctoN between '"+vencimentos[0]+"' and '"+vencimentos[1]+"' ":""
 		def whereEmissao = emissao != null ? " and abb01data between '"+emissao[0]+"' and '"+emissao[1]+"'":""
-		def wherePagamento = impressao == 0 ? "and daa01dtPgto is null" : ""
+		def wherePagamento = impressao == 0 ? " and daa01dtPgto is null " : ""
 
 
 		def sql = " select "+daa01txComis+" as daa01txComis, daa01valor, daa01dtPgto, daa01dtVctoN, abb01num, abb01serie, "+
@@ -127,10 +127,17 @@ class SCF_DocRepresentante extends RelatorioBase{
 			def desconto = BigDecimal.ZERO
 			def JM = BigDecimal.ZERO
 			if(daa01json != null) {
-				def juros = daa01json.getBigDecimal("juros") == null ? BigDecimal.ZERO : daa01json.getBigDecimal("juros")
-				def multa = daa01json.getBigDecimal("multa") == null ? BigDecimal.ZERO : daa01json.getBigDecimal("multa")
-				desconto = daa01json.getDate("data_lim") == null ? daa01json.getBigDecimal("desconto") == null ? BigDecimal.ZERO : daa01json.getBigDecimal("desconto") : BigDecimal.ZERO
-				JM = dias < 0 && resultado.getDate("daa01dtPgto") == null ? (juros * (dias *-1)) + multa : BigDecimal.ZERO
+				if(resultado.getDate("daa01dtPgto") != null) {
+					// Documento quitado: valores efetivamente pagos
+					desconto = daa01json.getBigDecimal_Zero("descontoq")
+					JM = daa01json.getBigDecimal_Zero("jurosq") + daa01json.getBigDecimal_Zero("multaq")
+				}else {
+					// Documento em aberto: valores previstos
+					def juros = daa01json.getBigDecimal_Zero("juros")
+					def multa = daa01json.getBigDecimal_Zero("multa")
+					desconto = daa01json.getDate("data_lim") == null ? daa01json.getBigDecimal_Zero("desconto") : BigDecimal.ZERO
+					JM = dias < 0 ? (juros * (dias *-1)) + multa : BigDecimal.ZERO
+				}
 			}
 
 			resultado.putAll(dadosRepresentante)

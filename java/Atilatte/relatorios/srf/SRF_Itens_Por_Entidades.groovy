@@ -153,6 +153,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
 
         for (dado in dados) {
             Long idItem = dado.getLong("eaa0103id");
+            String chaveDado = dado.getLong("idEnt") + "-" + dado.getLong("abm01id"); // quebra por entidade + item
             dado.putAll(dado.getTableMap("eaa0103json"));
             dado.remove("eaa0103json");
             for (devolucao in listDevolucoesAjustado) {
@@ -164,9 +165,9 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
 
             if (idControle == null) {
                 dadosTmp.putAll(dado);
-                idControle = dado.getLong("abm01id");
+                idControle = chaveDado;
                 somarValores(dado, valoresTotais, campos);
-            } else if (idControle == dado.getLong("abm01id")) {
+            } else if (idControle == chaveDado) {
                 somarValores(dado, valoresTotais, campos);
             } else {
                 TableMap tmp = new TableMap();
@@ -178,7 +179,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
                 dadosTmp = new TableMap();
                 dadosTmp.putAll(dado);
                 valoresTotais = new TableMap()
-                idControle = dado.getLong("abm01id");
+                idControle = chaveDado;
                 somarValores(dado, valoresTotais, campos);
             }
         }
@@ -205,8 +206,8 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         String whereDtEmissao = dtEmissao != null && dtEmissao.size() > 0 ? "AND abb01data between :dtEmissIni AND :dtEmissFin " : "";
         String whereDtEntradaSaida = dtEntradaSaida != null && dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
         String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
-        String whereTransp = idsTransps != null && idsTransps.size() > 0 ? "AND redep.abe01id IN (:idsTransps) " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0";
+        String whereTransp = idsTransps != null && idsTransps.size() > 0 ? "AND redesp.abe01id IN (:idsTransps) " : "";
+        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id in (:idsItens) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
 
@@ -233,7 +234,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
                 "INNER JOIN abb01 on abb01id = eaa01central " +
                 "INNER JOIN eaa0103 on eaa0103doc = eaa01id " +
                 "INNER JOIN abm01 on abm01id = eaa0103item " +
-                "INNER JOIN aam06 on aam06id = abm01umu " +
+                "LEFT JOIN aam06 on aam06id = abm01umu " +
                 "INNER JOIN abe01 as ent on ent.abe01id = abb01ent " +
                 "INNER JOIN aah01 on aah01id = abb01tipo " +
                 "INNER JOIN abd01 on abd01id = eaa01pcd  " +
@@ -253,7 +254,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
                 whereES +
                 whereItens +
                 whereTransp +
-                "ORDER BY ent.abe01codigo, abm01codigo "
+                "ORDER BY ent.abe01codigo, abm01codigo, abm01id "
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin,
                 parametroEntidade, parametroItens, parametroTransp);
@@ -268,8 +269,8 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         String whereDtEmissao = dtEmissao != null && dtEmissao.size() > 0 ? "AND abb01data between :dtEmissIni AND :dtEmissFin " : "";
         String whereDtEntradaSaida = dtEntradaSaida != null && dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
         String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
-        String whereTransp = idsTransps != null && idsTransps.size() > 0 ? "AND desp.abe01id IN (:idsTransps) " : "";
-        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0";
+        String whereTransp = idsTransps != null && idsTransps.size() > 0 ? "AND redesp.abe01id IN (:idsTransps) " : "";
+        String whereES = resumoOperacao == 1 ? " AND eaa01esMov = 1 " : " AND eaa01esMov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id in (:idsItens) " : "";
         String whereEmpresa = "AND eaa01gc = :idEmpresa ";
 
@@ -294,7 +295,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
                 "INNER JOIN abb01 on abb01id = eaa01central " +
                 "INNER JOIN eaa0103 on eaa0103doc = eaa01id " +
                 "INNER JOIN abm01 on abm01id = eaa0103item " +
-                "INNER JOIN aam06 on aam06id = abm01umu " +
+                "LEFT JOIN aam06 on aam06id = abm01umu " +
                 "INNER JOIN abe01 as ent on ent.abe01id = abb01ent " +
                 "INNER JOIN aah01 on aah01id = abb01tipo " +
                 "INNER JOIN abd01 on abd01id = eaa01pcd  " +
@@ -314,7 +315,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
                 whereES +
                 whereItens +
                 whereTransp +
-                "ORDER BY ent.abe01codigo, abm01codigo "
+                "ORDER BY ent.abe01codigo, abm01codigo, abm01id "
 
         return getAcessoAoBanco().obterListaDeLong(sql, parametroEmpresa, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin,
                 parametroEntidade, parametroItens, parametroTransp);

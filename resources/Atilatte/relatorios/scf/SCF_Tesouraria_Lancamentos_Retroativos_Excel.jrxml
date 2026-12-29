@@ -469,21 +469,21 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{encargos}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="3909" y="0" width="71" height="13" uuid="5f0e252e-b5df-4a59-92b0-df6770f3f37f"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{saldoAtual}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1341" y="0" width="198" height="13" uuid="0b1013b4-c321-4971-bcf0-1b46961f68de"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cnpj}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement x="3980" y="0" width="90" height="13" uuid="ed7a1d5c-71e2-4f55-b12d-79bc3f52c91b"/>
 				<textElement>
 					<font size="8"/>
