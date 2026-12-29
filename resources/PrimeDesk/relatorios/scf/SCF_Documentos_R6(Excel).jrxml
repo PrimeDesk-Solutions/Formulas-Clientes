@@ -82,7 +82,7 @@
 				</textElement>
 				<text><![CDATA[TIPO DOCUMENTO]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="64" height="10" uuid="f7d08415-28af-4775-bea3-db673306b06e"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -233,7 +233,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abf16codigo} == null ? "" : $F{abf16codigo}+"-"+$F{abf16nome}]]></textFieldExpression>
 			</textField>
-			<textField pattern="###0.00;(###0.00)">
+			<textField pattern="###0.00;(###0.00)" isBlankWhenNull="true">
 				<reportElement x="1017" y="0" width="79" height="10" uuid="d2be685c-9c2d-4bd7-a7fd-78e948093683"/>
 				<textElement>
 					<font fontName="Arial" size="8" isBold="false"/>

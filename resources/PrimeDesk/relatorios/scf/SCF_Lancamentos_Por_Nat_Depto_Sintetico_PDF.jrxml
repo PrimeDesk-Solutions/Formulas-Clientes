@@ -30,7 +30,7 @@
 		</groupHeader>
 		<groupFooter>
 			<band height="27">
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="454" y="14" width="100" height="13" uuid="3feb6af0-29df-4638-823f-ad441ec7b104"/>
 					<textElement>
 						<font size="8"/>
@@ -54,14 +54,14 @@
 		<groupExpression><![CDATA[$F{codNatureza}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="0" y="0" width="43" height="13" uuid="c85d5cd1-928a-4e62-ad43-f1b0bee8c240"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{codNatureza}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="43" y="0" width="241" height="13" uuid="b7b9f63a-6a16-40e8-8132-769097d3436d"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -72,14 +72,14 @@
 		</groupHeader>
 		<groupFooter>
 			<band height="15">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="377" y="2" width="126" height="13" uuid="dcd83d3e-7a09-4c11-b3c3-7f73fe34aa8d"/>
 					<textElement>
 						<font size="8" isBold="false"/>
 					</textElement>
 					<textFieldExpression><![CDATA["Total Natureza " + $F{codNatureza}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="503" y="2" width="51" height="13" uuid="f0cf1bb0-f607-4f73-a9be-4fb9743e3af0"/>
 					<textElement textAlignment="Right">
 						<font size="8"/>
@@ -96,21 +96,21 @@
 		<groupExpression><![CDATA[$F{codDepto}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="100" y="0" width="54" height="13" uuid="499b2599-19d7-4f2e-9d68-fafcf8a21156"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{codDepto}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="154" y="0" width="218" height="13" uuid="b32eafa2-3976-4e7e-872c-58bdbae84896"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{nomeDepto}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="455" y="0" width="100" height="13" uuid="64b75d0d-b7f8-4040-ae18-47a231e2b531"/>
 					<textElement textAlignment="Right">
 						<font size="8"/>
@@ -121,14 +121,14 @@
 		</groupHeader>
 		<groupFooter>
 			<band height="15">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="377" y="2" width="126" height="13" uuid="4dc455b2-fb59-4b7c-b802-da7e03bfc23d"/>
 					<textElement>
 						<font size="8" isBold="false"/>
 					</textElement>
 					<textFieldExpression><![CDATA["Total Departamento " + $F{codDepto}]]></textFieldExpression>
 				</textField>
-				<textField pattern="#,##0.00;-#,##0.00">
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 					<reportElement x="503" y="2" width="51" height="13" uuid="dfce0550-78d5-4509-8f65-7fefd45b67a5"/>
 					<textElement textAlignment="Right">
 						<font size="8"/>
@@ -146,14 +146,14 @@
 	</background>
 	<title>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="267" height="13" uuid="84aba128-2a00-4d11-b8fe-9fcc313e5a3e"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{titulo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="284" y="0" width="186" height="13" uuid="4b293b83-99af-4ab6-af88-8afcbe10c91c"/>
 				<textElement>
 					<font size="8"/>

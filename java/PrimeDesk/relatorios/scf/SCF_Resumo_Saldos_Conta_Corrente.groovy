@@ -39,9 +39,10 @@ public class SCF_Resumo_Saldos_Conta_Corrente extends RelatorioBase {
         List<TableMap> dados = new ArrayList<>();
 
         List<Long> idsContasCorrentes = getListLong("contaCorrente");
+        if (!getString("dtIni") || !getString("dtFim")) interromper("Necessário informar o mês inicial e o mês final.");
         LocalDate dtIni = DateUtils.parseDate("01/" + getString("dtIni"));
         LocalDate dtFim = DateUtils.getStartAndEndMonth(DateUtils.parseDate("01/" + getString("dtFim")))[1];
-        boolean exibirContasInativas = get("isContaInativa");
+        boolean exibirContasInativas = getBoolean("isContaInativa");
 
         DateTimeFormatter formatoMesAno = DateTimeFormatter.ofPattern("MM/yyyy");
         params.put("TITULO_RELATORIO", "Resumo de Conta Corrente");

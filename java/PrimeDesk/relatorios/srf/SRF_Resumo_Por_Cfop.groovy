@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter
 import br.com.multitec.utils.Utils
 import br.com.multitec.utils.collections.TableMap
 import sam.model.entities.aa.Aac10
+import sam.model.entities.ea.Eaa01
 import sam.server.samdev.relatorio.DadosParaDownload
 import sam.server.samdev.relatorio.RelatorioBase
 import sam.server.samdev.utils.Parametro
@@ -43,8 +44,8 @@ class SRF_Resumo_Por_Cfop extends RelatorioBase {
         List<Long> idsPcd = getListLong("pcd");
         List<Long> idsCfop = getListLong("cfop");
         Integer resumoOperacao = getInteger("resumoOperacao");
-        LocalDate[] dtEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dtEntradaSaida = getIntervaloDatas("dataEntradaSaida");
+        LocalDate[] dtEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dtEntradaSaida = obterPeriodo("dataEntradaSaida");
         boolean totalizar1 = getBoolean("total1");
         boolean totalizar2 = getBoolean("total2");
         boolean totalizar3 = getBoolean("total3");
@@ -110,6 +111,15 @@ class SRF_Resumo_Por_Cfop extends RelatorioBase {
         return gerarPDF("SRF_Resumo_Por_CFOP_PDF", dados);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> buscarDocumentos(Integer numDocIni, Integer numDocFin, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, Integer resumoOperacao, List<Long> idsCfop, List<Long> idsPcd, List<Long> idsTipoDoc, Long idEmpresa,
                                             String campoLivre1, String campoLivre2, String campoLivre3, String campoLivre4, String campoLivre5, String campoLivre6) {
 
@@ -121,7 +131,7 @@ class SRF_Resumo_Por_Cfop extends RelatorioBase {
         String whereDtEntradaSaida = dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
         String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
         String whereCfops = idsCfop != null && idsCfop.size() > 0 ? "AND aaj15id IN (:idsCfop) " : "";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
+        String whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
         String campo1 = campoLivre1 != null ? "SUM(CAST(eaa0103json ->> '" + campoLivre1 + "' AS NUMERIC(18,2))) AS " + campoLivre1 + ", " : "";
         String campo2 = campoLivre2 != null ? "SUM(CAST(eaa0103json ->> '" + campoLivre2 + "' AS NUMERIC(18,2))) AS " + campoLivre2 + ", " : "";
@@ -139,10 +149,9 @@ class SRF_Resumo_Por_Cfop extends RelatorioBase {
         Parametro parametroDtEntradaSaidaIni = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaIni", dtEntradaSaida[0]) : null;
         Parametro parametroDtEntradaSaidaFin = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? Parametro.criar("dtEntradaSaidaFin", dtEntradaSaida[1]) : null;
         Parametro parametroCfops = idsCfop != null && idsCfop.size() > 0 ? Parametro.criar("idsCfop", idsCfop) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
 
         String sql = "SELECT " + campo1 + campo2 + campo3 + campo4 + campo5 + campo6 +
-                "aaj15codigo AS codcfop, aaj15descr AS descrcfop, aaj15id, " +
+                "COALESCE(aaj15codigo, '') AS codcfop, COALESCE(aaj15descr, 'Sem CFOP') AS descrcfop, aaj15id, " +
                 "SUM(eaa0103qtuso) AS eaa0103qtuso, SUM(eaa0103qtcoml) AS eaa0103qtcoml, SUM(eaa0103unit) AS eaa0103unit, SUM(eaa0103total) AS eaa0103total, SUM(eaa0103totdoc) AS eaa0103totdoc, " +
                 "SUM(eaa0103totfinanc) AS eaa0103totfinanc " +
                 "FROM eaa01 " +
@@ -166,7 +175,7 @@ class SRF_Resumo_Por_Cfop extends RelatorioBase {
                 "GROUP BY aaj15codigo, aaj15descr, aaj15id " +
                 "ORDER BY aaj15codigo";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroCfops, parametroEmpresa);
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroCfops);
     }
 
     private void comporValores(TableMap dado, Map<String, String> campos) {

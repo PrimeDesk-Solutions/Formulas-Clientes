@@ -37,10 +37,16 @@ public class SCF_Impressao_Movimento extends RelatorioBase {
 
         params.put("TITULO", "SCF - Movimento Financeiro");
         params.put("EMPRESA", empresa.getAac10codigo() + "-" + empresa.getAac10na());
-        // params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\PrimeDesk\\relatorios\\srf\\Logo Silcon.png");
-        params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\PrimeDesk\\relatorios\\srf\\logoPrimeDesk.png");
+        params.put("LOGO_EMPRESA", obterCaminhoImagem("srf", "logoEmpresa.png"));
+        params.put("LOGO_REVENDA", obterCaminhoImagem("srf", "logoPrimeDesk.png"));
 
         return gerarPDF("SCF_Impressao_Movimento", dados);
+    }
+
+    // Pasta das imagens do cliente, montada pelo pacote da fórmula (ex.: PrimeDesk.relatorios.scf)
+    private String obterCaminhoImagem(String modulo, String arquivo) {
+        String cliente = this.getClass().getName().split("\\.")[0];
+        return "C:\\SAM-Servidor\\samdev\\resources\\" + cliente + "\\relatorios\\" + modulo + "\\" + arquivo;
     }
 
     private List<TableMap> buscarDadosRelatorio(Long idMovimento) {

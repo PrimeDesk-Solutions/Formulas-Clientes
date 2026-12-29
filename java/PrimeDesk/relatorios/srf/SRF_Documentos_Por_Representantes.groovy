@@ -12,6 +12,7 @@ import br.com.multitec.utils.collections.TableMap
 import sam.model.entities.aa.Aac10
 import sam.model.entities.aa.Aac1001
 import sam.model.entities.ab.Abe01
+import sam.model.entities.ab.Abe05
 import sam.model.entities.ea.Eaa01
 import sam.server.samdev.relatorio.DadosParaDownload
 import sam.server.samdev.relatorio.RelatorioBase
@@ -53,8 +54,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         List<Long> idsTipoDoc = getListLong("tipo");
         List<Long> idsPcd = getListLong("pcd");
         Integer resumoOperacao = getInteger("resumoOperacao");
-        LocalDate[] dtEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dtEntradaSaida = getIntervaloDatas("dataEntradaSaida");
+        LocalDate[] dtEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dtEntradaSaida = obterPeriodo("dataEntradaSaida");
         List<Long> idsReps = getListLong("representantes");
         boolean totalizar1 = getBoolean("total1");
         boolean totalizar2 = getBoolean("total2");
@@ -94,8 +95,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         params.put("title", "SRF - Documento por Representantes");
         params.put("empresa", empresa.aac10codigo + "-" + empresa.aac10na);
         params.put("periodo", periodo);
-        // params.put("LOGO_EMPRESA", "C:\\SAM-Servidor\\samdev\\resources\\PrimeDesk\\relatorios\\srf\\Logo Silcon.png");
-        params.put("LOGO_REVENDA", "C:\\SAM-Servidor\\samdev\\resources\\PrimeDesk\\relatorios\\srf\\logoPrimeDesk.png");
+        params.put("LOGO_EMPRESA", obterCaminhoImagem("logoEmpresa.png"));
+        params.put("LOGO_REVENDA", obterCaminhoImagem("logoPrimeDesk.png"));
 
         if (campoLivre1 != null && campoFixo1 != null) interromper("Selecione apenas 1 valor por campo!");
         if (campoLivre2 != null && campoFixo2 != null) interromper("Selecione apenas 1 valor por campo!");
@@ -112,6 +113,17 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         campos.put("4", campoLivre4 != null ? campoLivre4 : campoFixo4 != null ? campoFixo4 : null);
         campos.put("5", campoLivre5 != null ? campoLivre5 : campoFixo5 != null ? campoFixo5 : null);
         campos.put("6", campoLivre6 != null ? campoLivre6 : campoFixo6 != null ? campoFixo6 : null);
+
+        // Usuário do setor 2 (representante) sem representante no filtro: traz somente os documentos dele
+        Long idUser = obterUsuarioLogado().getAab10id();
+        Integer setorUser = buscarCamposCustomUser(idUser);
+        if ((setorUser == null || setorUser == 0) && utilizaSetorUsuario(idUser)) interromper("Necessário preencher o campo de setor no cadastro do usuário logado.");
+
+        if ((idsReps == null || idsReps.size() == 0) && setorUser == 2) {
+            Abe01 abe01User = buscarEntidadeUsuarioLogado(idUser);
+            if (abe01User == null) interromper("Não foi encontrada entidade cadastrada para o usuário logado.");
+            idsReps = [abe01User.abe01id];
+        }
 
         List<TableMap> representantes = buscarRepresentantes(idsReps);
         List<TableMap> dados = buscarDadosDocumentos(idsReps, numDocIni, numDocFin, idsTipoDoc, idsPcd, resumoOperacao, dtEmissao, dtEntradaSaida);
@@ -135,7 +147,7 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
-                    devolucao.putAll(devolucao.getTableMap("eaa0103json"));
+                    if (devolucao.getTableMap("eaa0103json") != null) devolucao.putAll(devolucao.getTableMap("eaa0103json"));
                     devolucao.remove("eaa0103json");
                     if (idControleDevolucao == null) {
                         dadosTmpDev.putAll(devolucao);
@@ -169,6 +181,8 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         // quando o documento tiver mais de um representante selecionado
         Set<TableMap> dadosProcessados = Collections.newSetFromMap(new IdentityHashMap<TableMap, Boolean>());
 
+        List<TableMap> dadosRelatorio = new ArrayList<>();
+
         for (representante in representantes) {
             Long idRep = representante.getLong("abe01id");
             String codRep = representante.getString("abe01codigo");
@@ -183,27 +197,48 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
                 Long idRep4 = dado.getLong("eaa01rep4");
                 if (idRep != idRep0 && idRep != idRep1 && idRep != idRep2 && idRep != idRep3 && idRep != idRep4) continue;
                 Long idItem = dado.getLong("eaa0103id");
-                dado.put("codRep", codRep);
-                dado.put("naRep", nomeRep);
-                dado.put("txComis", txComissao);
 
-                if (!dadosProcessados.add(dado)) continue;
+                if (dadosProcessados.add(dado)) {
+                    if (dado.getTableMap("eaa0103json") != null) dado.putAll(dado.getTableMap("eaa0103json"));
 
-                dado.putAll(dado.getTableMap("eaa0103json"));
-                //dado.remove("eaa0103json");
-
-                for (devolucao in listDevolucoesAjustado) {
-                    Long idItemDev = devolucao.getLong("eaa01033itemdoc");
-                    if (idItem == idItemDev) {
-                        comporDevolucoes(dado, devolucao, campos);
+                    for (devolucao in listDevolucoesAjustado) {
+                        Long idItemDev = devolucao.getLong("eaa01033itemdoc");
+                        if (idItem == idItemDev) {
+                            comporDevolucoes(dado, devolucao, campos);
+                        }
                     }
+                    comporValores(dado, campos);
                 }
-                comporValores(dado, campos);
+
+                // Uma linha para cada representante do documento
+                TableMap linha = new TableMap();
+                linha.putAll(dado);
+                linha.put("codRep", codRep);
+                linha.put("naRep", nomeRep);
+                linha.put("txComis", txComissao);
+                dadosRelatorio.add(linha);
             }
         }
 
-        if (impressao == 0) return gerarPDF("SRF_Documentos_Por_Representantes_PDF", dados);
-        return gerarXLSX("SRF_Documentos_Por_Representantes_Excel", dados);
+        if (dadosRelatorio.size() == 0) interromper("Não foram encontrados registros com os filtros informados.");
+
+        if (impressao == 0) return gerarPDF("SRF_Documentos_Por_Representantes_PDF", dadosRelatorio);
+        return gerarXLSX("SRF_Documentos_Por_Representantes_Excel", dadosRelatorio);
+    }
+
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    // Pasta das imagens do cliente, montada pelo pacote da fórmula (ex.: PrimeDesk.relatorios.srf)
+    private String obterCaminhoImagem(String arquivo) {
+        String cliente = this.getClass().getName().split("\\.")[0];
+        return "C:\\SAM-Servidor\\samdev\\resources\\" + cliente + "\\relatorios\\srf\\" + arquivo;
+    }
+
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
     }
 
     private List<TableMap> buscarDadosDocumentos(List<Long> idsReps, Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida) {
@@ -250,18 +285,22 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
 
         String sql = "SELECT eaa01nota.eaa01rep0, eaa01nota.eaa01rep1, eaa01nota.eaa01rep2, eaa01nota.eaa01rep3, eaa01nota.eaa01rep4, eaa01nota.eaa01id AS eaa01id, eaa0103nota.eaa0103id AS eaa0103id, " +
                 "aah01nota.aah01codigo AS tipodocnota, abb01nota.abb01num AS numnota, abb01nota.abb01data AS dtemissaonota, eaa01nota.eaa01esdata AS esdatanota, " +
-                "aah01pedido.aah01codigo AS tipodocpedido, abb01pedido.abb01num AS numpedido, abe01codigo AS codent, abe01na AS naent, abe30codigo AS codcondpgto, abe30nome AS nomecondpgto, " +
+                "pedidos.tipodocpedido, pedidos.numpedido, abe01codigo AS codent, abe01na AS naent, abe30codigo AS codcondpgto, abe30nome AS nomecondpgto, " +
                 "abe40nome AS tabelapreco, eaa0103nota.eaa0103qtuso AS eaa0103qtuso, eaa0103nota.eaa0103qtcoml AS eaa0103qtcoml, eaa0103nota.eaa0103unit AS eaa0103unit, " +
                 "eaa0103nota.eaa0103total AS eaa0103total, eaa0103nota.eaa0103totdoc AS eaa0103totdoc, eaa0103nota.eaa0103totfinanc AS eaa0103totfinanc, eaa0103nota.eaa0103json AS eaa0103json " +
                 "FROM eaa01 AS eaa01nota " +
                 "INNER JOIN abb01 AS abb01nota ON eaa01nota.eaa01central = abb01nota.abb01id " +
                 "INNER JOIN aah01 AS aah01nota ON abb01nota.abb01tipo = aah01nota.aah01id " +
                 "INNER JOIN eaa0103 AS eaa0103nota ON eaa0103nota.eaa0103doc = eaa01nota.eaa01id " +
-                "LEFT JOIN eaa01032 ON eaa01032itemsrf = eaa0103nota.eaa0103id " +
-                "LEFT JOIN eaa0103 AS eaa0103pedido ON eaa01032itemscv = eaa0103pedido.eaa0103id " +
-                "LEFT JOIN eaa01 AS eaa01pedido ON eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc " +
-                "LEFT JOIN abb01 AS abb01pedido ON abb01pedido.abb01id = eaa01pedido.eaa01central " +
+                // Pedidos em subconsulta (e não JOIN), para o item não repetir quando atende mais de um pedido
+                "LEFT JOIN LATERAL (SELECT STRING_AGG(DISTINCT aah01pedido.aah01codigo, ', ') AS tipodocpedido, " +
+                "STRING_AGG(DISTINCT CAST(abb01pedido.abb01num AS TEXT), ', ') AS numpedido " +
+                "FROM eaa01032 " +
+                "INNER JOIN eaa0103 AS eaa0103pedido ON eaa01032itemscv = eaa0103pedido.eaa0103id " +
+                "INNER JOIN eaa01 AS eaa01pedido ON eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc " +
+                "INNER JOIN abb01 AS abb01pedido ON abb01pedido.abb01id = eaa01pedido.eaa01central " +
                 "LEFT JOIN aah01 AS aah01pedido ON aah01pedido.aah01id = abb01pedido.abb01tipo " +
+                "WHERE eaa01032itemsrf = eaa0103nota.eaa0103id) AS pedidos ON TRUE " +
                 "INNER JOIN abe01 ON abb01nota.abb01ent = abe01id " +
                 "LEFT JOIN abe30 ON eaa01nota.eaa01cp = abe30id " +
                 "LEFT JOIN abe40 ON eaa01nota.eaa01tp = abe40id " +
@@ -288,12 +327,12 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
 
         String sql = "SELECT abe01id, abe01na, abe01codigo, abe05taxa " +
                 "FROM abe01 " +
-                "LEFT JOIN abe05 ON abe05ent = abe01id " +
+                "LEFT JOIN abe05 ON abe05ent = abe01id " + getSamWhere().getWherePadrao("AND", Abe05.class) + " " +
                 "WHERE abe01rep = 1 " +
                 whereReps +
                 "ORDER BY abe01codigo";
 
-        Parametro parametroIds = Parametro.criar("ids", ids);
+        Parametro parametroIds = ids != null && ids.size() > 0 ? Parametro.criar("ids", ids) : null;
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroIds);
     }
@@ -304,8 +343,10 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         def sql = "SELECT eaa01033itemdoc, eaa01033qtcoml, eaa01033qtuso, eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103totfinanc, eaa0103total, eaa0103totdoc, eaa0103json " +
                 "FROM eaa01033 " +
                 "INNER JOIN eaa0103 ON eaa0103id = eaa01033item " +
+                "INNER JOIN eaa01 ON eaa01id = eaa0103doc " +
                 whereItem +
                 "AND (eaa01033qtcoml > 0 OR eaa01033qtuso > 0) " +
+                "AND eaa01cancdata IS NULL AND eaa01nfestat <> 5 " + // Desconsidera devoluções canceladas
                 "ORDER BY eaa01033itemdoc";
 
         def parametroItem = criarParametroSql("item", idsItem);
@@ -392,10 +433,18 @@ public class SRF_Documentos_Por_Representantes extends RelatorioBase {
         }
     }
 
+    // A coluna aab10camposcustom só é criada quando o cliente cadastra campos customizados no usuário.
+    // O to_jsonb permite consultar sem erro mesmo quando ela ainda não existe.
     private Integer buscarCamposCustomUser(Long idUser) {
-        String sql = "SELECT CAST(aab10camposcustom ->> 'setor' AS INTEGER) AS setor FROM aab10 WHERE aab10id = :idUser";
+        String sql = "SELECT CAST(NULLIF(to_jsonb(aab10) -> 'aab10camposcustom' ->> 'setor', '') AS INTEGER) AS setor FROM aab10 WHERE aab10id = :idUser";
 
         return getAcessoAoBanco().obterInteger(sql, Parametro.criar("idUser", idUser));
+    }
+
+    private boolean utilizaSetorUsuario(Long idUser) {
+        String sql = "SELECT COUNT(*) FROM aab10 WHERE aab10id = :idUser AND jsonb_exists(to_jsonb(aab10), 'aab10camposcustom')";
+
+        return getAcessoAoBanco().obterInteger(sql, Parametro.criar("idUser", idUser)) > 0;
     }
 
     private Abe01 buscarEntidadeUsuarioLogado(Long idUser) {

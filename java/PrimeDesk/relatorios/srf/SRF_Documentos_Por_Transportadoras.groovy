@@ -43,8 +43,8 @@ public class SRF_Documentos_Por_Transportadoras extends RelatorioBase {
         List<Long> idsTipoDoc = getListLong("tipo");
         List<Long> idsPcd = getListLong("pcd");
         Integer resumoOperacao = getInteger("resumoOperacao");
-        LocalDate[] dtEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dtEntradaSaida = getIntervaloDatas("dataEntradaSaida");
+        LocalDate[] dtEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dtEntradaSaida = obterPeriodo("dataEntradaSaida");
         List<Long> idsEntidades = getListLong("entidade");
         List<Long> idDespacho = getListLong("despacho");
         List<Long> idRedespacho = getListLong("redespacho");
@@ -115,6 +115,15 @@ public class SRF_Documentos_Por_Transportadoras extends RelatorioBase {
         return gerarXLSX("SRF_Documentos_Por_Transportadoras_Excel", documentos);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> buscarDocumentos(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, Long idEmpresa, List<Long> idDespacho, List<Long> idRedespacho,
                                             String campoLivre1, String campoLivre2, String campoLivre3, String campoLivre4,
                                             String campoLivre5, String campoLivre6) {
@@ -145,7 +154,7 @@ public class SRF_Documentos_Por_Transportadoras extends RelatorioBase {
         String whereDespacho = idDespacho != null && idDespacho.size() > 0 ? "AND desp.abe01id IN (:idDespacho) " : "";
         String whereRedespacho = idRedespacho != null && idRedespacho.size() > 0 ? "AND redesp.abe01id IN (:idRedespacho) " : "";
         String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
+        String whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
@@ -158,7 +167,6 @@ public class SRF_Documentos_Por_Transportadoras extends RelatorioBase {
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
         Parametro parametroDespacho = idDespacho != null && idDespacho.size() > 0 ? Parametro.criar("idDespacho", idDespacho) : null;
         Parametro parametroRedespacho = idRedespacho != null && idRedespacho.size() > 0 ? Parametro.criar("idRedespacho", idRedespacho) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
 
         String campo1 = campoLivre1 != null ? "SUM(CAST(eaa0103json ->> '" + campoLivre1 + "' AS NUMERIC(18,2))) AS " + campoLivre1 + ", " : "";
         String campo2 = campoLivre2 != null ? "SUM(CAST(eaa0103json ->> '" + campoLivre2 + "' AS NUMERIC(18,2))) AS " + campoLivre2 + ", " : "";
@@ -176,7 +184,7 @@ public class SRF_Documentos_Por_Transportadoras extends RelatorioBase {
                 campo6 +
                 "aag02uf AS estado, aag0201nome AS municipio, aah20placa AS placa, doc.abb01num, doc.abb01data, eaa01esdata, ent.abe01codigo AS codent, ent.abe01na AS naent, " +
                 "aah01codigo, eaa01json, desp.abe01codigo AS coddespacho, desp.abe01na AS nomedespacho, redesp.abe01codigo AS codredespacho, redesp.abe01na AS nomeredespacho, " +
-                "carga.abb01num AS numcarga, " +
+                "cargas.numcarga, " +
                 "SUM(eaa0103qtuso) AS eaa0103qtuso, SUM(eaa0103qtcoml) AS eaa0103qtcoml, SUM(eaa0103unit) AS eaa0103unit, " +
                 "SUM(eaa0103total) AS eaa0103total, SUM(eaa0103totdoc) AS eaa0103totdoc, SUM(eaa0103totfinanc) AS eaa0103totfinanc " +
                 "FROM eaa01 " +
@@ -187,14 +195,17 @@ public class SRF_Documentos_Por_Transportadoras extends RelatorioBase {
                 "LEFT JOIN abe01 AS redesp ON redesp.abe01id = eaa0102redespacho " +
                 "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
                 "INNER JOIN aah01 ON aah01id = doc.abb01tipo " +
-                "INNER JOIN abe0101 ON abe0101ent = ent.abe01id AND abe0101principal = 1 " +
-                "INNER JOIN aag0201 ON aag0201id = abe0101municipio " +
-                "INNER JOIN aag02 ON aag02id = aag0201uf " +
+                "LEFT JOIN abe0101 ON abe0101ent = ent.abe01id AND abe0101principal = 1 " +
+                "LEFT JOIN aag0201 ON aag0201id = abe0101municipio " +
+                "LEFT JOIN aag02 ON aag02id = aag0201uf " +
                 "INNER JOIN abd01 ON abd01id = eaa01pcd " +
                 "LEFT JOIN aah20 ON aah20id = eaa0102veiculo " +
-                "LEFT JOIN bfc1002 ON doc.abb01id = bfc1002central " +
-                "LEFT JOIN bfc10 ON bfc1002carga = bfc10id " +
-                "LEFT JOIN abb01 AS carga ON bfc10central = carga.abb01id " +
+                // Cargas em subconsulta (e não JOIN), para o documento não repetir quando está em mais de uma carga
+                "LEFT JOIN LATERAL (SELECT STRING_AGG(DISTINCT CAST(carga.abb01num AS TEXT), ', ') AS numcarga " +
+                "FROM bfc1002 " +
+                "INNER JOIN bfc10 ON bfc1002carga = bfc10id " +
+                "INNER JOIN abb01 AS carga ON bfc10central = carga.abb01id " +
+                "WHERE bfc1002central = doc.abb01id) AS cargas ON TRUE " +
                 "WHERE eaa01clasdoc = " + Eaa01.CLASDOC_SRF + " " +
                 "AND eaa01cancdata IS NULL " +
                 "AND eaa01nfestat <> 5 " +
@@ -210,10 +221,10 @@ public class SRF_Documentos_Por_Transportadoras extends RelatorioBase {
                 whereDespacho +
                 whereRedespacho +
                 "GROUP BY aag02uf, aag0201nome, aah20placa, eaa01id, doc.abb01num, doc.abb01data, eaa01esdata, ent.abe01codigo, " +
-                "ent.abe01na, desp.abe01codigo, redesp.abe01codigo, desp.abe01na, redesp.abe01na, aah01codigo, carga.abb01num " +
+                "ent.abe01na, desp.abe01codigo, redesp.abe01codigo, desp.abe01na, redesp.abe01na, aah01codigo, cargas.numcarga " +
                 "ORDER BY desp.abe01codigo, doc.abb01num";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade,
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade,
                 parametroDespacho, parametroRedespacho);
     }
 

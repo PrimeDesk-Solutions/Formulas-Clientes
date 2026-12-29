@@ -245,7 +245,7 @@
 				</textElement>
 				<text><![CDATA[VALOR]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="285" y="11" width="51" height="10" uuid="871ca131-65e8-4ef8-bbf8-002811d948ff">
 					<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
 				</reportElement>
@@ -404,7 +404,7 @@
 			<line>
 				<reportElement x="0" y="0" width="802" height="1" uuid="52f94754-ddb4-4789-8353-53dab10d3f3d"/>
 			</line>
-			<textField pattern="dd/MM/yyyy HH.mm.ss">
+			<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="true">
 				<reportElement x="47" y="1" width="100" height="10" uuid="fda466dc-cf27-4bfb-a52c-2938b7980922"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>

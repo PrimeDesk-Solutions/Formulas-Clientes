@@ -6,6 +6,7 @@ import java.time.format.DateTimeFormatter
 import br.com.multitec.utils.Utils
 import br.com.multitec.utils.collections.TableMap
 import sam.model.entities.aa.Aac10
+import sam.model.entities.ea.Eaa01
 import sam.server.samdev.relatorio.DadosParaDownload
 import sam.server.samdev.relatorio.RelatorioBase
 import sam.server.samdev.utils.Parametro
@@ -41,8 +42,8 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         List<Long> idsTipoDoc = getListLong("tipo");
         List<Long> idsPcd = getListLong("pcd");
         Integer resumoOperacao = getInteger("resumoOperacao");
-        LocalDate[] dtEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dtEntradaSaida = getIntervaloDatas("dataEntradaSaida");
+        LocalDate[] dtEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dtEntradaSaida = obterPeriodo("dataEntradaSaida");
         List<Long> idsEntidades = getListLong("entidade");
         List<Long> idsTransps = getListLong("transportadora");
         List<Long> idsItens = getListLong("itens");
@@ -127,7 +128,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
-                    devolucao.putAll(devolucao.getTableMap("eaa0103json"));
+                    if (devolucao.getTableMap("eaa0103json") != null) devolucao.putAll(devolucao.getTableMap("eaa0103json"));
                     devolucao.remove("eaa0103json");
                     if (idControleDevolucao == null) {
                         dadosTmpDev.putAll(devolucao);
@@ -161,7 +162,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         for (dado in dados) {
             Long idItem = dado.getLong("eaa0103id");
             String chaveDado = dado.getLong("idEnt") + "-" + dado.getLong("abm01id");
-            dado.putAll(dado.getTableMap("eaa0103json"));
+            if (dado.getTableMap("eaa0103json") != null) dado.putAll(dado.getTableMap("eaa0103json"));
             dado.remove("eaa0103json");
             for (devolucao in listDevolucoesAjustado) {
                 Long idItemDev = devolucao.getLong("eaa01033itemdoc");
@@ -202,6 +203,15 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         return gerarXLSX("SRF_Itens_Por_Entidades_Excel", dadosRelatorio);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> buscarDocumentos(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, List<Long> idsItens, Long idEmpresa, List<Long> idsTransps) {
 
         String whereNumIni = numDocIni != null ? "AND abb01num >= :numDocIni " : "";
@@ -211,10 +221,10 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         String whereDtEmissao = dtEmissao != null && dtEmissao.size() > 0 ? "AND abb01data BETWEEN :dtEmissIni AND :dtEmissFin " : "";
         String whereDtEntradaSaida = dtEntradaSaida != null ? "AND eaa01esdata BETWEEN :dtEntradaSaidaIni AND :dtEntradaSaidaFin " : "";
         String whereEntidade = idsEntidades != null && idsEntidades.size() > 0 ? "AND ent.abe01id IN (:idsEntidades) " : "";
-        String whereTransp = idsTransps != null && idsTransps.size() > 0 ? "AND redesp.abe01id IN (:idsTransps) " : "";
+        String whereTransp = idsTransps != null && idsTransps.size() > 0 ? "AND (eaa0102despacho IN (:idsTransps) OR eaa0102redespacho IN (:idsTransps)) " : "";
         String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
+        String whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
         Parametro parametroNumIni = numDocIni != null ? Parametro.criar("numDocIni", numDocIni) : null;
         Parametro parametroNumFin = numDocFin != null ? Parametro.criar("numDocFin", numDocFin) : null;
@@ -227,7 +237,6 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
         Parametro parametroTransp = idsTransps != null && idsTransps.size() > 0 ? Parametro.criar("idsTransps", idsTransps) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens", idsItens) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
 
         String sql = "SELECT ent.abe01codigo AS codent, ent.abe01na AS naent, ent.abe01id AS ident, aam06codigo, abm01codigo, abm01id, abm01na, " +
                 "CASE WHEN abm01tipo = 0 THEN 'M' WHEN abm01tipo = 1 THEN 'P' WHEN abm01tipo = 2 THEN 'S' ELSE 'MER' END AS mps, " +
@@ -240,8 +249,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
                 "INNER JOIN abe01 AS ent ON ent.abe01id = abb01ent " +
                 "INNER JOIN aah01 ON aah01id = abb01tipo " +
                 "INNER JOIN abd01 ON abd01id = eaa01pcd " +
-                "INNER JOIN eaa0102 ON eaa0102doc = eaa01id " +
-                "LEFT JOIN abe01 AS redesp ON redesp.abe01id = eaa0102redespacho " +
+                "LEFT JOIN eaa0102 ON eaa0102doc = eaa01id " +
                 "WHERE eaa01clasdoc = 1 " +
                 "AND eaa01cancdata IS NULL " +
                 "AND eaa01nfestat <> 5 " +
@@ -258,7 +266,7 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
                 whereTransp +
                 "ORDER BY ent.abe01codigo, abm01codigo, abm01id";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin,
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin,
                 parametroEntidade, parametroItens, parametroTransp);
     }
 
@@ -286,8 +294,10 @@ class SRF_Itens_Por_Entidades extends RelatorioBase {
         def sql = "SELECT eaa01033itemdoc, eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103totfinanc, eaa0103total, eaa0103totdoc, eaa0103json " +
                 "FROM eaa01033 " +
                 "INNER JOIN eaa0103 ON eaa0103id = eaa01033item " +
+                "INNER JOIN eaa01 ON eaa01id = eaa0103doc " +
                 whereItem +
                 "AND (eaa01033qtcoml > 0 OR eaa01033qtuso > 0) " +
+                "AND eaa01cancdata IS NULL AND eaa01nfestat <> 5 " + // Desconsidera devoluções canceladas
                 "ORDER BY eaa01033itemdoc";
 
         def parametroItem = criarParametroSql("item", idsItem);

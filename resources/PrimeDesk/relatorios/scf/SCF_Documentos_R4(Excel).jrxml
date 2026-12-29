@@ -107,7 +107,7 @@
 				</textElement>
 				<text><![CDATA[PARCELA]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="935" y="0" width="99" height="10" uuid="ff8839fc-e779-489c-bb50-5cb63218a203"/>
 				<textElement markup="none">
 					<font fontName="Arial" size="8"/>
@@ -216,28 +216,28 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abb01data}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="116" height="10" uuid="ed3dd80f-975f-42cc-80fe-60a0ae6b995a"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abe01codigo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="116" y="0" width="209" height="10" uuid="fb6a1114-0248-4de4-99b7-3d20c8fb4665"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abe01na}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="366" y="0" width="79" height="10" uuid="bf514c54-5550-44ce-bcca-b9d1c204dda1"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aah01codigo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="445" y="0" width="315" height="10" uuid="5c0cd9ca-cda8-4c6a-b670-51db600b064a"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>

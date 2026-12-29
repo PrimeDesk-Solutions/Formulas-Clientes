@@ -116,7 +116,7 @@
 				</textElement>
 				<text><![CDATA[VALOR]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1074" y="0" width="64" height="10" uuid="871ca131-65e8-4ef8-bbf8-002811d948ff">
 					<printWhenExpression><![CDATA[$P{SINTETICO} == false]]></printWhenExpression>
 				</reportElement>

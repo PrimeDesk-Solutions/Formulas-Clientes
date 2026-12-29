@@ -92,49 +92,49 @@
 	</columnHeader>
 	<detail>
 		<band height="10" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="9" y="0" width="29" height="10" uuid="cdce8bbf-071b-4bf8-b4c4-9b0e60e453dc"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codItem}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="39" y="0" width="82" height="10" uuid="36567ace-2742-4966-b4b1-c5a67496cb9e"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{naItem}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="121" y="0" width="12" height="10" uuid="79e87e1b-18f6-4a2e-9c7f-0433f68d5246"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{umu}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField pattern="#,##0" isBlankWhenNull="true">
 				<reportElement x="135" y="0" width="19" height="10" uuid="69295075-77e8-48ad-aba0-68d26554acbe"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{qtdItem}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="155" y="0" width="16" height="10" uuid="787f3fb2-dd67-4583-9e81-90bfad0ed8fe"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{unitItem}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="174" y="0" width="22" height="10" uuid="0e9dafd6-7a81-4f77-8704-9507903cd05e"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{totItem}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="8" height="10" uuid="a9cb73b4-1e85-4b90-99bc-b51d59e9ca49"/>
 				<textElement>
 					<font fontName="Arial" size="6"/>

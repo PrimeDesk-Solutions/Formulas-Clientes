@@ -6,12 +6,15 @@ import java.time.LocalDate
 
 import br.com.multitec.utils.Utils
 import br.com.multitec.utils.collections.TableMap
+import sam.model.entities.ea.Eaa01
 import sam.server.samdev.relatorio.DadosParaDownload
 import sam.server.samdev.relatorio.RelatorioBase
 import sam.server.samdev.relatorio.TableMapDataSource
 import sam.server.samdev.utils.Parametro
 
 class SRF_Impressao_Documento_Interno extends RelatorioBase {
+    // Código da entidade "Consumidor Final" no cadastro do cliente
+    private static final String CODIGO_CONSUMIDOR = "9999999100";
 
     @Override
     public String getNomeTarefa() {
@@ -34,8 +37,8 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
         def numeroInicial = getInteger("numeroInicial");
         def numeroFinal = getInteger("numeroFinal");
         def entidades = getListLong("entidade");
-        def dtEmissao = getIntervaloDatas("dataEmissao");
-        def dtEntradaSaida = getIntervaloDatas("dtEntSai");
+        def dtEmissao = obterPeriodo("dataEmissao");
+        def dtEntradaSaida = obterPeriodo("dtEntSai");
         def id = getLong("eaa01id");
         List<TableMap> dados = new ArrayList<>();
 
@@ -92,7 +95,7 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
 
             preencherFormaCondicaoPagamento(dado);
 
-            if (codEntidade == "9999999100") { // Consumidor
+            if (codEntidade == CODIGO_CONSUMIDOR) { // Consumidor
                 if (tmEnderecoEntrega != null && tmEnderecoEntrega.size() > 0) {
                     dado.put("dddEntidade", tmEnderecoEntrega.getString("eaa0101ddd"));
                     dado.put("foneEntidade", tmEnderecoEntrega.getString("eaa0101fone"));
@@ -107,7 +110,8 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
         }
 
         adicionarParametro("empresa", obterEmpresaAtiva().getAac10rs());
-        adicionarParametro("telefoneEmpresa", "Telefone: " + "(" + obterEmpresaAtiva().getAac10dddFone() + ")" + " " + obterEmpresaAtiva().getAac10fone());
+        adicionarParametro("telefoneEmpresa", montarTelefoneEmpresa());
+        adicionarParametro("LOGO_EMPRESA", obterCaminhoImagem("logoEmpresa.png"));
         adicionarParametro("dataIni", dtEmissao == null ? null : dtEmissao[0].format("dd/MM/yyyy"));
         adicionarParametro("dataFim", dtEmissao == null ? null : dtEmissao[1].format("dd/MM/yyyy"));
 
@@ -119,6 +123,28 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
         return gerarPDF("SRF_Impressao_Documento_Interno", dsPrincipal);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    // Pasta das imagens do cliente, montada pelo pacote da fórmula (ex.: PrimeDesk.relatorios.srf)
+    private String obterCaminhoImagem(String arquivo) {
+        String cliente = this.getClass().getName().split("\\.")[0];
+        return "C:\\SAM-Servidor\\samdev\\resources\\" + cliente + "\\relatorios\\srf\\" + arquivo;
+    }
+
+    private String montarTelefoneEmpresa() {
+        String ddd = obterEmpresaAtiva().getAac10dddFone();
+        String fone = obterEmpresaAtiva().getAac10fone();
+        if (fone == null) return "";
+        return "Telefone: " + (ddd != null ? "(" + ddd + ") " : "") + fone;
+    }
+
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> buscarDocumentos(List<Long> tipos, Integer numeroInicial, Integer numeroFinal, List<Long> entidades, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida) {
 
         def whereTipos = tipos != null && tipos.size() > 0 ? "AND abb01tipo IN (:tipos) " : "";
@@ -127,7 +153,7 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
         def whereDtEntradaSaida = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? "AND eaa01esdata BETWEEN :dataEntSaidaIni AND :dataEntSaidaFin " : "";
         def whereNumIni = numeroInicial != null ? "AND abb01num >= :numeroInicial " : "";
         def whereNumFim = numeroFinal != null ? "AND abb01num <= :numeroFinal " : "";
-        def whereEmpresa = "AND eaa01gc = :idEmpresa ";
+        def whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
         def sql = "SELECT abb01id, eaa01id, aah01codigo AS codtipodoc, aah01nome AS nometipodoc, abb01num AS numdoc, " +
                 "ent.abe01codigo AS codentidade, ent.abe01nome AS nomeentidade, " +
@@ -159,9 +185,8 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
         def parametroDtEntSaiFin = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? criarParametroSql("dataEntSaidaFin", dtEntradaSaida[1]) : null;
         def parametroNumIni = numeroInicial != null ? criarParametroSql("numeroInicial", numeroInicial) : null;
         def parametroNumFin = numeroFinal != null ? criarParametroSql("numeroFinal", numeroFinal) : null;
-        def parametroEmpresa = criarParametroSql("idEmpresa", obterEmpresaAtiva().getAac10id());
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroTipo, parametroEntidade, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroNumIni, parametroNumFin, parametroDtEntSaiIni, parametroDtEntSaiFin, parametroEmpresa);
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroTipo, parametroEntidade, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroNumIni, parametroNumFin, parametroDtEntSaiIni, parametroDtEntSaiFin);
     }
 
     private List<TableMap> buscarDocumentoById(Long idDoc) {
@@ -235,6 +260,7 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
         String sql = "SELECT eaa0113dtvcton, eaa0113valor " +
                 "FROM eaa0113 " +
                 "WHERE eaa0113doc = :idDoc " +
+                "AND eaa0113clasparc = 0 " + // Somente as parcelas do próprio documento
                 "ORDER BY eaa0113dtvcton";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idDoc", idDoc));
@@ -272,14 +298,14 @@ class SRF_Impressao_Documento_Interno extends RelatorioBase {
             }
         }
 
-        dado.put("pagamentos", listCondicao);
+        dado.put("pagamentos", listCondicao.toString());
     }
 
     private List<TableMap> buscarFormasPagamentoDocumento(Long idDocumento) {
-        String sql = "SELECT DISTINCT abf40descr, eaa01131valor FROM eaa01131 " +
+        String sql = "SELECT abf40descr, eaa01131valor FROM eaa01131 " +
                 "INNER JOIN eaa0113 ON eaa0113id = eaa01131fin " +
                 "INNER JOIN abf40 ON abf40id = eaa01131fp " +
-                "WHERE eaa0113doc = :idDocumento";
+                "WHERE eaa0113doc = :idDocumento AND eaa0113clasparc = 0 ORDER BY eaa01131id";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idDocumento", idDocumento));
     }

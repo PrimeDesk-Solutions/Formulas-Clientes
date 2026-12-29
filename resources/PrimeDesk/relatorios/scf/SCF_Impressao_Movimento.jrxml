@@ -53,28 +53,28 @@
 				</textElement>
 				<text><![CDATA[Movimento:]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="44" y="82" width="227" height="13" uuid="9d147c9a-b607-4c08-9a59-ddce857bb6f6"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{nomeMovimento}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="112" y="26" width="178" height="13" uuid="eccd6a88-5743-45fa-9a19-d629a175ff93"/>
 				<textElement textAlignment="Center">
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{TITULO}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="112" y="0" width="296" height="13" uuid="f8b3d020-07ea-4a6f-9309-20903d8a1af8"/>
 				<textElement textAlignment="Center">
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{EMPRESA}]]></textFieldExpression>
 			</textField>
-			<image hAlign="Center" vAlign="Middle">
+			<image onErrorType="Blank" hAlign="Center" vAlign="Middle">
 				<reportElement x="0" y="0" width="112" height="75" uuid="843ec8e0-5987-42c5-a79e-876b7d0fb99c"/>
 				<imageExpression><![CDATA[$P{LOGO_EMPRESA}]]></imageExpression>
 			</image>
@@ -85,7 +85,7 @@
 				</textElement>
 				<text><![CDATA[Página]]></text>
 			</staticText>
-			<textField pattern="000">
+			<textField pattern="000" isBlankWhenNull="true">
 				<reportElement x="526" y="0" width="29" height="13" uuid="4017b076-01f6-4dc2-8cfd-6d579373e37d"/>
 				<textElement>
 					<font size="8"/>
@@ -183,35 +183,35 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="44" height="13" uuid="8c2ec50c-5aa2-452d-aae2-35651d66abab"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{movimentacao}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="314" y="0" width="50" height="13" uuid="5a7b8982-0a73-40bc-8743-f696ae292d10"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="44" y="0" width="49" height="13" uuid="c28ba03e-b8c0-439f-955b-82e6dc2f21a1"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{numDoc}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="364" y="0" width="41" height="13" uuid="5afe048b-cca5-4cc7-8802-de71cc2b68fd"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{liquido}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="93" y="0" width="25" height="13" uuid="176387a3-8709-4c01-89f4-a42f8d960a34"/>
 				<textElement>
 					<font size="8"/>
@@ -246,14 +246,14 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{encargos}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="118" y="0" width="146" height="13" uuid="1891158a-832f-47fa-852a-f40e53bb9d61"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codEntidade} + " " + $F{nomeEntidade}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="264" y="0" width="50" height="13" uuid="dac7888f-01d8-4846-9b46-b4cd21613d26"/>
 				<textElement>
 					<font size="8"/>
@@ -267,7 +267,7 @@
 	</columnFooter>
 	<pageFooter>
 		<band height="39" splitType="Stretch">
-			<textField pattern="dd/MM/yyyy HH.mm.ss">
+			<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="true">
 				<reportElement x="32" y="2" width="98" height="10" uuid="330a027a-1f3f-4829-a834-4300494f286b"/>
 				<textElement>
 					<font fontName="SansSerif" size="6"/>
@@ -291,7 +291,7 @@
 			<line>
 				<reportElement x="0" y="1" width="555" height="1" uuid="d1965649-2d77-4667-a9fd-8f002e1cfe04"/>
 			</line>
-			<image hAlign="Center" vAlign="Middle">
+			<image onErrorType="Blank" hAlign="Center" vAlign="Middle">
 				<reportElement x="480" y="3" width="75" height="36" uuid="ee3b50bf-e676-4830-8055-a725a2f61c19"/>
 				<imageExpression><![CDATA[$P{LOGO_REVENDA}]]></imageExpression>
 			</image>

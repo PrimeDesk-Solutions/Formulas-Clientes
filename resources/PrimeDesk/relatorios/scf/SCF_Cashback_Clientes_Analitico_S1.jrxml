@@ -119,7 +119,7 @@
 	</detail>
 	<columnFooter>
 		<band height="23" splitType="Stretch">
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="473" y="3" width="57" height="20" uuid="33caa916-7ce5-4bee-9e51-bc99cccf0887"/>
 				<textElement>
 					<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>

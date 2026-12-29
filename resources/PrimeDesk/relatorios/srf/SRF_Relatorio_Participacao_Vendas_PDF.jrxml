@@ -31,22 +31,22 @@
 	<field name="abb01num" class="java.lang.String"/>
 	<field name="codTipoDoc" class="java.lang.String"/>
 	<field name="nomeTipoDoc" class="java.lang.String"/>
-	<variable name="totalGeral1" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral1" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo1}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral2" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral2" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo2}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral3" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral3" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo3}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral4" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral4" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo4}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral5" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral5" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo5}]]></variableExpression>
 	</variable>
-	<variable name="totalGeral6" class="java.math.BigDecimal" resetType="Group" resetGroup="repositorio" calculation="Sum">
+	<variable name="totalGeral6" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{valorCampo6}]]></variableExpression>
 	</variable>
 	<variable name="totalEnt1" class="java.math.BigDecimal" resetType="Group" resetGroup="Entidades" calculation="Sum">
@@ -114,14 +114,14 @@
 		<groupExpression><![CDATA[$F{aba20codigo}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField pattern="">
+				<textField pattern="" isBlankWhenNull="true">
 					<reportElement x="0" y="0" width="46" height="13" uuid="cdab9ecb-059a-4444-be49-51a536f27501"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{aba20codigo}]]></textFieldExpression>
 				</textField>
-				<textField pattern="">
+				<textField pattern="" isBlankWhenNull="true">
 					<reportElement x="46" y="0" width="324" height="13" uuid="ff660660-47ab-4daf-ab99-33a218bcfc4b"/>
 					<textElement>
 						<font size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -138,14 +138,14 @@
 		<groupExpression><![CDATA[$F{codEnt}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="80" y="0" width="196" height="13" uuid="4a9b91a8-fba3-4200-a2f8-6a566a8d7796"/>
 					<textElement>
 						<font size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{naEnt}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="0" y="0" width="80" height="13" uuid="559fd417-8fd2-45b6-9232-f077244c2b46"/>
 					<textElement>
 						<font size="8"/>
@@ -194,7 +194,7 @@
 		<groupExpression><![CDATA[$F{abb01num}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="236" y="0" width="40" height="13" uuid="f25a92d4-c859-4bc1-bf70-ed86f8ce456d"/>
 					<textElement>
 						<font size="8"/>
@@ -222,14 +222,14 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$F{valorCampo1}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="145" y="0" width="20" height="13" uuid="ecc078fc-9752-41c1-a749-d4262afd09ea"/>
 					<textElement>
 						<font size="8"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{codTipoDoc}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="165" y="0" width="71" height="13" uuid="b645ed77-e349-417c-840b-b7ea5650a410"/>
 					<textElement>
 						<font size="8"/>
@@ -247,28 +247,28 @@
 	</background>
 	<title>
 		<band height="34" splitType="Stretch">
-			<textField>
-				<reportElement x="0" y="0" width="145" height="13" uuid="f007432f-324b-4cab-b0f3-3f317c986eaa"/>
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="215" height="13" uuid="f007432f-324b-4cab-b0f3-3f317c986eaa"/>
 				<textElement>
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{title}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="236" y="0" width="100" height="13" uuid="5dece7ed-3dd3-4a69-bb58-2608fdb6d661"/>
 				<textElement>
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="329" y="21" width="226" height="13" uuid="0fc20072-52fe-4a2b-806e-c823cd2fa65f"/>
 				<textElement>
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{periodo}]]></textFieldExpression>
 			</textField>
-			<textField pattern="000">
+			<textField pattern="000" isBlankWhenNull="true">
 				<reportElement x="522" y="0" width="33" height="13" uuid="7abe75eb-b481-40d6-b9e6-b8625ecd223f"/>
 				<textElement>
 					<font size="8" isBold="true"/>

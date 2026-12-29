@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import br.com.multitec.utils.Utils;
 import br.com.multitec.utils.collections.TableMap;
 import sam.model.entities.aa.Aac10;
+import sam.model.entities.da.Dab10;
 import sam.server.samdev.relatorio.DadosParaDownload;
 import sam.server.samdev.relatorio.RelatorioBase;
 import sam.server.samdev.utils.Parametro;
@@ -28,7 +29,7 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
     public DadosParaDownload executar() {
         List<Long> idsDeptos = getListLong("departamento");
         List<Long> idsNaturezas = getListLong("naturezas");
-        LocalDate[] dataLcto = getIntervaloDatas("data");
+        LocalDate[] dataLcto = obterPeriodo("data");
         Integer agrupamento = getInteger("agrupamento");
         Integer detalhamento = getInteger("detalhamento");
         List<Long> entidades = getListLong("entidade");
@@ -45,7 +46,7 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
 
         params.put("empresa", empresa.getAac10codigo() + " - " + empresa.getAac10na());
 
-        List<TableMap> dados = buscarDadosRelatorioAnalitico(idsDeptos, idsNaturezas, dataLcto, agrupamento, entidades, documentos, idsContas, empresa.getAac10id());
+        List<TableMap> dados = buscarDadosRelatorioAnalitico(idsDeptos, idsNaturezas, dataLcto, agrupamento, entidades, documentos, idsContas);
         List<TableMap> dadosSintetico = new ArrayList<>();
 
         if (detalhamento == 1) {
@@ -118,17 +119,25 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
         }
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> buscarDadosRelatorioAnalitico(List<Long> idsDeptos, List<Long> idsNaturezas, LocalDate[] dataLcto, Integer agrupamento,
-                                                         List<Long> entidades, List<Long> documentos, List<Long> idsContas, Long idEmpresa) {
-        String whereEmpresa = "WHERE dab10gc = :idEmpresa ";
+                                                         List<Long> entidades, List<Long> documentos, List<Long> idsContas) {
+        String whereEmpresa = getSamWhere().getWherePadrao("WHERE", Dab10.class) + " ";
         String whereDeptos = idsDeptos != null && idsDeptos.size() > 0 ? "AND abb11id IN (:idsDeptos) " : "";
         String whereNat = idsNaturezas != null && idsNaturezas.size() > 0 ? "AND abf10id IN (:idsNaturezas) " : "";
         String whereDtLcto = dataLcto != null ? "AND dab10data BETWEEN :dtInicial AND :dtFinal " : "";
         String whereTipoDoc = documentos != null && documentos.size() > 0 ? "AND abb01tipo IN (:documentos) " : "";
         String whereEntidades = entidades != null && entidades.size() > 0 ? "AND abb01ent IN (:entidades) " : "";
-        String whereContasCorrentes = idsContas != null && idsContas.size() > 0 ? "AND dab1002cc IN (:idsContas) " : "";
+        String whereContasCorrentes = idsContas != null && idsContas.size() > 0 ? "AND EXISTS (SELECT 1 FROM dab1002 WHERE dab1002lct = dab10id AND dab1002cc IN (:idsContas)) " : "";
 
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
         Parametro parametroDeptos = idsDeptos != null && idsDeptos.size() > 0 ? Parametro.criar("idsDeptos", idsDeptos) : null;
         Parametro parametroNat = idsNaturezas != null && idsNaturezas.size() > 0 ? Parametro.criar("idsNaturezas", idsNaturezas) : null;
         Parametro parametroDtInicial = dataLcto != null ? Parametro.criar("dtInicial", dataLcto[0]) : null;
@@ -139,16 +148,15 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
 
         String orderBy = agrupamento == 0 ? "ORDER BY abb11codigo, abf10codigo, dab10data, dab10id" : "ORDER BY abf10codigo, abb11codigo, dab10data, dab10id";
 
-        String sql = "SELECT DISTINCT dab10id, abb11codigo AS coddepto, abb11nome AS nomedepto, dab10data AS dtlcto, " +
+        String sql = "SELECT dab10id, dab10011id, abb11codigo AS coddepto, abb11nome AS nomedepto, dab10data AS dtlcto, " +
                 "dab10historico AS historico, " +
                 "CASE WHEN dab10mov = 0 THEN 'C' ELSE 'D' END AS movimentacao, abf10codigo AS codnatureza, abf10nome AS descrnat, " +
-                "CASE WHEN dab10mov = 0 THEN dab10011valor ELSE ABS(dab10011valor) * -1 END AS valor " +
+                "CASE WHEN dab10mov = 0 THEN dab10011valor ELSE dab10011valor * -1 END AS valor " +
                 "FROM dab10 " +
                 "LEFT JOIN abb01 ON abb01id = dab10central " +
                 "INNER JOIN dab1001 ON dab1001lct = dab10id " +
                 "INNER JOIN abb11 ON abb11id = dab1001depto " +
                 "INNER JOIN dab10011 ON dab10011depto = dab1001id " +
-                "INNER JOIN dab1002 ON dab1002lct = dab10id " +
                 "INNER JOIN abf10 ON abf10id = dab10011nat " +
                 whereEmpresa +
                 whereDeptos +
@@ -159,7 +167,7 @@ public class SCF_LancamentosPorDeptoNat extends RelatorioBase {
                 whereContasCorrentes +
                 orderBy;
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroDeptos, parametroNat, parametroDtInicial, parametroDtFinal,
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroDeptos, parametroNat, parametroDtInicial, parametroDtFinal,
                 parametroTipoDoc, parametroEntidades, parametroContas);
     }
 

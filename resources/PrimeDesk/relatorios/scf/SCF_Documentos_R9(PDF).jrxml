@@ -70,7 +70,7 @@
 					</textElement>
 					<text><![CDATA[Total Departamento:]]></text>
 				</staticText>
-				<textField pattern="#,##0.00;(#,##0.00)">
+				<textField pattern="#,##0.00;(#,##0.00)" isBlankWhenNull="true">
 					<reportElement x="736" y="2" width="66" height="10" uuid="5eb0af14-39b8-4925-8715-515ee5667f3c"/>
 					<textElement textAlignment="Right">
 						<font fontName="Arial" size="8"/>
@@ -101,7 +101,7 @@
 					</textElement>
 					<textFieldExpression><![CDATA[$V{totalEntidade}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="277" y="0" width="243" height="10" uuid="064829b7-d597-45cb-b69a-582103689100"/>
 					<textElement>
 						<font fontName="Arial" size="8"/>
@@ -147,7 +147,7 @@
 	</title>
 	<pageHeader>
 		<band height="21" splitType="Stretch">
-			<textField pattern="000">
+			<textField pattern="000" isBlankWhenNull="true">
 				<reportElement x="782" y="10" width="20" height="10" uuid="b523e375-eb2f-4572-af42-792679e242de"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="8"/>
@@ -213,7 +213,7 @@
 			<line>
 				<reportElement x="0" y="29" width="802" height="1" uuid="232942a3-25d5-47c8-8e6b-053569231948"/>
 			</line>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="325" y="20" width="51" height="10" uuid="ff8839fc-e779-489c-bb50-5cb63218a203"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Arial" size="8"/>
@@ -361,7 +361,7 @@
 			<line>
 				<reportElement x="0" y="0" width="802" height="1" uuid="52f94754-ddb4-4789-8353-53dab10d3f3d"/>
 			</line>
-			<textField pattern="dd/MM/yyyy HH.mm.ss">
+			<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="true">
 				<reportElement x="47" y="1" width="100" height="10" uuid="fda466dc-cf27-4bfb-a52c-2938b7980922"/>
 				<textElement>
 					<font fontName="Arial" size="7"/>

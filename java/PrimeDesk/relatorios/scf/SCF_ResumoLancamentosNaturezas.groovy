@@ -1,5 +1,6 @@
 package PrimeDesk.relatorios.scf;
 
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
@@ -34,14 +35,15 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
 
     @Override
     public DadosParaDownload executar() {
-        boolean exibeTotalGeral = get("totalGeral");
+        boolean exibeTotalGeral = getBoolean("totalGeral");
         List<Long> idsContasCorrentes = getListLong("contaCorrente");
         List<Long> idsNaturezas = getListLong("naturezas");
-        LocalDate[] dataPeriodo = getIntervaloDatas("periodo");
+        LocalDate[] dataPeriodo = obterPeriodo("periodo");
         Boolean grau1 = getBoolean("grau1");
         Boolean grau2 = getBoolean("grau2");
         Boolean grau3 = getBoolean("grau3");
         List<TableMap> dados = new ArrayList<>();
+        if (dataPeriodo == null) interromper("Necessário informar o período.");
 
         DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         params.put("TITULO_RELATORIO", "Resumo dos Lançamentos por Naturezas");
@@ -51,101 +53,57 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
         Integer[] qtDigGrau = verificarGraus("ABF10", "ESTRNATUREZA");
         qtDigGrau = filtrarGrausPorChecks(qtDigGrau, grau1, grau2, grau3);
 
-        BigDecimal saldo = BigDecimal.ZERO;
-        BigDecimal saldoAnterior = BigDecimal.ZERO;
-        String codigoConta = null;
+        List<TableMap> lancamentos = obterDadosRelatorio(idsNaturezas, idsContasCorrentes, dataPeriodo);
 
-        List<TableMap> dadosRel = obterDadosRelatorio(idsNaturezas, idsContasCorrentes, dataPeriodo, exibeTotalGeral);
-        List<String> graus = new ArrayList<>();
-
-        if (exibeTotalGeral) {
-            // Sem filtro de conta corrente, busca o saldo todo
-            String whereContasCorrentes = !Utils.isEmpty(idsContasCorrentes) ? "AND dab01id IN (:idsContasCorrentes) " : "";
-            String sqlSaldoContas = "SELECT dab01id FROM dab01 " + getSamWhere().getWherePadrao("WHERE", Dab01.class) + " " + whereContasCorrentes;
-            List<Long> idsContas = getAcessoAoBanco().obterListaDeLong(sqlSaldoContas, !Utils.isEmpty(idsContasCorrentes) ? Parametro.criar("idsContasCorrentes", idsContasCorrentes) : null);
-
-            saldoAnterior = BigDecimal.ZERO;
-            for (idConta in idsContas) {
-                saldoAnterior = saldoAnterior.add(buscarSaldoAnteriorConta(idConta, dataPeriodo, null));
-            }
+        // Com total geral há um único bloco; sem ele, um bloco para cada conta corrente
+        Map<Long, List<TableMap>> lancamentosPorConta = new LinkedHashMap<>();
+        for (lancamento in lancamentos) {
+            Long idConta = exibeTotalGeral ? 0L : lancamento.getLong("dab01id");
+            if (idConta == null) continue; // Lançamento sem conta corrente só aparece no total geral
+            if (!lancamentosPorConta.containsKey(idConta)) lancamentosPorConta.put(idConta, new ArrayList<TableMap>());
+            lancamentosPorConta.get(idConta).add(lancamento);
         }
 
-        for (TableMap mapDados : dadosRel) {
-            for (int k = 0; k < qtDigGrau.size(); k++) {
-                Integer indexOfTm = null;
+        for (bloco in lancamentosPorConta.entrySet()) {
+            BigDecimal saldoAnterior = exibeTotalGeral ? buscarSaldoAnteriorGeral(idsContasCorrentes, dataPeriodo) : buscarSaldoAnteriorConta(bloco.key, dataPeriodo);
+            BigDecimal saldo = BigDecimal.ZERO;
+            Map<String, BigDecimal> valores = new TreeMap<>(); // Ordenado pelo código, com o grau superior antes dos inferiores
+            Map<String, String> nomes = new HashMap<>();
 
-                String grauNatureza = mapDados.getString("abf10codigo").substring(0, qtDigGrau[k]);
+            for (lancamento in bloco.value) {
+                BigDecimal valor = lancamento.getBigDecimal_Zero("valornatureza");
+                if (lancamento.getInteger("dab10mov") != 0) valor = valor.negate();
+                saldo = saldo.add(valor);
+
+                String codigo = lancamento.getString("abf10codigo");
+                if (codigo == null) codigo = "";
+                nomes.put(codigo, codigo == "" ? "Sem natureza" : lancamento.getString("abf10nome"));
+
+                Set<String> codigosGrau = new LinkedHashSet<>();
+                for (digitos in qtDigGrau) {
+                    codigosGrau.add(codigo.substring(0, Math.min(digitos, codigo.length())));
+                }
+                for (codigoGrau in codigosGrau) {
+                    valores.put(codigoGrau, (valores.get(codigoGrau) ?: BigDecimal.ZERO).add(valor));
+                }
+            }
+
+            for (item in valores.entrySet()) {
+                if (!nomes.containsKey(item.key)) {
+                    Abf10 natureza = buscarNatPeloCodigo(item.key);
+                    nomes.put(item.key, natureza != null ? natureza.abf10nome : "");
+                }
+
                 TableMap tm = new TableMap();
-                if (!Utils.isEmpty(dados)) {
-                    TableMap find = null;
-                    if (exibeTotalGeral) {
-                        find = dados.stream()
-                                .filter({ f -> f.getString("abf10codigo").equalsIgnoreCase(mapDados.getString("abf10codigo")) })
-                                .findFirst().orElse(null);
-                    } else {
-                        find = dados.stream()
-                                .filter({ f -> f.getString("abf10codigo").equalsIgnoreCase(mapDados.getString("abf10codigo")) })
-                                .filter({ f -> f.getString("dab01codigo").equalsIgnoreCase(mapDados.getString("dab01codigo")) })
-                                .findFirst().orElse(null);
-                    }
-                    if (find != null) {
-                        tm = find;
-                        indexOfTm = dados.indexOf(tm);
-                    }
-                }
-
-                if (tm.getBigDecimal("valorNatureza") == null) tm.put("valorNatureza", BigDecimal.ZERO);
-
-                if (!exibeTotalGeral) {
-                    if (mapDados.getString("dab01codigo") == null) continue; //interromper("Existem lançamentos financeiros sem conta corrente.");
-                    tm.put("codigoConta", mapDados.getString("dab01codigo"));
-                    if (!tm.getString("codigoConta").equalsIgnoreCase(codigoConta)) {
-                        saldo = BigDecimal.ZERO;
-                        graus.clear();
-                        saldoAnterior = buscarSaldoAnteriorConta(mapDados.getLong("dab01id"), dataPeriodo, null);
-                    }
-                }
-
-                if (mapDados.getString("abf10codigo") != grauNatureza) {
-                    if (graus.contains(grauNatureza)) continue;
-                    Abf10 natureza = buscarNatPeloCodigo(grauNatureza);
-
-                    List<Long> contasTotal = exibeTotalGeral ? idsContasCorrentes : [mapDados.getLong("dab01id")];
-                    List<TableMap> totalNatureza = buscarTotalNatureza(contasTotal, idsNaturezas, dataPeriodo, qtDigGrau[k], grauNatureza);
-
-                    for (TableMap map : totalNatureza) {
-                        tm.put("dab01codigo", mapDados.getString("dab01codigo"));
-                        tm.put("dab01nome", mapDados.getString("dab01nome"));
-                        tm.put("abf10codigo", natureza == null ? mapDados.getString("abf10codigo") : natureza.abf10codigo);
-                        tm.put("abf10nome", natureza == null ? mapDados.getString("abf10nome") : natureza.abf10nome);
-                        if (map.getInteger("dab10mov").equals(0)) {
-                            tm.put("valorNatureza", tm.getBigDecimal("valorNatureza").add(map.getBigDecimal("valorNatureza")));
-                        } else {
-                            tm.put("valorNatureza", tm.getBigDecimal("valorNatureza").add(map.getBigDecimal("valorNatureza") * -1));
-                        }
-                    }
-                } else {
-                    tm.put("dab01codigo", mapDados.getString("dab01codigo"));
-                    tm.put("dab01nome", mapDados.getString("dab01nome"));
-                    tm.put("abf10codigo", mapDados.getString("abf10codigo"));
-                    tm.put("abf10nome", mapDados.getString("abf10nome"));
-
-                    BigDecimal valorNatureza = tm.getBigDecimal("valorNatureza") != null ? tm.getBigDecimal("valorNatureza") : BigDecimal.ZERO;
-                    if (mapDados.getInteger("dab10mov").equals(0)) {
-                        tm.put("valorNatureza", valorNatureza.add(mapDados.getBigDecimal("valorNatureza")));
-                        saldo = saldo.add(mapDados.getBigDecimal("valorNatureza"));
-                    } else {
-                        tm.put("valorNatureza", valorNatureza.add(mapDados.getBigDecimal("valorNatureza") * -1));
-                        saldo = saldo.subtract(mapDados.getBigDecimal("valorNatureza"));
-                    }
-                }
-
-                tm.put("valorTotalPeri", saldo);
-                tm.put("valorTotalNat", saldoAnterior.add(saldo));
+                tm.put("dab01codigo", bloco.value[0].getString("dab01codigo"));
+                tm.put("dab01nome", bloco.value[0].getString("dab01nome"));
+                tm.put("abf10codigo", item.key);
+                tm.put("abf10nome", nomes.get(item.key));
+                tm.put("valorNatureza", item.value.setScale(2, RoundingMode.HALF_UP));
                 tm.put("saldoAnterior", saldoAnterior);
-                codigoConta = mapDados.getString("dab01codigo");
-                if (indexOfTm == null) dados.add(tm);
-                graus.add(grauNatureza);
+                tm.put("valorTotalPeri", saldo.setScale(2, RoundingMode.HALF_UP));
+                tm.put("valorTotalNat", saldoAnterior.add(saldo).setScale(2, RoundingMode.HALF_UP));
+                dados.add(tm);
             }
         }
 
@@ -156,76 +114,56 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
         return gerarPDF("SCF_ResumoLancamentosNaturezas", dados);
     }
 
-    private List<TableMap> obterDadosRelatorio(List<Long> idsNaturezas, List<Long> idsContasCorrentes, LocalDate[] dataPeriodo, boolean exibeTotalGeral) {
-        String wherePeriodoData = dataPeriodo != null && dataPeriodo.size() > 0 ? "AND dab10data BETWEEN :dtInicial AND :dtFinal " : "";
-        String whereNaturezas = idsNaturezas != null && idsNaturezas.size() > 0 ? "AND abf10id IN (:idsNaturezas) " : "";
-        String whereContasCorrentes = idsContasCorrentes != null && idsContasCorrentes.size() > 0 ? "AND dab01id IN (:idsContasCorrentes) " : "";
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
 
-        Parametro parametroDtInicial = dataPeriodo != null && dataPeriodo.size() > 0 ? Parametro.criar("dtInicial", dataPeriodo[0]) : null;
-        Parametro parametroDtFinal = dataPeriodo != null && dataPeriodo.size() > 0 ? Parametro.criar("dtFinal", dataPeriodo[1]) : null;
-        Parametro parametroContas = idsContasCorrentes != null && idsContasCorrentes.size() > 0 ? Parametro.criar("idsContasCorrentes", idsContasCorrentes) : null;
-        Parametro parametroNaturezas = idsNaturezas != null && idsNaturezas.size() > 0 ? Parametro.criar("idsNaturezas", idsNaturezas) : null;
+    private List<TableMap> obterDadosRelatorio(List<Long> idsNaturezas, List<Long> idsContasCorrentes, LocalDate[] dataPeriodo) {
+        String whereNaturezas = !Utils.isEmpty(idsNaturezas) ? "AND abf10id IN (:idsNaturezas) " : "";
+        String whereContasCorrentes = !Utils.isEmpty(idsContasCorrentes) ? "AND dab01id IN (:idsContasCorrentes) " : "";
 
-        String select;
-        String orderBy;
-        if (exibeTotalGeral) {
-            select = "SELECT DISTINCT dab10id, abf10codigo, abf10nome, dab10mov, dab10011valor AS valornatureza ";
-            orderBy = "ORDER BY abf10codigo, abf10nome";
-        } else {
-            select = "SELECT DISTINCT dab10id, dab01id, dab01codigo, dab01nome, abf10codigo, abf10nome, dab10mov, dab10011valor AS valornatureza ";
-            orderBy = "ORDER BY dab01codigo, abf10codigo";
-        }
+        Parametro parametroContas = !Utils.isEmpty(idsContasCorrentes) ? Parametro.criar("idsContasCorrentes", idsContasCorrentes) : null;
+        Parametro parametroNaturezas = !Utils.isEmpty(idsNaturezas) ? Parametro.criar("idsNaturezas", idsNaturezas) : null;
 
-        String sql = select +
+        // Quando o lançamento usa mais de uma conta, o valor da natureza é dividido na proporção de cada conta
+        String sql = "SELECT dab10id, dab10011id, dab10mov, abf10codigo, abf10nome, dab01id, dab01codigo, dab01nome, " +
+                "dab10011valor * COALESCE(dab1002valor / NULLIF((SELECT SUM(total.dab1002valor) FROM dab1002 AS total WHERE total.dab1002lct = dab10id), 0), 1) AS valornatureza " +
                 "FROM dab10011 " +
                 "INNER JOIN dab1001 ON dab1001id = dab10011depto " +
                 "INNER JOIN dab10 ON dab10id = dab1001lct " +
-                "LEFT JOIN abf20 ON abf20id = dab10plf " +
                 "LEFT JOIN dab1002 ON dab1002lct = dab10id " +
                 "LEFT JOIN dab01 ON dab01id = dab1002cc " +
                 "LEFT JOIN abf10 ON abf10id = dab10011nat " +
-                "WHERE TRUE " +
-                wherePeriodoData +
+                "WHERE dab10data BETWEEN :dtInicial AND :dtFinal " +
                 whereNaturezas +
                 whereContasCorrentes +
                 getSamWhere().getWherePadrao("AND", Dab10.class) + " " +
-                orderBy;
+                "ORDER BY dab01codigo, dab01id, abf10codigo, dab10id, dab10011id";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroDtInicial, parametroDtFinal, parametroContas, parametroNaturezas);
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("dtInicial", dataPeriodo[0]), Parametro.criar("dtFinal", dataPeriodo[1]), parametroContas, parametroNaturezas);
     }
 
-    private List<TableMap> buscarTotalNatureza(List<Long> idsContasCorrentes, List<Long> idsNaturezas, LocalDate[] dataPeriodo, Integer grau, String codNatureza) {
-        String wherePeriodoData = dataPeriodo != null ? "AND dab10data BETWEEN :dtInicial AND :dtFinal " : "";
-        String whereContasCorrentes = idsContasCorrentes != null && idsContasCorrentes.size() > 0 ? "AND dab01id IN (:idsContasCorrentes) " : "";
-        String whereCodNatureza = grau != null ? "AND SUBSTRING(abf10codigo, 1, " + grau + ") = :codigo " : "";
-        String whereNaturezas = idsNaturezas != null && idsNaturezas.size() > 0 ? "AND abf10id IN (:idsNaturezas) " : "";
+    private BigDecimal buscarSaldoAnteriorGeral(List<Long> idsContasCorrentes, LocalDate[] dataPeriodo) {
+        // Sem filtro de conta corrente, busca o saldo de todas
+        String whereContasCorrentes = !Utils.isEmpty(idsContasCorrentes) ? "AND dab01id IN (:idsContasCorrentes) " : "";
+        String sql = "SELECT dab01id FROM dab01 " + getSamWhere().getWherePadrao("WHERE", Dab01.class) + " " + whereContasCorrentes;
+        List<Long> idsContas = getAcessoAoBanco().obterListaDeLong(sql, !Utils.isEmpty(idsContasCorrentes) ? Parametro.criar("idsContasCorrentes", idsContasCorrentes) : null);
 
-        Parametro parametroDtInicial = dataPeriodo != null ? Parametro.criar("dtInicial", dataPeriodo[0]) : null;
-        Parametro parametroDtFinal = dataPeriodo != null ? Parametro.criar("dtFinal", dataPeriodo[1]) : null;
-        Parametro parametroContas = idsContasCorrentes != null && idsContasCorrentes.size() > 0 ? Parametro.criar("idsContasCorrentes", idsContasCorrentes) : null;
-        Parametro parametroCodNatureza = grau != null ? Parametro.criar("codigo", codNatureza) : null;
-        Parametro parametroNaturezas = idsNaturezas != null && idsNaturezas.size() > 0 ? Parametro.criar("idsNaturezas", idsNaturezas) : null;
+        BigDecimal saldoAnterior = BigDecimal.ZERO;
+        for (idConta in idsContas) {
+            saldoAnterior = saldoAnterior.add(buscarSaldoAnteriorConta(idConta, dataPeriodo));
+        }
 
-        String sql = "SELECT DISTINCT dab10id, abf10codigo, dab10011valor AS valornatureza, dab10mov " +
-                "FROM dab10011 " +
-                "INNER JOIN dab1001 ON dab1001id = dab10011depto " +
-                "INNER JOIN dab10 ON dab10id = dab1001lct " +
-                "LEFT JOIN abf20 ON abf20id = dab10plf " +
-                "LEFT JOIN dab1002 ON dab1002lct = dab10id " +
-                "LEFT JOIN dab01 ON dab01id = dab1002cc " +
-                "INNER JOIN abf10 ON abf10id = dab10011nat " +
-                "WHERE TRUE " +
-                wherePeriodoData +
-                whereContasCorrentes +
-                whereCodNatureza +
-                whereNaturezas +
-                getSamWhere().getWherePadrao("AND", Dab10.class);
-
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroDtInicial, parametroDtFinal, parametroContas, parametroCodNatureza, parametroNaturezas);
+        return saldoAnterior;
     }
 
-    private BigDecimal buscarSaldoAnteriorConta(Long idConta, LocalDate[] dtLancamentos, List<Long> idsEmpresas) {
-        BigDecimal saldoInicial = buscarSaldoInicial(idConta, idsEmpresas);
+    private BigDecimal buscarSaldoAnteriorConta(Long idConta, LocalDate[] dtLancamentos) {
+        BigDecimal saldoInicial = buscarSaldoInicial(idConta);
 
         BigDecimal entradas = obterTotalLancamentos(dtLancamentos, idConta, 0);
         BigDecimal saidas = obterTotalLancamentos(dtLancamentos, idConta, 1);
@@ -233,20 +171,17 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
         return (saldoInicial + entradas) - saidas;
     }
 
-    private BigDecimal buscarSaldoInicial(Long idConta, List<Long> idsEmpresas) {
-        String whereEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? "AND dab01gc IN (:idsEmpresas) " : "AND dab01gc = :idEmpresa ";
-
+    private BigDecimal buscarSaldoInicial(Long idConta) {
         Parametro parametroConta = Parametro.criar("idConta", idConta);
-        Parametro parametroEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? Parametro.criar("idsEmpresas", idsEmpresas) : Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
 
         String sql = "SELECT COALESCE(SUM(dab0101saldo), 0) " +
                 "FROM dab01 " +
                 "INNER JOIN dab0101 ON dab0101cc = dab01id " +
                 "WHERE dab0101mes = 0 AND dab0101ano = 0 " +
                 "AND dab0101cc = :idConta " +
-                whereEmpresa;
+                getSamWhere().getWherePadrao("AND", Dab01.class);
 
-        return getAcessoAoBanco().obterBigDecimal(sql, parametroConta, parametroEmpresa);
+        return getAcessoAoBanco().obterBigDecimal(sql, parametroConta);
     }
 
     private BigDecimal obterTotalLancamentos(LocalDate[] dtLancamentos, Long idConta, Integer mov) {
@@ -296,6 +231,8 @@ public class SCF_ResumoLancamentosNaturezas extends RelatorioBase {
                 i++;
             }
         }
+
+        if (qtDig == null) interromper("Necessário configurar a estrutura de códigos das naturezas (parâmetro ESTRNATUREZA).");
 
         return qtDig;
     }

@@ -14,6 +14,7 @@ import com.google.zxing.qrcode.QRCodeWriter
 import sam.model.entities.aa.Aac10
 import sam.model.entities.aa.Aag02
 import sam.model.entities.aa.Aag0201
+import sam.model.entities.ea.Eaa01
 import sam.server.samdev.relatorio.DadosParaDownload
 import sam.server.samdev.relatorio.RelatorioBase
 import sam.server.samdev.relatorio.TableMapDataSource
@@ -42,8 +43,8 @@ class SRF_NFCe extends RelatorioBase {
         def numeroInicial = getInteger("numeroInicial");
         def numeroFinal = getInteger("numeroFinal");
         def entidades = getListLong("entidade");
-        def dtEmissao = getIntervaloDatas("dataEmissao");
-        def dtEntradaSaida = getIntervaloDatas("dtEntSai");
+        def dtEmissao = obterPeriodo("dataEmissao");
+        def dtEntradaSaida = obterPeriodo("dtEntSai");
         def id = getLong("eaa01id");
 
         List<TableMap> dados = new ArrayList<>();
@@ -91,13 +92,14 @@ class SRF_NFCe extends RelatorioBase {
         }
 
         Aac10 empresa = obterEmpresaAtiva();
+        if (empresa.getAac10municipio() == null) interromper("Necessário informar o município no cadastro da empresa.");
         Aag0201 aag0201Empresa = getSession().get(Aag0201.class, "aag0201id, aag0201nome, aag0201uf", empresa.getAac10municipio().getAag0201id());
         Aag02 aag02Empresa = getSession().get(Aag02.class, "aag02id, aag02uf", aag0201Empresa.aag0201uf.aag02id);
         String ieEmpresa = getAcessoAoBanco().buscarIEEmpresaPorEstado(empresa.getAac10id(), aag02Empresa.aag02id);
 
         adicionarParametro("nomeEmpresa", empresa.getAac10rs());
-        adicionarParametro("enderecoEmpresa", empresa.getAac10endereco() + ", " + empresa.getAac10numero() + ", " + empresa.getAac10bairro());
-        adicionarParametro("ufEmpresa", aag0201Empresa.aag0201nome + " - " + aag02Empresa.aag02uf + " CEP: " + empresa.getAac10cep());
+        adicionarParametro("enderecoEmpresa", [empresa.getAac10endereco(), empresa.getAac10numero(), empresa.getAac10bairro()].findAll({ it != null }).join(", "));
+        adicionarParametro("ufEmpresa", aag0201Empresa.aag0201nome + " - " + aag02Empresa.aag02uf + (empresa.getAac10cep() != null ? " CEP: " + empresa.getAac10cep() : ""));
         adicionarParametro("inscricaoEmpresa", "CNPJ: " + formatarInscricao(empresa.getAac10ni(), empresa.getAac10ti()) + " IE: " + (ieEmpresa != null ? ieEmpresa : ""));
 
         // Cria os sub-relatórios
@@ -110,6 +112,15 @@ class SRF_NFCe extends RelatorioBase {
         return gerarPDF("SRF_NFCe", dsPrincipal);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> buscarDocumentos(List<Long> tipos, Integer numeroInicial, Integer numeroFinal, List<Long> entidades, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida) {
 
         String whereTipos = tipos != null && tipos.size() > 0 ? "AND abb01tipo IN (:tipos) " : "";
@@ -118,7 +129,7 @@ class SRF_NFCe extends RelatorioBase {
         String whereDtEntradaSaida = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? "AND eaa01esdata BETWEEN :dataEntSaidaIni AND :dataEntSaidaFin " : "";
         String whereNumIni = numeroInicial != null ? "AND abb01num >= :numeroInicial " : "";
         String whereNumFim = numeroFinal != null ? "AND abb01num <= :numeroFinal " : "";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
+        String whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
         String sql = "SELECT DISTINCT eaa0102pvcpf, eaa01id, aah01codigo AS codtipodoc, aah01nome AS nometipodoc, abb01num AS numdoc, eaa01obscontrib, CAST(eaa01json ->> 'vlr_carga_trib' AS NUMERIC(18,6)) AS cargatrib, " +
                 "abe01codigo AS codentidade, abe01na AS nomeentidade, abe0101principal.abe0101endereco AS enderecoentidade, abe0101principal.abe0101numero AS numendentidade, eaa01obsfisco, " +
@@ -155,9 +166,8 @@ class SRF_NFCe extends RelatorioBase {
         Parametro parametroDtEntSaiFin = dtEntradaSaida != null && dtEntradaSaida.size() > 0 ? criarParametroSql("dataEntSaidaFin", dtEntradaSaida[1]) : null;
         Parametro parametroNumIni = numeroInicial != null ? criarParametroSql("numeroInicial", numeroInicial) : null;
         Parametro parametroNumFin = numeroFinal != null ? criarParametroSql("numeroFinal", numeroFinal) : null;
-        Parametro parametroEmpresa = criarParametroSql("idEmpresa", obterEmpresaAtiva().getAac10id());
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroTipo, parametroEntidade, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroNumIni, parametroNumFin, parametroDtEntSaiIni, parametroDtEntSaiFin, parametroEmpresa);
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroTipo, parametroEntidade, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroNumIni, parametroNumFin, parametroDtEntSaiIni, parametroDtEntSaiFin);
     }
 
     private List<TableMap> buscarDocumentoById(Long idDoc) {
@@ -206,6 +216,8 @@ class SRF_NFCe extends RelatorioBase {
     }
 
     private String formatarInscricao(String ie, Integer tipoInscricao) {
+        if (ie == null || ie.isEmpty()) return "";
+
         // Retira os caracteres que não são números
         ie = ie.replaceAll("\\D", "");
 

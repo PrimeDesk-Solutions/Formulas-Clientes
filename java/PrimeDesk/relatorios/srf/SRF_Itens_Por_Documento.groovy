@@ -46,8 +46,8 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
         List<Long> idsTipoDoc = getListLong("tipo");
         List<Long> idsPcd = getListLong("pcd");
         Integer resumoOperacao = getInteger("resumoOperacao");
-        LocalDate[] dtEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dtEntradaSaida = getIntervaloDatas("dataEntradaSaida");
+        LocalDate[] dtEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dtEntradaSaida = obterPeriodo("dataEntradaSaida");
         List<Long> idsEntidades = getListLong("entidade");
         List<Long> idsTransps = getListLong("transportadoras");
         List<Long> idsNcm = getListLong("ncm");
@@ -133,7 +133,7 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
-                    devolucao.putAll(devolucao.getTableMap("eaa0103json"));
+                    if (devolucao.getTableMap("eaa0103json") != null) devolucao.putAll(devolucao.getTableMap("eaa0103json"));
                     devolucao.remove("eaa0103json");
                     if (idControleDevolucao == null) {
                         dadosTmpDev.putAll(devolucao);
@@ -165,7 +165,7 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
 
         for (dado in dados) {
             Long idItem = dado.getLong("eaa0103id");
-            dado.putAll(dado.getTableMap("eaa0103json"));
+            if (dado.getTableMap("eaa0103json") != null) dado.putAll(dado.getTableMap("eaa0103json"));
             dado.remove("eaa0103json");
 
             if (devolucoes) {
@@ -184,6 +184,15 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
 
         if (impressao == 0) return gerarPDF("SRF_Itens_Por_Documentos_PDF", dadosRelatorio);
         return gerarXLSX("SRF_Itens_Por_Documentos_Excel", dadosRelatorio);
+    }
+
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
     }
 
     private List<TableMap> buscarDocumentos(Integer numDocIni, Integer numDocFin, List<Long> idsTipoDoc, List<Long> idsPcd, Integer resumoOperacao, LocalDate[] dtEmissao, LocalDate[] dtEntradaSaida, List<Long> idsEntidades, List<Long> idsItens, Long idEmpresa, List<Long> idTransp, List<Long> idsNcm, List<Long> idsDepartamentos, List<Integer> mps) {
@@ -215,7 +224,7 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
         String whereTransp = idTransp != null && idTransp.size() > 0 ? "AND desp.abe01id IN (:idTransp) " : "";
         String whereMovimento = resumoOperacao == 1 ? "AND eaa01esmov = 1 " : "AND eaa01esmov = 0 ";
         String whereItens = idsItens != null && idsItens.size() > 0 ? "AND abm01id IN (:idsItens) " : "";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
+        String whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
         String whereNcm = idsNcm != null && idsNcm.size() > 0 ? "AND abg01id IN (:idsNcm) " : "";
         String whereDepartamento = idsDepartamentos != null && idsDepartamentos.size() > 0 ? "AND abb11id IN (:departamentos) " : "";
         String whereMps = filtrarMps ? "AND abm01tipo IN (:mps) " : "";
@@ -231,7 +240,6 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
         Parametro parametroEntidade = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
         Parametro parametroTransp = idTransp != null && idTransp.size() > 0 ? Parametro.criar("idTransp", idTransp) : null;
         Parametro parametroItens = idsItens != null && idsItens.size() > 0 ? Parametro.criar("idsItens", idsItens) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", idEmpresa);
         Parametro parametroNcm = idsNcm != null && idsNcm.size() > 0 ? Parametro.criar("idsNcm", idsNcm) : null;
         Parametro parametroDepto = idsDepartamentos != null && idsDepartamentos.size() > 0 ? Parametro.criar("departamentos", idsDepartamentos) : null;
         Parametro parametroMps = filtrarMps ? Parametro.criar("mps", mps) : null;
@@ -276,7 +284,7 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
                 whereMps +
                 "ORDER BY abb01num, abm01codigo";
 
-        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEmpresa, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade,
+        return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroNumIni, parametroNumFin, parametroTipoDoc, parametroPcd, parametroDtEmissaoIni, parametroDtEmissaoFin, parametroDtEntradaSaidaIni, parametroDtEntradaSaidaFin, parametroEntidade,
                 parametroItens, parametroTransp, parametroNcm, parametroDepto, parametroMps);
     }
 
@@ -304,8 +312,10 @@ public class SRF_Itens_Por_Documento extends RelatorioBase {
         def sql = "SELECT eaa01033itemdoc, eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103totfinanc, eaa0103total, eaa0103totdoc, eaa0103json " +
                 "FROM eaa01033 " +
                 "INNER JOIN eaa0103 ON eaa0103id = eaa01033item " +
+                "INNER JOIN eaa01 ON eaa01id = eaa0103doc " +
                 whereItem +
                 "AND (eaa01033qtcoml > 0 OR eaa01033qtuso > 0) " +
+                "AND eaa01cancdata IS NULL AND eaa01nfestat <> 5 " + // Desconsidera devoluções canceladas
                 "ORDER BY eaa01033itemdoc";
 
         def parametroItem = criarParametroSql("item", idsItem);

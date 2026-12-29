@@ -100,7 +100,7 @@
 				</textElement>
 				<text><![CDATA[PAGTO]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="438" y="0" width="61" height="10" uuid="31f2905e-dd86-4afd-95b2-9693acb9e929"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>

@@ -40,8 +40,8 @@ class SRF_Documentos_Por_Cfop extends RelatorioBase {
         List<Long> idTipoDocumento = getListLong("tipos");
         Integer numeroInicial = getInteger("numeroInicial") == null || getInteger("numeroInicial") == "" ? 000000001 : getInteger("numeroInicial");
         Integer numeroFinal = getInteger("numeroFinal") == null || getInteger("numeroFinal") == "" ? 999999999 : getInteger("numeroFinal");
-        LocalDate[] dataEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dataEntSai = getIntervaloDatas("dataEntSai");
+        LocalDate[] dataEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dataEntSai = obterPeriodo("dataEntSai");
         Integer resumoOperacao = getInteger("resumoOperacao");
         List<Long> cfops = getListLong("cfop");
         List<Long> pcd = getListLong("pcd");
@@ -108,6 +108,15 @@ class SRF_Documentos_Por_Cfop extends RelatorioBase {
         return gerarPDF("SRF_Documentos_Por_CFOP_PDF", dados);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> buscarDocumentos(List<Long> idTipoDocumento, Integer numeroInicial, Integer numeroFinal, LocalDate[] dataEmissao, LocalDate[] dataEntSai, Integer resumoOperacao, List<Long> cfops, List<Long> pcd,
                                             String camposLivre1, String camposLivre2, String camposLivre3, String camposLivre4, String camposLivre5, String camposLivre6) {
 
@@ -139,7 +148,7 @@ class SRF_Documentos_Por_Cfop extends RelatorioBase {
         String whereResumoOper = resumoOperacao == 0 ? "AND eaa01esmov = 0 " : "AND eaa01esmov = 1 ";
         String whereCfops = cfops != null && cfops.size() > 0 ? "AND aaj15id IN (:cfops) " : "";
         String wherePcd = pcd != null && pcd.size() > 0 ? "AND abd01id IN (:pcd) " : "";
-        String whereEmpresa = "AND eaa01gc = :idEmpresa ";
+        String whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
         String campo1 = camposLivre1 != null ? "SUM(CAST(eaa0103json ->> '" + camposLivre1 + "' AS NUMERIC(18,2))) AS " + camposLivre1 + ", " : "";
         String campo2 = camposLivre2 != null ? "SUM(CAST(eaa0103json ->> '" + camposLivre2 + "' AS NUMERIC(18,2))) AS " + camposLivre2 + ", " : "";
@@ -157,11 +166,10 @@ class SRF_Documentos_Por_Cfop extends RelatorioBase {
         Parametro parametroDataEntSaidaFin = dtEntSaidaFin != null ? Parametro.criar("dtEntSaidaFin", dtEntSaidaFin) : null;
         Parametro parametroCfops = cfops != null && cfops.size() > 0 ? Parametro.criar("cfops", cfops) : null;
         Parametro parametroPcd = pcd != null && pcd.size() > 0 ? Parametro.criar("pcd", pcd) : null;
-        Parametro parametroEmpresa = Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
 
         String sql = "SELECT " + campo1 + campo2 + campo3 + campo4 + campo5 + campo6 +
                 "abb01num AS numdoc, abb01data AS dtemissao, aah01codigo AS codtipodoc, eaa01esdata AS esdata, eaa01id, " +
-                "abe01codigo AS codent, abe01id, abe01na AS naent, abe01ie AS cnpj, aaj15codigo AS codcfop, aaj15descr AS descrcfop, aaj15id, " +
+                "abe01codigo AS codent, abe01id, abe01na AS naent, abe01ie AS cnpj, COALESCE(aaj15codigo, '') AS codcfop, COALESCE(aaj15descr, 'Sem CFOP') AS descrcfop, aaj15id, " +
                 "SUM(eaa0103qtuso) AS eaa0103qtuso, SUM(eaa0103qtcoml) AS eaa0103qtcoml, SUM(eaa0103unit) AS eaa0103unit, SUM(eaa0103total) AS eaa0103total, " +
                 "SUM(eaa0103totdoc) AS eaa0103totdoc, SUM(eaa0103totfinanc) AS eaa0103totfinanc " +
                 "FROM eaa01 " +
@@ -169,7 +177,7 @@ class SRF_Documentos_Por_Cfop extends RelatorioBase {
                 "INNER JOIN aah01 ON aah01id = abb01tipo " +
                 "INNER JOIN abe01 ON abe01id = abb01ent " +
                 "INNER JOIN eaa0103 ON eaa0103doc = eaa01id " +
-                "INNER JOIN aaj15 ON aaj15id = eaa0103cfop " +
+                "LEFT JOIN aaj15 ON aaj15id = eaa0103cfop " +
                 "INNER JOIN abd01 ON abd01id = eaa01pcd " +
                 "WHERE eaa01clasdoc = " + Eaa01.CLASDOC_SRF + " " +
                 "AND eaa01cancdata IS NULL " +
@@ -190,7 +198,7 @@ class SRF_Documentos_Por_Cfop extends RelatorioBase {
                 "ORDER BY aaj15codigo, abb01num, abb01data, abe01codigo";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, parametroTipoDoc, parametroNumIni, parametroNumFin, parametroDataEmissaoIni, parametroDataEmissaoFin, parametroDataEntSaidaIni, parametroDataEntSaidaFin,
-                parametroCfops, parametroPcd, parametroEmpresa);
+                parametroCfops, parametroPcd);
     }
 
     private void comporValores(TableMap dado, Map<String, String> campos) {

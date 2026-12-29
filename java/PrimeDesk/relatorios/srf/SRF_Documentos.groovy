@@ -34,8 +34,8 @@ class SRF_Documentos extends RelatorioBase {
         def idTipoDocumento = getListLong("tipo");
         def numeroInicial = getInteger("numeroInicial") == null || getInteger("numeroInicial") == "" ? 000000001 : getInteger("numeroInicial");
         def numeroFinal = get("numeroFinal") == null || get("numeroFinal") == "" ? 999999999 : getInteger("numeroFinal");
-        def dataEmissao = getIntervaloDatas("dataEmissao");
-        def dataEntSai = getIntervaloDatas("dataEntSai");
+        def dataEmissao = obterPeriodo("dataEmissao");
+        def dataEntSai = obterPeriodo("dataEntSai");
         def resumoOperacao = getInteger("resumoOperacao");
         def criteriosPcd = getListLong("pcd");
         def estados = getListLong("estados");
@@ -113,7 +113,7 @@ class SRF_Documentos extends RelatorioBase {
             listDevolucoesGeral = obterDevolucao(idsItensDoc);
             if (listDevolucoesGeral != null && listDevolucoesGeral.size() > 0) {
                 for (devolucao in listDevolucoesGeral) {
-                    devolucao.putAll(devolucao.getTableMap("eaa0103json"));
+                    if (devolucao.getTableMap("eaa0103json") != null) devolucao.putAll(devolucao.getTableMap("eaa0103json"));
                     devolucao.remove("eaa0103json");
                     if (idControleDevolucao == null) {
                         dadosTmpDev.putAll(devolucao);
@@ -184,6 +184,15 @@ class SRF_Documentos extends RelatorioBase {
         return gerarPDF("SRF_Documentos", dadosRelatorio);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<TableMap> obterDadosRelatorio(List<Long> idEntidade, List<Long> idTipoDocumento, LocalDate[] dataEmissao, LocalDate[] dataEntSai, Integer numeroInicial,
                                                Integer numeroFinal, Integer resumoOperacao, Integer nomeEntidade, List<Long> pcd, List<Long> estados, List<Long> municipios) {
 
@@ -210,14 +219,13 @@ class SRF_Documentos extends RelatorioBase {
         def whereCriterioPcd = pcd != null && pcd.size() > 0 ? " AND eaa01.eaa01pcd IN (:pcd) " : "";
         def whereEstados = estados != null && estados.size() > 0 ? " AND aag02id IN (:estados) " : "";
         def whereMunicipios = municipios != null && municipios.size() > 0 ? " AND aag0201id IN (:municipios) " : "";
-        def whereEmpresa = " AND eaa01gc = :idEmpresa ";
+        def whereEmpresa = getSamWhere().getWherePadrao("AND", Eaa01.class) + " ";
 
         def parametroEntidade = idEntidade != null && idEntidade.size() > 0 ? criarParametroSql("idEntidade", idEntidade) : null;
         def parametroTipoDocumento = idTipoDocumento != null && idTipoDocumento.size() > 0 ? criarParametroSql("idTipoDocumento", idTipoDocumento) : null;
         def parametroCriteriosPcd = pcd != null && pcd.size() > 0 ? criarParametroSql("pcd", pcd) : null;
         def parametroEstados = estados != null && estados.size() > 0 ? Parametro.criar("estados", estados) : null;
         def parametroMunicipios = municipios != null && municipios.size() > 0 ? Parametro.criar("municipios", municipios) : null;
-        def parametroEmpresa = Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
 
         def sql = "SELECT eaa01id, eaa0103id, abd01codigo, abd01descr, abb01num, abb01data, eaa01esdata, aah01codigo, abe01codigo, abe30nome, abe40nome, abe01ni, " +
                 "eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103total, eaa0103totdoc, eaa0103totfinanc, eaa0103json, " + entidade +
@@ -247,10 +255,10 @@ class SRF_Documentos extends RelatorioBase {
                 whereMunicipios +
                 orderBy;
 
-        def dadosRelatorio = getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEntidade, parametroTipoDocumento, parametroCriteriosPcd, parametroEstados, parametroMunicipios, parametroEmpresa);
+        def dadosRelatorio = getAcessoAoBanco().buscarListaDeTableMap(sql, parametroEntidade, parametroTipoDocumento, parametroCriteriosPcd, parametroEstados, parametroMunicipios);
 
         for (dados in dadosRelatorio) {
-            dados.putAll(dados.getTableMap("eaa0103json"));
+            if (dados.getTableMap("eaa0103json") != null) dados.putAll(dados.getTableMap("eaa0103json"));
             dados.remove("eaa0103json");
         }
 
@@ -292,8 +300,10 @@ class SRF_Documentos extends RelatorioBase {
         def sql = "SELECT eaa01033itemdoc, eaa01033qtcoml, eaa01033qtuso, eaa0103qtuso, eaa0103qtcoml, eaa0103unit, eaa0103totfinanc, eaa0103total, eaa0103totdoc, eaa0103json " +
                 "FROM eaa01033 " +
                 "INNER JOIN eaa0103 ON eaa0103id = eaa01033item " +
+                "INNER JOIN eaa01 ON eaa01id = eaa0103doc " +
                 whereItem +
                 "AND (eaa01033qtcoml > 0 OR eaa01033qtuso > 0) " +
+                "AND eaa01cancdata IS NULL AND eaa01nfestat <> 5 " + // Desconsidera devoluções canceladas
                 "ORDER BY eaa01033itemdoc";
 
         def parametroItem = criarParametroSql("item", idsItem);

@@ -146,14 +146,14 @@
 		<groupExpression><![CDATA[$F{codCFOP}]]></groupExpression>
 		<groupHeader>
 			<band height="13">
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="0" y="0" width="38" height="13" uuid="0725f28c-6837-4fdf-af4b-ad689a661853"/>
 					<textElement>
 						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{codCFOP}]]></textFieldExpression>
 				</textField>
-				<textField>
+				<textField isBlankWhenNull="true">
 					<reportElement x="38" y="0" width="659" height="13" uuid="f5aa4784-172b-49af-8e7e-ce42fb1890c8"/>
 					<textElement>
 						<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
@@ -236,28 +236,28 @@
 	</background>
 	<title>
 		<band height="35" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="281" height="13" uuid="a47986ba-1a63-469f-98b0-61e592ff9971"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{titulo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="357" y="0" width="172" height="13" uuid="d8a6552e-2129-4b6d-a50e-cf6fde24961c"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="357" y="22" width="233" height="13" uuid="6e697a5c-748d-45c9-8215-bf8586d2d043"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{periodo}]]></textFieldExpression>
 			</textField>
-			<textField pattern="0000">
+			<textField pattern="0000" isBlankWhenNull="true">
 				<reportElement x="763" y="0" width="39" height="13" uuid="c2b3c4c9-1392-4abb-a236-7aae49c2176f"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -362,42 +362,42 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField pattern="000">
+			<textField pattern="000" isBlankWhenNull="true">
 				<reportElement x="38" y="0" width="41" height="13" uuid="423a1dd6-8cc5-4ca9-a63d-1de3f8ee7941"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{numDoc}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="25" y="0" width="13" height="13" uuid="91b47800-6988-4e41-9b88-14b048d88ece"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codTipoDoc}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="79" y="0" width="55" height="13" uuid="6bc440b4-e0f0-4259-b42c-a8a755ff9083"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{dtEmissao}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="134" y="0" width="49" height="13" uuid="5706f494-4bc9-4a63-a496-92134079f13c"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{esData}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="183" y="0" width="53" height="13" uuid="99107f73-899c-4370-8b07-aa12237100d9"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="236" y="0" width="131" height="13" uuid="b447ccfb-332f-4434-9449-2549304a1025"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>

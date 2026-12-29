@@ -165,49 +165,49 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo3}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="291" y="0" width="63" height="13" uuid="d8df243c-e975-444a-92c5-eaf6495e6005"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="354" y="0" width="108" height="13" uuid="3fa521b4-03da-45fe-b689-3383de942b2a"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{naEnt}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="28" height="13" uuid="a43e2d8a-abaf-4c7d-a5b1-4d7694eac97e"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aag02uf}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="28" y="0" width="75" height="13" uuid="fa118d14-34d6-460a-91c2-6034835362c4"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aag02nome}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="103" y="0" width="56" height="13" uuid="9cb4f409-1e76-495f-b0c7-dedb72dbe975"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{aah01nome}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="159" y="0" width="56" height="13" uuid="3f237376-39c0-4558-ba08-77ba52c5adc1"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abb01num}]]></textFieldExpression>
 			</textField>
-			<textField pattern="dd/MM/yyyy">
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
 				<reportElement x="215" y="0" width="76" height="13" uuid="1bcad49e-4b49-4aa8-993d-324d63ed75ac"/>
 				<textElement>
 					<font size="8"/>

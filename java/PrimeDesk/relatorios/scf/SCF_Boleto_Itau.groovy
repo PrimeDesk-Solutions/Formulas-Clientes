@@ -31,7 +31,6 @@ class SCF_Boleto_Itau extends RelatorioBase {
     public final static String PATTERN_DDMMYYYY = "dd/MM/yyyy";
 
     Integer dacCodigoBarras = 0;
-    Integer peso = 2;
 
     @Override
     public String getNomeTarefa() {
@@ -58,7 +57,7 @@ class SCF_Boleto_Itau extends RelatorioBase {
         Integer numeroInicial = getInteger("numeroInicial");
         Integer numeroFinal = getInteger("numeroFinal");
         List<Long> entidades = getListLong("entidade");
-        LocalDate[] dataVenc = getIntervaloDatas("dataVenc");
+        LocalDate[] dataVenc = obterPeriodo("dataVenc");
         Long eaa01id = getLong("eaa01id");
         Long daa01id = getLong("daa01id");
         Boolean enviaEmail = getBoolean("enviaEmail");
@@ -66,9 +65,7 @@ class SCF_Boleto_Itau extends RelatorioBase {
 
         if (dataProc == null) dataProc = LocalDate.now();
 
-        String caminhoLogo = new File(".").getCanonicalPath().replace("\\", "/") + "/samdev/resources/PrimeDesk/relatorios/scf/LogoItau.png";
-
-        params.put("caminhoLogo", caminhoLogo);
+        params.put("caminhoLogo", obterCaminhoImagem("scf", "LogoItau.png"));
         params.put("dataProc", dataProc.format(PATTERN_DDMMYYYY));
         params.put("logoBanco", "LOGO_BANCO  |  999-9");
         params.put("localPagamento", "ATÉ O VENCIMENTO, PAGUE EM QUALQUER BANCO OU CORRESPONDENTE NÃO BANCÁRIO. APÓS O VENCIMENTO, ACESSE ITAU.COM.BR/BOLETOS E PAGUE EM QUALQUER BANCO OU CORRESPONDENTE NÃO BANCÁRIO.");
@@ -98,12 +95,16 @@ class SCF_Boleto_Itau extends RelatorioBase {
 
         for (TableMap daa01 : daa01s) {
             dacCodigoBarras = 0;
-            peso = 2;
             TableMap tm = new TableMap();
 
             TableMap abf01Json = daa01.getTableMap("abf01json");
             TableMap daa01Json = daa01.getTableMap("daa01json");
             LocalDate dtVctoR = daa01.getDate("daa01dtVctoR");
+            if (daa01.getLong("daa01nossoNum") == null) interromper("O documento " + daa01.getInteger("abb01num") + " está sem nosso número, por favor gerar antes de imprimir o boleto.");
+            if (daa01.getLong("daa01nossoNum") > 99999999L) interromper("O nosso número do documento " + daa01.getInteger("abb01num") + " tem mais de 8 dígitos.");
+            if (!daa01.getString("abf01agencia") || !daa01.getString("abf01conta")) interromper("O cadastro do banco está sem agência ou conta, por favor configurar para a impressão do boleto.");
+            String agencia = formatarCampo(daa01.getString("abf01agencia"), 4);
+            String conta = formatarCampo(daa01.getString("abf01conta"), 5);
             String nossoNumero = df.format(daa01.getLong("daa01nossoNum"));
 
             Long fatorVencimento = definirFatorVencimento(dtVctoR);
@@ -138,7 +139,7 @@ class SCF_Boleto_Itau extends RelatorioBase {
 
             tm.put("abe01id", daa01.getLong("abe01id"));
             tm.put("daa01nossoNum", nossoNumero);
-            tm.put("daa01nossonumdv", daa01.getString("daa01nossoNumDV") != null ? daa01.getString("daa01nossoNumDV") : modulo10(daa01.getLong("daa01nossoNum").toString()));
+            tm.put("daa01nossonumdv", daa01.getString("daa01nossoNumDV") != null ? daa01.getString("daa01nossoNumDV") : calcularDACNossoNumero(agencia, conta, carteira, nossoNumero));
             tm.put("abb01data", daa01.getDate("abb01data"));
             tm.put("abb01num", daa01.getInteger("abb01num"));
             tm.put("abb01parcela", daa01.getString("abb01parcela"));
@@ -151,9 +152,9 @@ class SCF_Boleto_Itau extends RelatorioBase {
             tm.put("desconto", daa01Json != null ? daa01Json.getBigDecimal_Zero("desconto") : BigDecimal.ZERO);
             tm.put("multa", daa01Json != null ? daa01Json.getBigDecimal_Zero("multa") : BigDecimal.ZERO);
 
-            String codigoBarras = montarCodigoBarras(fatorVencimento, daa01.getBigDecimal("daa01valor"), daa01.getString("abf01agencia"), daa01.getString("abf01conta"), nossoNumero, carteira);
+            String codigoBarras = montarCodigoBarras(fatorVencimento, daa01.getBigDecimal("daa01valor"), agencia, conta, nossoNumero, carteira);
             tm.put("codigoBarras", codigoBarras);
-            tm.put("codigoLinhaDigitavel", montarLinhaDigitavel(fatorVencimento, daa01.getBigDecimal("daa01valor"), daa01.getString("abf01agencia"), daa01.getString("abf01conta"), daa01.getString("abf01digconta"), nossoNumero, carteira));
+            tm.put("codigoLinhaDigitavel", montarLinhaDigitavel(fatorVencimento, daa01.getBigDecimal("daa01valor"), agencia, conta, nossoNumero, carteira));
 
             TableMap endereco = buscarEndereco(daa01.getLong("abe01id"));
             String enderecoCompleto = "";
@@ -178,6 +179,21 @@ class SCF_Boleto_Itau extends RelatorioBase {
 //        }
 
         return gerarPDF("SCF_BoletoItau", dados);
+    }
+
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
+    // Pasta das imagens do cliente, montada pelo pacote da fórmula (ex.: PrimeDesk.relatorios.scf)
+    private String obterCaminhoImagem(String modulo, String arquivo) {
+        String cliente = this.getClass().getName().split("\\.")[0];
+        return "C:\\SAM-Servidor\\samdev\\resources\\" + cliente + "\\relatorios\\" + modulo + "\\" + arquivo;
     }
 
     private void enviarEmail(Integer numeroInicial, List<TableMap> dados) {
@@ -237,8 +253,8 @@ class SCF_Boleto_Itau extends RelatorioBase {
         String sql = "SELECT abe0101endereco, abe0101numero, abe0101bairro, aag0201nome, aag02nome " +
                 "FROM abe0101 " +
                 "INNER JOIN abe01 ON abe01id = abe0101ent " +
-                "INNER JOIN aag0201 ON aag0201id = abe0101municipio " +
-                "INNER JOIN aag02 ON aag02id = aag0201uf " +
+                "LEFT JOIN aag0201 ON aag0201id = abe0101municipio " +
+                "LEFT JOIN aag02 ON aag02id = aag0201uf " +
                 "WHERE abe01id = :id AND abe0101principal = 1";
 
         return getAcessoAoBanco().buscarUnicoTableMap(sql, Parametro.criar("id", id));
@@ -249,7 +265,7 @@ class SCF_Boleto_Itau extends RelatorioBase {
         boolean filtraVencimento = dataVenc != null && dataVenc[0] != null && dataVenc[1] != null;
 
         String whereBancos = idsBancos != null && idsBancos.size() > 0 ? "AND abf01.abf01id IN (:idsBancos) " : "";
-        String whereMovimento = movimento != null ? "AND daa0102.daa0102movim = :idMovimento " : "";
+        String whereMovimento = movimento != null ? "AND EXISTS (SELECT 1 FROM daa0102 WHERE daa0102doc = daa01id AND daa0102movim = :idMovimento) " : "";
         String whereNumero = filtraNumero ? "AND abb01.abb01num BETWEEN :numeroInicial AND :numeroFinal " : "";
         String whereVencimento = filtraVencimento ? "AND daa01.daa01dtvctor BETWEEN :dtVencIni AND :dtVencFin " : "";
         String whereEntidade = entidades != null && entidades.size() > 0 ? "AND abe01.abe01id IN (:idsEntidades) " : "";
@@ -264,6 +280,7 @@ class SCF_Boleto_Itau extends RelatorioBase {
 
         String sql = obterSelectBoleto() +
                 getSamWhere().getWherePadrao("WHERE", Daa01.class) + " " +
+                "AND daa01.daa01rp = 0 AND daa01.daa01previsao = 0 AND daa01.daa01dtbaixa IS NULL " + // Somente documentos a receber em aberto
                 whereBancos +
                 whereMovimento +
                 whereNumero +
@@ -287,13 +304,12 @@ class SCF_Boleto_Itau extends RelatorioBase {
     private String obterSelectBoleto() {
         return "SELECT abe01.abe01codigo, abe01.abe01id, abe01.abe01nome, daa01.daa01json, abe01.abe01ni, daa01.daa01dtvctor, daa01.daa01valor, daa01.daa01id, " +
                 "daa01.daa01nossonum, daa01.daa01nossonumdv, abb01.abb01num, abb01.abb01data, abb01.abb01parcela, " +
-                "abf01.abf01agencia, abf01.abf01conta, abf01.abf01digconta, abf01.abf01json, abf01.abf01numero, aah01.aah01nome, daa0102.daa0102movim " +
+                "abf01.abf01agencia, abf01.abf01conta, abf01.abf01digconta, abf01.abf01json, abf01.abf01numero, aah01.aah01nome " +
                 "FROM daa01 AS daa01 " +
                 "INNER JOIN abb01 AS abb01 ON abb01id = daa01central " +
                 "INNER JOIN abe01 AS abe01 ON abe01id = abb01ent " +
                 "INNER JOIN abf01 AS abf01 ON abf01id = daa01banco " +
-                "LEFT JOIN aah01 ON aah01id = abb01tipo " +
-                "LEFT JOIN daa0102 AS daa0102 ON daa0102.daa0102doc = daa01id ";
+                "LEFT JOIN aah01 ON aah01id = abb01tipo ";
     }
 
     private List<Long> buscarIdsDocsSCFPeloIdDocSRF(Long eaa01id) {
@@ -345,13 +361,13 @@ class SCF_Boleto_Itau extends RelatorioBase {
         cbLeitor.append("341");
         cbLeitor.append("9");
         cbLeitor.append(formatarCampo("" + fatorVencimento, 4));
-        cbLeitor.append(formatarCampo("" + valor.multiply(100).intValue(), 10));
+        cbLeitor.append(formatarCampo("" + valor.multiply(100).longValue(), 10));
         cbLeitor.append(formatarCampo(carteira, 3));
         cbLeitor.append(formatarCampo(nossoNumero, 8));
-        cbLeitor.append(calcularDVInverso(agencia + conta + formatarCampo(carteira, 3) + formatarCampo(nossoNumero, 8)));
+        cbLeitor.append(calcularDACNossoNumero(agencia, conta, carteira, nossoNumero));
         cbLeitor.append(formatarCampo(agencia, 4));
         cbLeitor.append(conta);
-        cbLeitor.append(calcularDVInverso(agencia + conta));
+        cbLeitor.append(modulo10(agencia + conta));
         cbLeitor.append("000");
 
         dacCodigoBarras = calcularDAC(cbLeitor.toString());
@@ -359,30 +375,29 @@ class SCF_Boleto_Itau extends RelatorioBase {
         return cbLeitor.toString().substring(0, 4) + dacCodigoBarras + cbLeitor.toString().substring(4);
     }
 
-    private String montarLinhaDigitavel(Long fatorVencimento, BigDecimal valor, String agencia, String conta, String digConta, String nossoNum, String carteira) {
-        peso = 2;
+    private String montarLinhaDigitavel(Long fatorVencimento, BigDecimal valor, String agencia, String conta, String nossoNum, String carteira) {
         StringBuilder cbDigitavel = new StringBuilder();
         cbDigitavel.append(formatarCampo("341", 3));
         cbDigitavel.append("9");
         cbDigitavel.append(formatarCampo(carteira, 3));
         cbDigitavel.append(nossoNum.substring(0, 2));
-        cbDigitavel.append(calcularDV(cbDigitavel.toString()));
+        cbDigitavel.append(modulo10(cbDigitavel.toString()));
 
         cbDigitavel.append(nossoNum.substring(2));
-        cbDigitavel.append(calcularDV(agencia + conta + carteira + nossoNum));
+        cbDigitavel.append(calcularDACNossoNumero(agencia, conta, carteira, nossoNum));
         cbDigitavel.append(agencia.substring(0, 3));
-        cbDigitavel.append(calcularDV(nossoNum.substring(2) + "" + calcularDV(agencia + conta + carteira + formatarCampo(nossoNum, 8)) + agencia.substring(0, 3)));
+        cbDigitavel.append(modulo10(nossoNum.substring(2) + "" + calcularDACNossoNumero(agencia, conta, carteira, nossoNum) + agencia.substring(0, 3)));
 
         cbDigitavel.append(agencia.substring(agencia.length() - 1));
         cbDigitavel.append(conta);
-        cbDigitavel.append(digConta);
+        cbDigitavel.append(modulo10(agencia + conta));
         cbDigitavel.append("000");
-        cbDigitavel.append(calcularDV(agencia.substring(agencia.length() - 1) + conta + digConta + "000"));
+        cbDigitavel.append(modulo10(agencia.substring(agencia.length() - 1) + conta + modulo10(agencia + conta) + "000"));
 
         cbDigitavel.append(dacCodigoBarras);
 
-        cbDigitavel.append(fatorVencimento);
-        cbDigitavel.append(formatarCampo("" + valor.multiply(100).intValue(), 10));
+        cbDigitavel.append(formatarCampo("" + fatorVencimento, 4));
+        cbDigitavel.append(formatarCampo("" + valor.multiply(100).longValue(), 10));
 
         String linha = cbDigitavel.toString();
         return linha.substring(0, 5) + "." +
@@ -433,29 +448,10 @@ class SCF_Boleto_Itau extends RelatorioBase {
         return 11 - resto;
     }
 
-    private Integer calcularDVInverso(String cod) {
-        return calcularDV(new StringBuilder(cod).reverse().toString());
-    }
-
-    private Integer calcularDV(String cod) {
-        int soma = 0;
-        for (c in cod) {
-            int num = Integer.parseInt(c) * peso;
-
-            if (num >= 10) {
-                for (digito in num.toString()) {
-                    soma += Integer.parseInt(digito);
-                }
-            } else {
-                soma += num;
-            }
-
-            peso = peso == 2 ? 1 : peso + 1;
-        }
-
-        int resto = soma % 10;
-
-        return resto == 0 ? 0 : 10 - resto;
+    // Nessas carteiras o Itaú calcula o dígito somente com a carteira e o nosso número
+    private Integer calcularDACNossoNumero(String agencia, String conta, String carteira, String nossoNumero) {
+        String codigo = formatarCampo(carteira, 3) + formatarCampo(nossoNumero, 8);
+        return ["126", "131", "146", "150", "168"].contains(formatarCampo(carteira, 3)) ? modulo10(codigo) : modulo10(agencia + conta + codigo);
     }
 
     private int modulo10(String codigo) {

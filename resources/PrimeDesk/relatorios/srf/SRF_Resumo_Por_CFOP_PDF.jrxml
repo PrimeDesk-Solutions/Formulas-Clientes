@@ -156,28 +156,28 @@
 	</background>
 	<title>
 		<band height="45" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="184" height="13" uuid="a47986ba-1a63-469f-98b0-61e592ff9971"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{titulo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="377" y="0" width="202" height="13" uuid="d8a6552e-2129-4b6d-a50e-cf6fde24961c"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{empresa}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="282" y="18" width="443" height="13" uuid="6e697a5c-748d-45c9-8215-bf8586d2d043"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{periodo}]]></textFieldExpression>
 			</textField>
-			<textField pattern="0000">
+			<textField pattern="0000" isBlankWhenNull="true">
 				<reportElement x="763" y="0" width="39" height="13" uuid="c2b3c4c9-1392-4abb-a236-7aae49c2176f"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -296,14 +296,14 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valorCampo6}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="38" height="13" uuid="0725f28c-6837-4fdf-af4b-ad689a661853"/>
 				<textElement>
 					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{codCFOP}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="38" y="0" width="329" height="13" uuid="f5aa4784-172b-49af-8e7e-ce42fb1890c8"/>
 				<textElement>
 					<font fontName="Arial" size="8" isBold="false" pdfFontName="Helvetica-Bold"/>

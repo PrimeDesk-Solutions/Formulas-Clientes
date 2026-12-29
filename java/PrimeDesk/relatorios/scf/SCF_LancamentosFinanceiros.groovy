@@ -7,6 +7,8 @@ import br.com.multitec.utils.DateUtils;
 import br.com.multitec.utils.Utils;
 import br.com.multitec.utils.collections.TableMap;
 import sam.core.variaveis.MDate;
+import sam.model.entities.da.Dab01;
+import sam.model.entities.da.Dab10;
 import sam.server.samdev.relatorio.DadosParaDownload;
 import sam.server.samdev.relatorio.RelatorioBase;
 import sam.server.samdev.utils.Parametro;
@@ -28,10 +30,12 @@ public class SCF_LancamentosFinanceiros extends RelatorioBase {
     @Override
     public DadosParaDownload executar() {
         List<Long> idsContasCorrentes = getListLong("contaCorrente");
-        LocalDate[] dataPeriodo = getIntervaloDatas("periodo");
-        boolean isSaltarPagina = get("isSaltarPagina");
+        LocalDate[] dataPeriodo = obterPeriodo("periodo");
+        boolean isSaltarPagina = getBoolean("isSaltarPagina");
         Integer impressao = getInteger("impressao");
         Integer movimentacao = getInteger("movimentacao");
+
+        if (dataPeriodo == null) interromper("Necessário informar o período.");
 
         DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         params.put("TITULO_RELATORIO", "Lançamentos Financeiros");
@@ -83,6 +87,15 @@ public class SCF_LancamentosFinanceiros extends RelatorioBase {
         return gerarPDF("SCF_LancamentosFinanceiros", dadosRelatorio, "codigoConta", isSaltarPagina);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private BigDecimal buscarSaldoAnteriorConta(List<Long> idsContas, LocalDate[] dtLancamentos, List<Long> idsEmpresas) {
         BigDecimal saldoInicial = buscarSaldoInicial(idsContas, idsEmpresas);
 
@@ -94,10 +107,10 @@ public class SCF_LancamentosFinanceiros extends RelatorioBase {
 
     private BigDecimal buscarSaldoInicial(List<Long> idsContas, List<Long> idsEmpresas) {
         String whereContas = idsContas != null && idsContas.size() > 0 ? "AND dab0101cc IN (:idsContas) " : "";
-        String whereEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? "AND dab01gc IN (:idsEmpresas) " : "AND dab01gc = :idEmpresa ";
+        String whereEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? "AND dab01gc IN (:idsEmpresas) " : getSamWhere().getWherePadrao("AND", Dab01.class) + " ";
 
         Parametro parametroContas = idsContas != null && idsContas.size() > 0 ? Parametro.criar("idsContas", idsContas) : null;
-        Parametro parametroEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? Parametro.criar("idsEmpresas", idsEmpresas) : Parametro.criar("idEmpresa", obterEmpresaAtiva().getAac10id());
+        Parametro parametroEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? Parametro.criar("idsEmpresas", idsEmpresas) : null;
 
         String sql = "SELECT COALESCE(SUM(dab0101saldo), 0) " +
                 "FROM dab01 " +
@@ -140,7 +153,7 @@ public class SCF_LancamentosFinanceiros extends RelatorioBase {
                 "LEFT JOIN abb01 ON abb01id = dab10central " +
                 "INNER JOIN dab1002 ON dab1002lct = dab10id " +
                 "LEFT JOIN dab01 ON dab01id = dab1002cc " +
-                "WHERE TRUE " +
+                "WHERE TRUE " + getSamWhere().getWherePadrao("AND", Dab10.class) + " " +
                 wherePeriodoData +
                 whereContasCorrentes +
                 "ORDER BY dab01codigo NULLS LAST, dab01id, dab10data, dab10id";

@@ -82,7 +82,7 @@
 				</textElement>
 				<text><![CDATA[NÚMERO CENTRAL]]></text>
 			</staticText>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="291" y="0" width="75" height="10" uuid="77a00968-9f5f-48f5-995a-5b6a114ebe35"/>
 				<textElement textAlignment="Center" markup="none">
 					<font fontName="Arial" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
@@ -261,7 +261,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{valor}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="1109" y="0" width="41" height="10" uuid="55194c07-5d86-4731-98b5-3ef5bce2f786"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
@@ -282,14 +282,14 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abe01na}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="1043" y="0" width="66" height="10" uuid="b980619b-0d4c-4c39-81fd-b1acba2e8f5d"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{liquido}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="989" y="0" width="54" height="10" uuid="d1fc31e4-1d6d-4ef3-a125-7f6329977531"/>
 				<textElement>
 					<font fontName="Arial" size="8"/>

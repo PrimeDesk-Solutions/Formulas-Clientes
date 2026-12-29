@@ -2,6 +2,7 @@ package PrimeDesk.relatorios.scf;
 
 import br.com.multitec.utils.collections.TableMap;
 import sam.model.entities.aa.Aac10;
+import sam.model.entities.da.Dad01;
 import sam.server.samdev.relatorio.DadosParaDownload;
 import sam.server.samdev.relatorio.RelatorioBase;
 import sam.server.samdev.relatorio.TableMapDataSource;
@@ -67,12 +68,13 @@ public class SCF_Cashback_Clientes extends RelatorioBase {
     }
 
     private List<TableMap> buscarDadosRelatorio(List<Long> idsEntidades) {
-        String whereEntidades = idsEntidades != null && idsEntidades.size() > 0 ? "WHERE dad01ent IN (:idsEntidades) " : "";
+        String whereEntidades = idsEntidades != null && idsEntidades.size() > 0 ? "AND dad01ent IN (:idsEntidades) " : "";
         Parametro parametroEntidades = idsEntidades != null && idsEntidades.size() > 0 ? Parametro.criar("idsEntidades", idsEntidades) : null;
 
         String sql = "SELECT abe01codigo, abe01nome, dad01saldo, dad01id, dad01obs " +
                 "FROM dad01 " +
                 "INNER JOIN abe01 ON abe01id = dad01ent " +
+                getSamWhere().getWherePadrao("WHERE", Dad01.class) + " " +
                 whereEntidades +
                 "ORDER BY abe01codigo";
 
@@ -84,7 +86,7 @@ public class SCF_Cashback_Clientes extends RelatorioBase {
                 "FROM dad0101 " +
                 "INNER JOIN abb01 ON abb01id = dad0101central " +
                 "WHERE dad0101cb = :idCashback " +
-                "ORDER BY dad0101data";
+                "ORDER BY dad0101data, dad0101id";
 
         return getAcessoAoBanco().buscarListaDeTableMap(sql, Parametro.criar("idCashback", idCashback));
     }

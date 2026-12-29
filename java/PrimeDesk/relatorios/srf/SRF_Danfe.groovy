@@ -47,8 +47,8 @@ public class SRF_Danfe extends RelatorioBase {
         Integer numeroInicial = getInteger("numeroInicial");
         Integer numeroFinal = getInteger("numeroFinal");
         List<Long> entidade = getListLong("entidade");
-        LocalDate[] emissao = getIntervaloDatas("emissao");
-        LocalDate[] entraSai = getIntervaloDatas("entraSai");
+        LocalDate[] emissao = obterPeriodo("emissao");
+        LocalDate[] entraSai = obterPeriodo("entraSai");
         Long id = getLong("eaa01id");
 
         List<TableMap> dados = new ArrayList();
@@ -88,6 +88,7 @@ public class SRF_Danfe extends RelatorioBase {
             }
         }
 
+        params.put("LOGO_EMPRESA", obterCaminhoImagem("logoEmpresa.png"));
         params.put("empresaAtiva", obterEmpresaAtiva().getAac10id());
 
         // Cria os sub-relatórios
@@ -97,10 +98,26 @@ public class SRF_Danfe extends RelatorioBase {
         return gerarPDF("SRF_Danfe_Reforma", dsPrincipal);
     }
 
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    // Pasta das imagens do cliente, montada pelo pacote da fórmula (ex.: PrimeDesk.relatorios.srf)
+    private String obterCaminhoImagem(String arquivo) {
+        String cliente = this.getClass().getName().split("\\.")[0];
+        return "C:\\SAM-Servidor\\samdev\\resources\\" + cliente + "\\relatorios\\srf\\" + arquivo;
+    }
+
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
+    }
+
     private List<Long> buscarIdsDocumentos(List<Long> tipo, Integer numeroInicial, Integer numeroFinal, List<Long> entidade, LocalDate[] emissao, LocalDate[] entraSai) {
         Criterion critData = emissao == null ? null : Criterions.between("abb01data", emissao[0], emissao[1]);
         Criterion critOperData = entraSai == null ? null : Criterions.between("abb01operData", entraSai[0], entraSai[1]);
-        Criterion critNum = numeroInicial == null && numeroFinal == null ? null : Criterions.between("abb01num", numeroInicial, numeroFinal);
+        Criterion critNumInicial = numeroInicial == null ? null : Criterions.ge("abb01num", numeroInicial);
+        Criterion critNumFinal = numeroFinal == null ? null : Criterions.le("abb01num", numeroFinal);
         Criterion critTipo = tipo != null && tipo.size() > 0 ? Criterions.in("aah01id", tipo) : null;
         Criterion critEntidade = entidade != null && entidade.size() > 0 ? Criterions.in("abe01id", entidade) : null;
 
@@ -110,7 +127,7 @@ public class SRF_Danfe extends RelatorioBase {
                 .addJoin(Joins.join("Abe01", "abe01id = abb01ent"))
                 .addJoin(Joins.join("Aah01", "aah01id = abb01tipo"))
                 .addWhere(critData).addWhere(critOperData)
-                .addWhere(critNum).addWhere(critTipo)
+                .addWhere(critNumInicial).addWhere(critNumFinal).addWhere(critTipo)
                 .addWhere(critEntidade).setOrder("abb01num")
                 .addWhere(Criterions.eq("eaa01clasDoc", 1))
                 //.addWhere(Criterions.eq(Fields.length("eaa01nfeChave"), 44))
@@ -150,6 +167,8 @@ public class SRF_Danfe extends RelatorioBase {
     }
 
     private void comporDadosDocumento(TableMap dadosNfe, Eaa01 eaa01) {
+        dadosNfe.put("eaa01inscrMunicipal", obterEmpresaAtiva().getAac10im());
+        dadosNfe.put("eaa01crt", buscarCrtEmpresa());
         dadosNfe.put("eaa01esData", eaa01.getEaa01esData());
         dadosNfe.put("eaa01esHora", eaa01.getEaa01esHora() != null ? eaa01.getEaa01esHora().format(DateTimeFormatter.ofPattern("HH:mm")) : null);
         dadosNfe.put("eaa01esMov", eaa01.getEaa01esMov());
@@ -163,6 +182,12 @@ public class SRF_Danfe extends RelatorioBase {
         dadosNfe.put("eaa01operDescr", eaa01.getEaa01operDescr());
         dadosNfe.put("eaa01totItens", eaa01.getEaa01totItens());
         dadosNfe.put("eaa01totDoc", eaa01.getEaa01totDoc());
+    }
+
+    // Código de regime tributário (CRT) da empresa ativa
+    private String buscarCrtEmpresa() {
+        String sql = "SELECT aaj01nfe FROM aac13 INNER JOIN aaj01 ON aac13classtrib = aaj01id WHERE aac13empresa = :aac10id";
+        return getAcessoAoBanco().obterString(sql, Parametro.criar("aac10id", obterEmpresaAtiva().getAac10id()));
     }
 
     private void comporDadosEndereco(TableMap dadosNfe, Eaa01 eaa01) {
@@ -197,6 +222,11 @@ public class SRF_Danfe extends RelatorioBase {
         if (eaa01Json.getBigDecimal_Zero("bc_icms_st") >= 0) eaa01Json.put("bc_icms_st", (new BigDecimal(eaa01Json.getBigDecimal_Zero("bc_icms_st"))).round(2));
         if (eaa01Json.getBigDecimal_Zero("icms_st") >= 0) eaa01Json.put("icms_st", (new BigDecimal(eaa01Json.getBigDecimal_Zero("icms_st"))).round(2));
 
+        // O layout espera BigDecimal, e os valores inteiros do JSON chegam como Integer
+        for (campo in new ArrayList<>(eaa01Json.keySet())) {
+            if (eaa01Json.get(campo) instanceof Number) eaa01Json.put(campo, eaa01Json.getBigDecimal(campo));
+        }
+
         dadosNfe.put("eaa0102especie", eaa0102.getEaa0102especie());
         String frete = buscarTipoFrete(eaa0102.getEaa0102frete());
         dadosNfe.put("eaa0102frete", frete);
@@ -220,6 +250,7 @@ public class SRF_Danfe extends RelatorioBase {
         Abe0101 abe0101 = getAcessoAoBanco().buscarRegistroUnicoByCriterion("Abe0101", Criterions.eq("abe01id", abe01id), Criterions.eq("abe0101principal", 1));
         if (abe0101 == null) throw new ValidacaoException("A Entidade informada no despacho não possui um endereço principal.");
 
+        if (abe0101.getAbe0101municipio() == null) throw new ValidacaoException("Não foi encontrado município no endereço principal da entidade do despacho.");
         Aag02 uf = getSession().get(Aag02.class, abe0101.getAbe0101municipio().getAag0201uf().getAag02id());
         if (uf == null) throw new ValidacaoException("Necessário informar a Unidade Federativa do município no endereço principal do despacho.");
 
@@ -238,6 +269,7 @@ public class SRF_Danfe extends RelatorioBase {
         if (abe01 == null) throw new ValidacaoException("Necessário informar a Entidade do Redespacho.");
 
         Abe0101 abe0101 = getAcessoAoBanco().buscarRegistroUnicoByCriterion("Abe0101", Criterions.eq("abe01id", abe01id), Criterions.eq("abe0101entrega", 1));
+        if (abe0101 == null) abe0101 = getAcessoAoBanco().buscarRegistroUnicoByCriterion("Abe0101", Criterions.eq("abe01id", abe01id), Criterions.eq("abe0101principal", 1));
         if (abe0101 == null) throw new ValidacaoException("A Entidade informada no redespacho não possui um endereço principal.");
 
         if (abe0101.getAbe0101municipio() == null) throw new ValidacaoException("Não foi encontrado município no cadastro da entidade redespacho.");
@@ -326,15 +358,11 @@ public class SRF_Danfe extends RelatorioBase {
     }
 
     private void buscarMensagemItem(TableMap dadosNfe, Long eaa01id) {
-        String sql = "SELECT DISTINCT CAST(eaa0103nota.eaa0103json ->> 'mensagem' AS CHARACTER VARYING(250)) AS mensagem " +
-                "FROM eaa01032 " +
-                "INNER JOIN eaa0103 AS eaa0103pedido ON eaa01032itemscv = eaa0103pedido.eaa0103id " +
-                "INNER JOIN eaa01 AS eaa01pedido ON eaa01pedido.eaa01id = eaa0103pedido.eaa0103doc " +
-                "INNER JOIN abb01 AS abb01pedido ON abb01pedido.abb01id = eaa01pedido.eaa01central " +
-                "FULL JOIN eaa0103 AS eaa0103nota ON eaa01032itemsrf = eaa0103nota.eaa0103id " +
-                "FULL JOIN eaa01 AS eaa01nota ON eaa01nota.eaa01id = eaa0103nota.eaa0103doc " +
-                "WHERE eaa01nota.eaa01id = :eaa01id " +
-                "AND CAST(eaa0103nota.eaa0103json ->> 'mensagem' AS CHARACTER VARYING(250)) IS NOT NULL";
+        // Junta as mensagens diferentes dos itens em um único texto
+        String sql = "SELECT STRING_AGG(DISTINCT eaa0103json ->> 'mensagem', ' ') AS mensagem " +
+                "FROM eaa0103 " +
+                "WHERE eaa0103doc = :eaa01id " +
+                "AND eaa0103json ->> 'mensagem' <> ''";
 
         TableMap mensagem = getAcessoAoBanco().buscarUnicoTableMap(sql, Parametro.criar("eaa01id", eaa01id));
 
@@ -394,8 +422,10 @@ public class SRF_Danfe extends RelatorioBase {
                 return "2-Terceiros";
             case 3:
                 return "3-Próprio por conta do remetente";
-            default:
+            case 4:
                 return "4-Próprio por conta do destinatário";
+            default:
+                return "9-Sem ocorrência de transporte";
         }
     }
 }

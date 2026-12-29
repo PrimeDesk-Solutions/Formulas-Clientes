@@ -1,5 +1,6 @@
 package PrimeDesk.relatorios.scf;
 
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -47,15 +48,15 @@ public class SCF_Documentos extends RelatorioBase {
         List<Long> representantes = getListLong("representante");
         List<Long> departamentos = getListLong("departamento");
         List<Long> naturezas = getListLong("naturezas");
-        LocalDate[] dataVenc = getIntervaloDatas("dataVenc");
+        LocalDate[] dataVenc = obterPeriodo("dataVenc");
         Integer opcVcto = getInteger("opcVcto");
-        LocalDate[] dataEmissao = getIntervaloDatas("dataEmissao");
-        LocalDate[] dataLancamento = getIntervaloDatas("dataLancamento");
+        LocalDate[] dataEmissao = obterPeriodo("dataEmissao");
+        LocalDate[] dataLancamento = obterPeriodo("dataLancamento");
         Integer tipoData = getInteger("tipoData");
-        LocalDate[] dataPagBaixa = getIntervaloDatas("dataPagBaixa");
+        LocalDate[] dataPagBaixa = obterPeriodo("dataPagBaixa");
         List<Long> portadores = getListLong("portador");
         List<Long> operacoes = getListLong("oper");
-        boolean sintetico = get("sintetico");
+        boolean sintetico = getBoolean("sintetico");
         String agrupamento = get("agrupamento");
 
         params.put("TIPOCLASSE", buscarTipoClasse(classe));
@@ -73,18 +74,22 @@ public class SCF_Documentos extends RelatorioBase {
         LocalDate dtAtual = LocalDate.now();
         for (TableMap tm : dados) {
             LocalDate dtVctoN = tm.getDate("daa01dtVctoN");
-            Integer dias = ChronoUnit.DAYS.between(dtAtual, dtVctoN);
+            Integer dias = dtVctoN != null ? ChronoUnit.DAYS.between(dtAtual, dtVctoN) : 0;
             BigDecimal juros = tm.getBigDecimal_Zero("juros");
             LocalDate dtBaixa = tm.getDate("dtBaixa");
 
             if (dtBaixa == null) {
                 tm.put("dias", dias);
-                tm.put("jme", (juros * dias).round(2));
+                // Juros por dia de atraso (dias fica negativo quando o documento está vencido)
+                tm.put("jme", dias < 0 ? juros.multiply(new BigDecimal(-dias)).setScale(2, RoundingMode.HALF_UP) : BigDecimal.ZERO);
             }
 
             TableMap daa01Json = tm.getTableMap("daa01json");
             if (daa01Json != null) {
-                tm.putAll(daa01Json);
+                // Não sobrepõe os campos da consulta (juros e desconto dos quitados vêm dos campos Q)
+                for (campo in daa01Json.keySet()) {
+                    if (!tm.containsKey(campo)) tm.put(campo, daa01Json.get(campo));
+                }
             }
         }
 
@@ -93,7 +98,7 @@ public class SCF_Documentos extends RelatorioBase {
             return gerarPDF("SCF_Documentos_R1(PDF)", dados);
         }
         if (agrupamento == "D" && exportar == 1) {
-            params.put("TITULO_RELATORIO", "Documentos por Departamentos e Naturezas");
+            params.put("TITULO_RELATORIO", "Documentos por Departamentos");
             return gerarXLSX("SCF_Documentos_R1(Excel)", dados);
         }
         if (agrupamento == "N" && exportar == 0) {
@@ -149,6 +154,7 @@ public class SCF_Documentos extends RelatorioBase {
             return gerarPDF("SCF_Documentos_R8(PDF)", dados);
         }
         if (agrupamento == "NE" && exportar == 1) {
+            params.put("TITULO_RELATORIO", "Documentos por Natureza e Entidade");
             return gerarXLSX("SCF_Documentos_R8(Excel)", dados);
         }
         if (agrupamento == "DE" && exportar == 0) {
@@ -156,6 +162,7 @@ public class SCF_Documentos extends RelatorioBase {
             return gerarPDF("SCF_Documentos_R9(PDF)", dados);
         }
         if (agrupamento == "DE" && exportar == 1) {
+            params.put("TITULO_RELATORIO", "Documentos por Departamento e Entidade");
             return gerarXLSX("SCF_Documentos_R9(Excel)", dados);
         }
         if (agrupamento == "DN" && exportar == 0) {
@@ -163,10 +170,20 @@ public class SCF_Documentos extends RelatorioBase {
             return gerarPDF("SCF_Documentos_R10(PDF)", dados);
         }
         if (agrupamento == "DN" && exportar == 1) {
+            params.put("TITULO_RELATORIO", "Documentos por Departamento e Natureza");
             return gerarXLSX("SCF_Documentos_R10(Excel)", dados);
         }
 
         return null;
+    }
+
+    // Período com apenas uma das datas preenchida: completa a outra ponta, para não dar erro nem ignorar o filtro
+    private LocalDate[] obterPeriodo(String filtro) {
+        LocalDate[] datas = getIntervaloDatas(filtro);
+        if (datas == null || (datas[0] == null && datas[1] == null)) return null;
+        if (datas[0] == null) datas[0] = LocalDate.of(1900, 1, 1);
+        if (datas[1] == null) datas[1] = LocalDate.of(2999, 12, 31);
+        return datas;
     }
 
     private List<TableMap> obterDadosRelatorio(List<Long> idsEmpresas, Integer classe, List<Long> documentos, Integer numeroInicial, Integer numeroFinal,
@@ -176,7 +193,7 @@ public class SCF_Documentos extends RelatorioBase {
         boolean agrupaDeptoNatureza = agrupamento == "D" || agrupamento == "N" || agrupamento == "NE" || agrupamento == "DN";
 
         // Em Departamento/Entidade usa o valor rateado do departamento, para não repetir o valor cheio do documento
-        String valorDocumento = agrupaDeptoNatureza ? "daa01011.daa01011valor" :
+        String valorDocumento = agrupaDeptoNatureza ? "COALESCE(daa01011.daa01011valor, daa01.daa01valor)" :
                 agrupamento == "DE" ? "COALESCE(daa0101.daa0101valor, daa01.daa01valor)" : "daa01valor";
 
         String orderSeq = ordem == 0 ? "abb01.abb01num" : ordem == 1 ? (opcVcto == 0 ? "daa01.daa01dtvcton" : "daa01.daa01dtvctor") : ordem == 2 ? "abe01.abe01codigo" : "";
@@ -187,15 +204,15 @@ public class SCF_Documentos extends RelatorioBase {
         String orderGrupo = agrupamento == "D" ? "abb11.abb11codigo ASC" :
                 agrupamento == "N" ? "abf10.abf10codigo ASC, abb11.abb11codigo ASC" :
                 agrupamento == "Nu" ? "" :
-                agrupamento == "E" ? "abe01.abe01nome, abe01.abe01codigo, abb01.abb01parcela ASC" :
-                agrupamento == "T" ? "aah01.aah01codigo ASC, abb01.abb01parcela ASC" :
-                agrupamento == "V" ? "daa01.daa01dtvcton ASC, daa01id, abb01.abb01parcela ASC" :
+                agrupamento == "E" ? "abe01.abe01nome, abe01.abe01codigo" :
+                agrupamento == "T" ? "aah01.aah01codigo ASC" :
+                agrupamento == "V" ? "daa01.daa01dtvcton ASC" :
                 agrupamento == "R" ? "abe01rep.abe01codigo ASC" :
                 agrupamento == "NE" ? "abf10.abf10nome, abe01.abe01na" :
                 agrupamento == "DE" ? "abb11.abb11codigo, abb11.abb11nome, abe01.abe01na, abe01.abe01codigo" :
                 agrupamento == "DN" ? "abb11.abb11codigo, abb11.abb11nome, abf10.abf10nome, abe01.abe01na" : "";
 
-        List<String> camposOrdem = [orderGrupo, orderSeq].findAll { it != null && it != "" };
+        List<String> camposOrdem = [orderGrupo, orderSeq, "abb01.abb01parcela", "daa01id"].findAll { it != null && it != "" };
         String orderBy = camposOrdem.size() > 0 ? "ORDER BY " + camposOrdem.join(", ") : "";
 
         String whereReceberRecebidos = classe == 0 || classe == 1 || classe == 4 ? "AND daa01.daa01rp = " + Daa01.RP_RECEBER + " " : "AND daa01.daa01rp = " + Daa01.RP_PAGAR + " ";
@@ -210,7 +227,7 @@ public class SCF_Documentos extends RelatorioBase {
         String campoVencimento = opcVcto == 0 ? "daa01.daa01dtvcton" : "daa01.daa01dtvctor";
         String campoPagBaixa = tipoData == 0 ? "daa01.daa01dtpgto" : "daa01.daa01dtbaixa";
 
-        String whereIdEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? "WHERE daa01eg IN (:idsEmpresas) " : "WHERE TRUE ";
+        String whereIdEmpresa = idsEmpresas != null && idsEmpresas.size() > 0 ? "WHERE daa01eg IN (:idsEmpresas) " : getSamWhere().getWherePadrao("WHERE", Daa01.class) + " ";
         String whereOpc = opc != null && opc != 2 ? "AND daa01previsao IN (:opc) " : "";
         String whereNum = filtraNumero ? "AND abb01num BETWEEN :numeroInicial AND :numeroFinal " : "";
         String whereDepartamento = departamentos != null && departamentos.size() > 0 ? "AND abb11.abb11id IN (:idsDepartamentos) " : "";
@@ -263,8 +280,13 @@ public class SCF_Documentos extends RelatorioBase {
         String camposAgrupamento = agrupaDeptoNatureza ? "abb11.abb11codigo, abb11.abb11nome, abf10.abf10codigo, abf10.abf10nome, " :
                 agrupamento == "DE" ? "abb11.abb11codigo, abb11.abb11nome, " : "";
         String campoValor = valorDocumento + " AS valor, ";
+        String desconto = "CASE WHEN daa01.daa01dtbaixa IS NULL THEN COALESCE(CAST(daa01json ->> 'desconto' AS NUMERIC(18,6)), 0) ELSE COALESCE(CAST(daa01json ->> 'descontoq' AS NUMERIC(18,6)), 0) END";
+        // Com rateio, o desconto acompanha a proporção de cada linha, para não somar o desconto cheio em todas
+        if (agrupaDeptoNatureza || agrupamento == "DE") {
+            desconto = "ROUND((" + desconto + ") * COALESCE(" + valorDocumento + " / NULLIF(daa01.daa01valor, 0), 1), 2)";
+        }
         String campoLiquido = agrupamento == "D" || agrupamento == "N" ?
-                "CASE WHEN daa01.daa01dtbaixa IS NULL THEN COALESCE(CAST(daa01json ->> 'desconto' AS NUMERIC(18,6)), 0) + daa01011.daa01011valor ELSE COALESCE(CAST(daa01json ->> 'descontoq' AS NUMERIC(18,6)), 0) + daa01011.daa01011valor END AS liquido " :
+                "COALESCE(daa01011.daa01011valor, daa01.daa01valor) + " + desconto + " AS liquido " :
                 "CASE WHEN daa01.daa01dtbaixa IS NULL THEN daa01.daa01valor ELSE daa01liquido END AS liquido ";
 
         String sql = "SELECT DISTINCT abb01serie, abe01.abe01nome, abb01quita, daa01id, abe01.abe01codigo, abe01.abe01na, abb01.abb01num, abb01.abb01parcela, abb01.abb01data, " +
@@ -276,7 +298,7 @@ public class SCF_Documentos extends RelatorioBase {
                 "abe01rep.abe01codigo AS repcodigo, abe01rep.abe01na AS repna, daa01previsao, daa01json, " +
                 campoJuros +
                 campoJme +
-                "CASE WHEN daa01.daa01dtbaixa IS NULL THEN COALESCE(CAST(daa01json ->> 'desconto' AS NUMERIC(18,6)), 0.000000) ELSE COALESCE(CAST(daa01json ->> 'descontoq' AS NUMERIC(18,6)), 0.000000) END AS desconto, " +
+                desconto + " AS desconto, " +
                 campoLiquido +
                 "FROM daa01 AS daa01 " +
                 "INNER JOIN aac10 AS aac10 ON daa01eg = aac10id " +

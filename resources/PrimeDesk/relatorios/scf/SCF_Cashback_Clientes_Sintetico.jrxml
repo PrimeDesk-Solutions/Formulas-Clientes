@@ -19,14 +19,14 @@
 	</background>
 	<title>
 		<band height="21" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="194" y="0" width="201" height="13" uuid="b14529d0-b018-410a-be48-e3d8e831f36c"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{EMPRESA}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="174" height="13" uuid="21badacc-fbc3-4ab5-9792-5e6fce307f25"/>
 				<textElement>
 					<font size="8"/>
@@ -68,21 +68,21 @@
 	</columnHeader>
 	<detail>
 		<band height="13" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="0" width="100" height="13" uuid="57a88be0-a328-476c-a7f4-16e5a8291247"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abe01codigo}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="100" y="0" width="355" height="13" uuid="dab788ec-00ab-4903-99a7-5e8bca60833c"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{abe01nome}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0.00;-#,##0.00">
+			<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
 				<reportElement x="455" y="0" width="100" height="13" uuid="9e902260-6ec6-4634-9b67-98088963010e"/>
 				<textElement textAlignment="Right">
 					<font size="8"/>
